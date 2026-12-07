@@ -463,7 +463,8 @@ class StateGcTests(unittest.TestCase):
         merged, dirty, ahead, kept, fresh_tree = (clone(n) for n in ('merged', 'dirty', 'ahead', 'kept', 'fresh'))
         (dirty / 'file').write_text('changed\n')
         (ahead / 'file').write_text('ahead\n')
-        self.git(ahead, 'commit', '-qam', 'ahead', env=old_env)
+        self.git(ahead, '-c', 'user.name=Vizier Test', '-c', 'user.email=vizier@example.invalid',
+                 'commit', '-qam', 'ahead', env=old_env)
         age(ahead, NOW - 72 * HOUR)
         age(fresh_tree / '.git' / 'index', NOW - HOUR)
         (volume / 'base').mkdir()

@@ -25,6 +25,8 @@ class CardWorkerMergeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.git(root, "init", "-q")
+            self.git(root, "config", "user.name", "Vizier Test")
+            self.git(root, "config", "user.email", "vizier@example.invalid")
             (root / "README").write_text("fixture\n", encoding="utf-8")
             evidence = root / self.evidence_path()
             evidence.parent.mkdir(parents=True, exist_ok=True)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+from shutil import which
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,11 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 import card_agent_sandbox as sandbox
 from card_agent_process import OperationalFailure, OPERATIONAL_EXIT
+
+
+def distribution_tools(command, **kwargs):
+    """Pretend only the already mocked probe's bwrap is installed."""
+    return "/usr/bin/bwrap" if command == "bwrap" else which(command, **kwargs)
 
 
 class SandboxTests(unittest.TestCase):
@@ -49,6 +55,7 @@ class SandboxTests(unittest.TestCase):
                     mock.patch.dict("os.environ", {"PATH": f"{pinned}:{system}"}):
                 self.assertEqual(sandbox.tool_path().split(":")[0], str(system))
 
+    @mock.patch.object(sandbox.shutil, "which", distribution_tools)
     def test_preflight_has_same_environment_and_never_calls_model(self):
         with mock.patch.object(sandbox, "bounded_run", return_value=subprocess.CompletedProcess([], 0, 'vizier-sandbox-ok\n', '')) as run:
             sandbox.require_sandbox(SCRIPTS, "read-only")
@@ -61,6 +68,7 @@ class SandboxTests(unittest.TestCase):
         self.assertNotIn("exec", command)
         self.assertEqual(run.call_args.kwargs["timeout"], 20)
 
+    @mock.patch.object(sandbox.shutil, "which", distribution_tools)
     def test_failed_probe_is_operational_not_a_card_failure(self):
         with mock.patch.object(sandbox, "bounded_run", return_value=subprocess.CompletedProcess([], 1, '', 'bwrap: loopback: Failed RTM_NEWADDR')):
             with self.assertRaises(OperationalFailure) as failure:
@@ -68,6 +76,7 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual(failure.exception.returncode, OPERATIONAL_EXIT)
         self.assertIn("RTM_NEWADDR", str(failure.exception))
 
+    @mock.patch.object(sandbox.shutil, "which", distribution_tools)
     def test_build_probe_writes_and_locks_inside_workspace(self):
         with mock.patch.object(sandbox, "bounded_run", return_value=subprocess.CompletedProcess([], 0, 'vizier-sandbox-ok\n', '')) as run:
             receipt = sandbox.require_sandbox(SCRIPTS, check_target=True)
@@ -82,6 +91,7 @@ class SandboxTests(unittest.TestCase):
         with self.assertRaises(OperationalFailure):
             sandbox.require_sandbox(SCRIPTS, "read-only", check_target=True)
 
+    @mock.patch.object(sandbox.shutil, "which", distribution_tools)
     def test_missing_probe_receipt_fails_closed(self):
         with mock.patch.object(sandbox, "bounded_run", return_value=subprocess.CompletedProcess([], 0, '', '')):
             with self.assertRaises(OperationalFailure):

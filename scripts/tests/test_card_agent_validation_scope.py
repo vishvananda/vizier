@@ -4,6 +4,7 @@ import copy
 from dataclasses import asdict
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -112,7 +113,9 @@ class ScopeTests(unittest.TestCase):
                 stage.configuration, stage.environment, names, verify.utc_now(), .001, 0, 0, 0,
                 stage.test_execution)
 
-        with patch.multiple(verify, ROOT=self.root, MANIFEST=self.root / 'Cargo.toml',
+        # These CLI fixtures exercise local lanes, even when the test itself runs under CI.
+        with patch.dict(os.environ, {"CI": ""}), \
+                patch.multiple(verify, ROOT=self.root, MANIFEST=self.root / 'Cargo.toml',
                             RUST_TEST_BINARIES=self.root / 'target/verify/rust-test-binaries.json',
                             ANALYSIS_REPORT=analysis_path), \
                 patch.object(verify, 'run_stage', side_effect=stage_result), \

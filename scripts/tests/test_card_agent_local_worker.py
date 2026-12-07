@@ -28,6 +28,7 @@ class LocalWorkerPreflightTests(unittest.TestCase):
                     mock.patch.object(worker, "require_capacity"), mock.patch.object(worker, "require_local_tools"), \
                     mock.patch.object(worker, "Bridge", return_value=bridge), \
                     mock.patch.object(worker.backend, "capacity_hold", return_value=None), \
+                    mock.patch.object(worker.backend, "cli_version", return_value="codex 1.0.0"), \
                     mock.patch.object(worker.subprocess, "check_output", side_effect=["a" * 40, ""]), \
                     mock.patch.object(worker.subprocess, "run"), mock.patch.object(worker, "execute", return_value={}) as execute:
                 worker.main()

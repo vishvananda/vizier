@@ -28,6 +28,8 @@ class Repository(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
         self.git('init', '-q')
+        self.git('config', 'user.name', 'Vizier Card Integrator')
+        self.git('config', 'user.email', 'card-agent@vizier.invalid')
         self.write(BASELINE, baseline('target'))
         self.write(CASE, 'case\n')
         self.write('fixtures/cards/sets/2ED/candidates.jsonl', '{"name": "Balance"}\n')
