@@ -1136,7 +1136,8 @@ protocol.
 
 ## License and source data
 
-The runner and original fixture text are licensed under the
+All Vizier-authored material in this directory, including the compliance
+corpus, specifications, and runner, is licensed under the
 [Apache License 2.0](LICENSE). Copyright (c) 2026 Vizier contributors.
 The corpus records release identities and hashes rather than redistributing
 the full Comprehensive Rules or Oracle database. Card names and rule
