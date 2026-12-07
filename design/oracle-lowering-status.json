@@ -701,7 +701,7 @@
       "status": "potentially_incorrect",
       "scope": "Oath of Lim-Dûl, Oracle ID 64e163c2-2378-4e4c-aefe-5e0d2fd19988, face 0, readings[0].card.abilities[0].ability.body.instructions[0].",
       "lowering": "The current program resolves one discard-or-sacrifice decision per life lost. Cantrip groups the sacrifices and omits the choice when the player has exactly enough permanents. The timing interpretation is open and the current lowering is retained.",
-      "evidence": "compliance/cantrip-expected-differences.json, oath-of-lim-dul-exactly-enough-permanents.cantrip"
+      "evidence": "tools/cross-engine-compliance/cantrip-expected-differences.json, oath-of-lim-dul-exactly-enough-permanents.cantrip"
     },
     "ManaColor::Black": {
       "status": "verified",
@@ -743,7 +743,7 @@
       "status": "potentially_incorrect",
       "scope": "Runesword, Oracle ID 964c2003-cef0-4ac7-9f66-4e20893c8e50, face 0, readings[0].card.abilities[0].body.instructions[3].operation. Other replacement contexts retain their own evidence.",
       "lowering": "The exile replacement includes qualifying damage earlier in the turn. The Cantrip scenarios begin the damage window when the activation resolves. The intended window is open and the current lowering is retained.",
-      "evidence": "compliance/cantrip-expected-differences.json, three Runesword damage-window scenarios; design/oracle-grammar-cutover.md, Runesword timing review"
+      "evidence": "tools/cross-engine-compliance/cantrip-expected-differences.json, three Runesword damage-window scenarios; design/oracle-grammar-cutover.md, Runesword timing review"
     },
     "Operation::AllocateObjectPayments": {
       "status": "partial",

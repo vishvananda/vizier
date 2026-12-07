@@ -13,7 +13,6 @@ import sys
 import time
 import unittest
 
-from .cantrip import add_cantrip_command, run_cantrip
 from .corpus import CorpusError, PreparedCases, Suite
 from .cpu_time import WALL
 from .executor import AdapterFailure, ExecutionConfig, run_suite, stderr_excerpt
@@ -66,7 +65,6 @@ def _parser() -> argparse.ArgumentParser:
     identity_check.add_argument("--oracle-baseline", type=Path,
                                 help="allow only the recorded legacy inputs during Oracle-ID migration")
     subparsers.add_parser("self-test", help="run runner consistency tests")
-    add_cantrip_command(subparsers)
 
     select = subparsers.add_parser("select", help="validate and list a focused increment")
     select.add_argument("suite")
@@ -324,8 +322,6 @@ def _adapter_tool(args) -> int:
 
 def main(argv: list[str] | None = None, *, prepared_cases: PreparedCases | None = None) -> int:
     args = _parser().parse_args(argv)
-    if args.command == "test-cantrip":
-        return run_cantrip(args)
     root = args.root.resolve()
     if args.command == "self-test":
         return _self_test(root, args.pending_set_case)

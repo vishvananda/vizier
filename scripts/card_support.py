@@ -196,7 +196,7 @@ def validate_instances(instances: object, oracle_id: str) -> None:
     """A nonempty list of {case_id, template, bindings}, in case order.
 
     A binding is an integer or the spelling of a typed value (`"white"`, `'["Legendary"]'`, `"{ red: 1 }"`,
-    `"none"`; compliance/README.md, Templates); which parameters a template declares, and their types, is the
+    `"none"`; compliance/spec/templates.md); which parameters a template declares, and their types, is the
     template's to check when the runner expands it. Class generation lists an instance before promotion cites it in `set_cases`,
     as it writes a case file before promotion; the corpus check refuses a set case no record cites unless
     it is declared pending, for instances as for files.

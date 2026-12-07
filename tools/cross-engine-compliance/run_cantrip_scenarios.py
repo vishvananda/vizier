@@ -1,6 +1,9 @@
+#!/usr/bin/env python3
 """Run original Cantrip scenarios through a PlayerView adapter."""
 
 from __future__ import annotations
+
+import argparse
 
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -13,11 +16,11 @@ import sys
 from tempfile import TemporaryDirectory
 
 
-EXPECTED_DIFFERENCES = Path(__file__).resolve().parents[2] / "cantrip-expected-differences.json"
+EXPECTED_DIFFERENCES = Path(__file__).resolve().with_name("cantrip-expected-differences.json")
 
 
-def add_cantrip_command(subparsers):
-    parser = subparsers.add_parser("test-cantrip", help="replay .cantrip scenarios through PlayerView")
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="*", type=Path, metavar="FILE_OR_DIRECTORY")
     parser.add_argument("--manifest", type=Path, action="append", default=[],
                         help="one .cantrip path per line, relative to the manifest")
@@ -30,6 +33,7 @@ def add_cantrip_command(subparsers):
                         help="allow unsupported cases alongside passing or expected results")
     parser.add_argument("--expected-differences", type=Path, default=EXPECTED_DIFFERENCES,
                         help="pinned Cantrip fixtures and their accepted mismatch diagnostics")
+    return parser
 
 
 def _scenarios(inputs: list[Path]) -> list[str]:
@@ -105,7 +109,8 @@ def _apply_expectation(record: dict, entries: dict[str, dict[str, str]]) -> dict
             "expected_difference": expected["reason"]}
 
 
-def run_cantrip(args) -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
     try:
         inputs = list(args.paths)
         for manifest in args.manifest:
@@ -154,3 +159,7 @@ def run_cantrip(args) -> int:
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
         print(error, file=sys.stderr)
         return 3
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

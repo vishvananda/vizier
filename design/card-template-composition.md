@@ -102,7 +102,7 @@ before writing anything for them.
   subject (`_only_ability`) and rewrites the stated pool, stat assertions or
   life totals. A template's actions address the ability by its one-based
   face position, `A activate $x ability printed 1` (see
-  `compliance/README.md`).
+  `compliance/spec/fixtures.md`).
 
 ## 1. Composition
 

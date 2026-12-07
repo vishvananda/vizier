@@ -62,6 +62,8 @@
   ],
   "workflow_inputs": [
     "scripts/**",
+    "tools/cross-engine-compliance/*.py",
+    "tools/cross-engine-compliance/cantrip-expected-differences.json",
     ".github/workflows/**",
     "policy/python-test-lanes.json",
     "policy/proven-features.json",

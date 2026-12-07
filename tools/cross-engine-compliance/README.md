@@ -17,7 +17,7 @@ bin=tools/cross-engine-compliance/target/debug
 ## Cantrip scenarios on Vizier
 
 ```sh
-python3 compliance/run.py test-cantrip ../cantrip-rs/scenarios \
+python3 tools/cross-engine-compliance/run_cantrip_scenarios.py ../cantrip-rs/scenarios \
   --adapter "$bin/vizier-cantrip-scenarios" --jobs 24 --json-report cantrip-results.json
 ```
 
@@ -59,11 +59,22 @@ draws in Vizier’s journal.
 
 Unsupported scenario input, decisions, and observations each produce a
 `SKIP` with a diagnostic. A difference in an observed offer or state value
-produces a `FAIL`. The compliance command treats both as unsuccessful by
-default. The `--allow-skips` flag keeps all unsupported results visible
+produces a `FAIL`. The replay command treats both as unsuccessful by default. The `--allow-skips` flag keeps all unsupported results visible
 during coverage runs.
 
-The compliance command prepares the common card pack once per run. To invoke
+Pass individual files, directories, or a `--manifest` with one path per
+line relative to that manifest. The [expected differences](cantrip-expected-differences.json)
+pin each fixture’s digest, exact diagnostic, and reason. A matching failure is
+`XFAIL`; an unexpected pass, changed fixture, or different failure fails the
+run. `--expected-differences PATH` selects another registry.
+
+The Python replay tool can be tested without a Cantrip checkout or a Rust build.
+
+```sh
+python3 -m unittest discover -s tools/cross-engine-compliance
+```
+
+The replay command prepares the common card pack once per run. To invoke
 the adapter directly, pass individual scenario paths. Parallel direct
 invocations can also share a prepared card pack. Run
 `"$bin/vizier-cantrip-scenarios" --prepare-base PATH` once, then set

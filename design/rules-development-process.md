@@ -830,7 +830,7 @@ an existing production semantic:
 
 1. Add typed grammar and Protobuf vocabulary only as needed.
 2. Lower the new authoring form to `AbilityAst` and `AbilitySpec`.
-3. Update `compliance/README.md`, valid and invalid parser vectors, the Python
+3. Update `compliance/spec/fixtures.md`, valid and invalid parser vectors, the Python
    typed decoder, Rust parser tests, and codec tests.
 4. Increment a language, schema, profile, or adapter version when an existing
    document would change meaning. Unknown versions must fail closed.

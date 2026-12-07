@@ -1406,7 +1406,7 @@ the result category and every asserted state fact.
 - Implement the capability through the production content, command, decision,
   event, reducer, and replay paths until the selected tests pass.
 - When a case exposes missing fixture-language functionality, update the
-  versioned grammar and schema, `compliance/README.md`, valid and invalid grammar
+  versioned grammar and schema, `compliance/spec/fixtures.md`, valid and invalid grammar
   vectors, Python runner tests, and adapter parser tests before using the new
   construct.
 - State which focused suite, prerequisite foundation levels, affected rules and

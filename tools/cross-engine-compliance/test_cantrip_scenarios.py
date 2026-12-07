@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from mtg_compliance.cli import main
+from run_cantrip_scenarios import main
 
 
 class CantripCommandTests(unittest.TestCase):
@@ -26,7 +26,7 @@ class CantripCommandTests(unittest.TestCase):
                 "reason": reason,
             }}), encoding="utf-8")
             report = root / "report.json"
-            args = ["test-cantrip", str(case), "--adapter", "dummy-adapter", "--allow-skips",
+            args = [str(case), "--adapter", "dummy-adapter", "--allow-skips",
                     "--expected-differences", str(expectations), "--json-report", str(report)]
 
             examples = [
@@ -46,7 +46,7 @@ class CantripCommandTests(unittest.TestCase):
                         record = {"path": str(case), "status": observed, "diagnostic": diagnostic}
                         return subprocess.CompletedProcess(command, 0, json.dumps(record), "")
 
-                    with patch("mtg_compliance.cantrip.subprocess.run", side_effect=adapter), redirect_stdout(io.StringIO()):
+                    with patch("run_cantrip_scenarios.subprocess.run", side_effect=adapter), redirect_stdout(io.StringIO()):
                         self.assertEqual(main(args), result)
                     data = json.loads(report.read_text(encoding="utf-8"))
                     self.assertEqual(data["counts"], {status: 1})
@@ -65,7 +65,7 @@ class CantripCommandTests(unittest.TestCase):
             manifest.write_text(f"{supported.name}\n{unsupported.name}\n")
             report = root / "report.json"
             args = [
-                "test-cantrip", str(supported), "--manifest", str(manifest),
+                str(supported), "--manifest", str(manifest),
                 "--adapter", "dummy-adapter", "--jobs", "2", "--json-report", str(report),
             ]
 
@@ -83,7 +83,7 @@ class CantripCommandTests(unittest.TestCase):
                 }
                 return subprocess.CompletedProcess(command, 3 if skipped else 0, json.dumps(record), "")
 
-            with patch("mtg_compliance.cantrip.subprocess.run", side_effect=adapter), redirect_stdout(io.StringIO()):
+            with patch("run_cantrip_scenarios.subprocess.run", side_effect=adapter), redirect_stdout(io.StringIO()):
                 self.assertEqual(main(args), 1)
                 self.assertEqual(main([*args, "--allow-skips"]), 0)
             payload = json.loads(report.read_text())
@@ -97,9 +97,9 @@ class CantripCommandTests(unittest.TestCase):
             case.touch()
             response = subprocess.CompletedProcess(["dummy-adapter"], 0, "", "")
             with (
-                patch("mtg_compliance.cantrip.subprocess.run", return_value=response),
+                patch("run_cantrip_scenarios.subprocess.run", return_value=response),
                 redirect_stderr(io.StringIO()) as stderr,
             ):
-                status = main(["test-cantrip", str(case), "--adapter", "dummy-adapter", "--allow-skips"])
+                status = main([str(case), "--adapter", "dummy-adapter", "--allow-skips"])
             self.assertEqual(status, 3)
             self.assertIn("omitted 1 results", stderr.getvalue())

@@ -55,6 +55,9 @@ jobs:
       - name: Prepare offline Cargo fixtures
         if: steps.selection.outputs.required == 'true'
         run: cargo fetch --locked
+      - name: Test optional cross-engine tooling
+        if: steps.selection.outputs.required == 'true'
+        run: python3 -m unittest discover -s tools/cross-engine-compliance
       - name: Test workflow tooling
         if: steps.selection.outputs.required == 'true'
         run: python3 scripts/run-python-tests.py --lane workflow --report target/workflow-tests/report.json

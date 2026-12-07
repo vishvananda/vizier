@@ -681,7 +681,7 @@ cards, adapter failures, engine behavior, fixture errors and rules
 interpretation. Reproduce changed verdicts before updating expectations.
 Keep the current timings for Runesword and Oath of Lim-Dûl. The exact
 Cantrip scenarios and their unresolved differences are recorded in the
-[comparison registry](../compliance/cantrip-expected-differences.json).
+[comparison registry](../tools/cross-engine-compliance/cantrip-expected-differences.json).
 Channel's special action attributes mana to the granting spell or copy.
 
 ## Chaos Orb
