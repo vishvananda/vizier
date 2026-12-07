@@ -13,14 +13,21 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
       - uses: dtolnay/rust-toolchain@1.98.0
         with:
           components: clippy,rustfmt
           targets: wasm32-unknown-unknown
       - uses: actions/setup-node@v4
         with:
-          node-version: 26.0.0
+          node-version-file: .node-version
       - name: Restore pinned research snapshots
         run: python3 scripts/sync_research.py restore comprehensive_rules oracle_grammar_faces oracle_grammar_source
+      - name: Install pinned wasm-bindgen CLI
+        run: cargo install wasm-bindgen-cli --version 0.2.127 --locked
       - name: Run scheduled conformance lanes
+        env:
+          VIZIER_HOSTED_CI: '1'
         run: scripts/run-conformance.sh scheduled --player-view --oracle-pack fixtures/cardpacks/supported-playtest.vzc
