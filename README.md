@@ -42,6 +42,6 @@ python3 scripts/sync_research.py verify
 
 Use `refresh` only when intentionally selecting new upstream releases.
 
-Vizier is licensed under either [Apache-2.0](LICENSE-APACHE) or
-[MIT](LICENSE-MIT). Dependency and research-distribution constraints are in
-`design/dependency-policy.md`.
+Vizier is licensed under the [Apache License 2.0](LICENSE).
+Copyright (c) 2026 Vizier contributors. Dependency and research-distribution
+constraints are in `design/dependency-policy.md`.

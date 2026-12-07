@@ -255,8 +255,8 @@ def main() -> int:
         identity = f"{package['name']}@{package['version']}"
         source = package.get("source")
         if package["id"] in workspace:
-            if package.get("license") != "MIT OR Apache-2.0":
-                failures.append(f"{identity}: workspace license must be MIT OR Apache-2.0")
+            if package.get("license") != "Apache-2.0":
+                failures.append(f"{identity}: workspace license must be Apache-2.0")
             continue
         if source not in allowed_sources:
             failures.append(f"{identity}: source {source!r} is not allowed")

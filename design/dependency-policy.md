@@ -18,6 +18,6 @@ Run `python3 scripts/check-dependencies.py` after changing a manifest or
 project is active. Security-advisory scanning is a separate CI lane because it
 requires a current external advisory database.
 
-The project source is available under either Apache-2.0 or MIT. Upstream MTG
-research snapshots are not project source and must not be distributed until
+The project source is licensed under Apache-2.0. Upstream MTG research
+snapshots are not project source and must not be distributed until
 their attribution and redistribution terms have been reviewed separately.
