@@ -132,6 +132,15 @@ pub(in crate::artifact) fn validate_catalog(
                 catalog.registries.subtypes.entries().len(),
                 catalog.registries.supertypes.entries().len(),
             )?;
+            // A computed bound names a program that only reads the game.
+            if let crate::TargetPredicate::ObjectMatching { inputs, .. } = predicate
+                && inputs.iter().any(|input| {
+                    matches!(input, crate::TargetPredicateInput::Counted { program, .. }
+                        if !catalog.program(*program).is_some_and(crate::guards_declared_rule))
+                })
+            {
+                return Err(ArtifactError::InvalidReference);
+            }
         }
         if let Some(sacrifice) = &ability.resolution_sacrifice {
             if sacrifice

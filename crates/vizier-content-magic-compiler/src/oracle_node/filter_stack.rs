@@ -332,6 +332,8 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::Compare { .. }
+        // The reader that admits an input supplies it.
+        | ObjectPredicate::CompareInput { .. }
         // The member of this atom reads a permanent, not the spell.
         | ObjectPredicate::TargetsPermanent(_)
         | ObjectPredicate::TargetsPlayer(_)
@@ -345,7 +347,6 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType
-        | ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }

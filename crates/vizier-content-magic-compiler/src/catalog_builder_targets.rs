@@ -121,7 +121,7 @@ pub(super) fn target_predicate(
     target_predicate_reading(registries, predicate, &mut std::iter::empty())
 }
 
-fn target_predicate_reading(
+pub(super) fn target_predicate_reading(
     registries: &SemanticRegistries,
     predicate: &TargetSpecPredicate,
     values: &mut dyn Iterator<Item = ProgramId>,

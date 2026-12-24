@@ -56,7 +56,7 @@ mod target_values;
 mod targets;
 #[path = "catalog_builder_trigger_captures.rs"]
 mod trigger_captures;
-use targets::{card_type_ids, target_groups, target_predicate};
+use targets::{card_type_ids, target_groups, target_predicate, target_predicate_reading};
 #[path = "catalog_builder_entwine.rs"]
 mod entwine;
 
@@ -691,6 +691,7 @@ impl CatalogBuilder {
                     })
                     .collect::<Result<Vec<_>, CatalogError>>()?;
                 let target_values = target_values::push(&mut self.catalog, &ability.spec.targets)?;
+                let trigger_values = target_values::push_trigger(&mut self.catalog, ability)?;
                 let mut shape = ability_shape_from_spec(
                     ability,
                     PrimaryProgramIds {
@@ -703,7 +704,7 @@ impl CatalogBuilder {
                     activation_cost,
                     resolution_payment_cost,
                     target_count_cost_increase,
-                    (&continuous_programs, &target_values),
+                    (&continuous_programs, &target_values, &trigger_values),
                     self.catalog.registries(),
                 )?;
                 shape.programs.event_body = event_body;
@@ -1441,7 +1442,7 @@ struct PrimaryProgramIds {
 fn trigger_definition(
     spec: &AbilitySpec,
     captures: Option<&[crate::TriggerCapture]>,
-    condition_program: Option<ProgramId>,
+    (condition_program, values): (Option<ProgramId>, &[ProgramId]),
     registries: &SemanticRegistries,
 ) -> Result<Option<TriggerDefinition>, CatalogError> {
     spec.trigger
@@ -1495,7 +1496,9 @@ fn trigger_definition(
                 object_filter: trigger
                     .object_filter
                     .as_ref()
-                    .map(|predicate| target_predicate(registries, predicate))
+                    .map(|predicate| {
+                        target_predicate_reading(registries, predicate, &mut values.iter().copied())
+                    })
                     .transpose()?,
                 controller_scope: trigger.controller_scope,
                 exclude_source: trigger.exclude_source,
@@ -1544,7 +1547,11 @@ fn ability_shape_from_spec(
     activation_cost: Option<super::CostExprId>,
     resolution_payment_cost: Option<ResolutionPaymentCost>,
     target_count_cost: Option<super::CostExprId>,
-    (continuous_programs, target_values): (&[ProgramId], &[ProgramId]),
+    (continuous_programs, target_values, trigger_values): (
+        &[ProgramId],
+        &[ProgramId],
+        &[ProgramId],
+    ),
     registries: &SemanticRegistries,
 ) -> Result<AbilityShape, CatalogError> {
     let spec = &ability.spec;
@@ -1560,7 +1567,12 @@ fn ability_shape_from_spec(
             cost: target_count_cost.expect("target-count cost was built"),
         }
     });
-    let trigger = trigger_definition(spec, captures, programs.condition, registries)?;
+    let trigger = trigger_definition(
+        spec,
+        captures,
+        (programs.condition, trigger_values),
+        registries,
+    )?;
     let resolution_payment =
         spec.resolution_payment
             .as_ref()

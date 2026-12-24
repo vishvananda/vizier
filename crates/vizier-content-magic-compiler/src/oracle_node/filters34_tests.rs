@@ -49,3 +49,10 @@ fn an_entry_rule_adds_counters_to_described_permanents() {
     let counted = "Each other creature you control enters with an additional +1/+1 counter on it for each opponent who lost life this turn.";
     assert!(!refusals("Creature — Elf", counted).is_empty());
 }
+
+/// Rule 603.2: a cast trigger reads a bound from its source.
+#[test]
+fn a_cast_trigger_reads_a_counted_bound() {
+    let text = "Whenever a player casts a spell with mana value equal to the number of charge counters on this artifact, counter that spell.";
+    assert_eq!(refusals("Artifact", text), Vec::<String>::new());
+}

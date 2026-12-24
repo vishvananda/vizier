@@ -1212,6 +1212,16 @@ pub(super) fn spell_cast_matches(
             }
             // The predicate reads the spell on the stack, with its chosen
             // face and X and the effects that apply there (rule 601.2i).
+            // A computed bound is read from the source as the spell is cast.
+            let bounded = super::super::query_target_bounds::read(
+                query,
+                predicate,
+                source_controller,
+                source,
+                None,
+                None,
+            );
+            let predicate = bounded.as_ref().unwrap_or(predicate);
             if let TargetPredicate::ObjectMatching {
                 domain: vizier_content_magic::TargetObjectDomain::Spell,
                 predicate,

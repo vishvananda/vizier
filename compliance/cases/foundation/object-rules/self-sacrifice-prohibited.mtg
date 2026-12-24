@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.object_rules.self_sacrifice_prohibited";
+case = "An artifact whose own text forbids its sacrifice cannot pay a sacrifice cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-rules"];
+covers = ["101.2", "701.21a", "602.5"];
+
+state {
+  mana A = { };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3095f2cf-05c3-4381-929f-c526b6fc30a7" as $atog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "76dfa5c2-1ea6-4f89-9903-26998636845e" as $rope { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $atog ability printed 1 choosing { sacrifice = $rope; };
+}

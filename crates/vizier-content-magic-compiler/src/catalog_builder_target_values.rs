@@ -11,13 +11,24 @@ use vizier_content_magic::{
 use vizier_rules::Program;
 
 use super::CompiledAbility;
-use crate::TargetSpec;
+use crate::{TargetSpec, TargetSpecPredicate};
 
 /// Each read-only program of the groups, in order.
 fn values(targets: &[TargetSpec]) -> impl Iterator<Item = &Program> {
     targets
         .iter()
         .flat_map(|target| target.predicate.read_programs())
+}
+
+/// The programs of the predicate that a trigger tests on its subject. Their
+/// rows follow those of the targets.
+fn trigger_values(ability: &CompiledAbility) -> impl Iterator<Item = &Program> {
+    ability
+        .spec
+        .trigger
+        .iter()
+        .flat_map(|trigger| &trigger.object_filter)
+        .flat_map(TargetSpecPredicate::read_programs)
 }
 
 /// The program that accepts a player, inside the wrappers of one group.
@@ -74,6 +85,7 @@ fn definition_inputs(mut predicate: &TargetPredicate) -> Vec<&TargetPredicateInp
 /// The number of program rows that the ability's targets add.
 pub(super) fn count(ability: &CompiledAbility) -> usize {
     values(&ability.spec.targets).count()
+        + trigger_values(ability).count()
         + ability
             .modes
             .iter()
@@ -95,6 +107,20 @@ pub(super) fn push(
         .collect()
 }
 
+/// Push the programs of the trigger's subject and name their rows in order.
+pub(super) fn push_trigger(
+    catalog: &mut CatalogAssembler,
+    ability: &CompiledAbility,
+) -> Result<Vec<ProgramId>, CatalogError> {
+    trigger_values(ability)
+        .map(|value| {
+            let id = catalog.next_program_id()?;
+            catalog.push_program(value.clone());
+            Ok(id)
+        })
+        .collect()
+}
+
 /// The rows that a definition names, each with the program that fills it.
 pub(super) fn bindings(
     source: &CompiledAbility,
@@ -102,6 +128,20 @@ pub(super) fn bindings(
 ) -> Vec<(ProgramId, Program)> {
     let mut bindings = Vec::new();
     bind(&mut bindings, &source.spec.targets, &definition.targets);
+    if let Some(filter) = definition
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.object_filter.as_ref())
+    {
+        let rows = definition_inputs(filter).into_iter().filter_map(|input| {
+            if let TargetPredicateInput::Counted { program, .. } = input {
+                Some(*program)
+            } else {
+                None
+            }
+        });
+        bindings.extend(rows.zip(trigger_values(source).cloned()));
+    }
     if let Some(choice) = &definition.mode_choice {
         for (mode, compiled) in choice.modes.iter().zip(&source.modes) {
             bind(&mut bindings, &compiled.targets, &mode.targets);
