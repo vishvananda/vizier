@@ -17,14 +17,16 @@ use super::super::hash::{
     hash_execution, hash_instance_flows, hash_instance_meta, hash_instance_players,
     hash_instance_record_with_day_night, hash_knowledge, hash_len, hash_region, hash_rules_history,
 };
-use super::super::hash_entity::hash_object;
+use super::super::hash_entity::{hash_component, hash_last_known, hash_object};
 use super::super::{
-    DamageRecipient, GameInstanceId, GameInstanceRecord, GameInstanceState, MagicEventKind,
-    MagicState, RegionId, ZoneChangeBatch,
+    CardComponentId, DamageRecipient, GameInstanceId, GameInstanceRecord, GameInstanceState,
+    MagicEventKind, MagicState, RegionId, ZoneChangeBatch,
 };
 
 pub(super) const CHUNKED_PROFILE: u32 = 132;
 const OBJECT_CHUNK_SIZE: usize = 16;
+const COMPONENT_CHUNK_SIZE: usize = 32;
+const LAST_KNOWN_CHUNK_SIZE: usize = 16;
 const INSTANCE_SUB_COUNT: usize = 7;
 
 #[derive(Clone)]
@@ -93,7 +95,7 @@ impl DynamicMerkleTree {
             return;
         }
         self.leaves.resize(new_len, Hash256::ZERO);
-        let mut dirty = vec![false; self.leaf_base];
+        let mut dirty: SmallVec<[bool; 256]> = smallvec::smallvec![false; self.leaf_base];
         // If shrinking within the same power-of-two base, reset newly vacant leaves.
         if new_len < old_len {
             for index in new_len..old_len {
@@ -295,6 +297,181 @@ fn hash_objects_meta(state: &MagicState) -> Hash256 {
 fn combine_objects_root(meta: Hash256, chunks_root: Hash256) -> Hash256 {
     let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v2/objects-root");
     hash.hash(meta);
+    hash.hash(chunks_root);
+    hash.finish()
+}
+
+#[derive(Clone)]
+pub(super) struct ComponentsMerkleCache {
+    len: usize,
+    chunks: DynamicMerkleTree,
+    root: Hash256,
+    tracked_designations: Vec<CardComponentId>,
+}
+
+#[derive(Default)]
+pub(super) struct ComponentsDirty {
+    pub(super) all: bool,
+    pub(super) zone_change: bool,
+    pub(super) chunks: SmallVec<[usize; 8]>,
+}
+
+impl ComponentsDirty {
+    fn mark_id(&mut self, id: CardComponentId) {
+        let chunk =
+            usize::try_from(id.index()).expect("component index fits usize") / COMPONENT_CHUNK_SIZE;
+        if !self.chunks.contains(&chunk) {
+            self.chunks.push(chunk);
+        }
+    }
+
+    pub(super) fn is_dirty(&self) -> bool {
+        self.all || self.zone_change || !self.chunks.is_empty()
+    }
+}
+
+impl ComponentsMerkleCache {
+    pub(super) fn from_state(state: &MagicState) -> Self {
+        let len = state.components.len();
+        let chunk_count = len.div_ceil(COMPONENT_CHUNK_SIZE);
+        let leaves = (0..chunk_count)
+            .map(|chunk| hash_component_chunk(state, chunk))
+            .collect();
+        let chunks = DynamicMerkleTree::from_leaves(leaves);
+        let root = combine_components_root(len, chunks.root());
+        let tracked_designations = state
+            .components
+            .iter()
+            .filter_map(|(id, component)| (!component.designations.is_empty()).then_some(id))
+            .collect();
+        Self {
+            len,
+            chunks,
+            root,
+            tracked_designations,
+        }
+    }
+
+    pub(super) fn root(&self) -> Hash256 {
+        self.root
+    }
+
+    pub(super) fn refresh(&mut self, state: &MagicState, dirty: &mut ComponentsDirty) -> Hash256 {
+        let new_len = state.components.len();
+        if dirty.all || new_len < self.len {
+            *self = Self::from_state(state);
+            return self.root;
+        }
+        let new_chunk_count = new_len.div_ceil(COMPONENT_CHUNK_SIZE);
+        if new_len > self.len {
+            let first = self.len / COMPONENT_CHUNK_SIZE;
+            for chunk in first..new_chunk_count {
+                if !dirty.chunks.contains(&chunk) {
+                    dirty.chunks.push(chunk);
+                }
+            }
+        }
+        if dirty.zone_change && !self.tracked_designations.is_empty() {
+            for &id in &self.tracked_designations {
+                dirty.mark_id(id);
+            }
+        }
+        if !dirty.chunks.is_empty() || new_len != self.len {
+            let mut updates: SmallVec<[(usize, Hash256); 8]> = SmallVec::new();
+            for &chunk in &dirty.chunks {
+                if chunk < new_chunk_count {
+                    updates.push((chunk, hash_component_chunk(state, chunk)));
+                }
+            }
+            self.chunks.resize_and_update(new_chunk_count, &updates);
+            self.len = new_len;
+            self.root = combine_components_root(new_len, self.chunks.root());
+        }
+        self.root
+    }
+}
+
+fn hash_component_chunk(state: &MagicState, chunk: usize) -> Hash256 {
+    let values = state.components.values();
+    let start = chunk * COMPONENT_CHUNK_SIZE;
+    let end = (start + COMPONENT_CHUNK_SIZE).min(values.len());
+    let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v2/component-chunk");
+    hash.u64(chunk.try_into().expect("chunk index fits u64"));
+    hash.u64((end - start).try_into().expect("chunk length fits u64"));
+    for component in &values[start..end] {
+        hash_component(&mut hash, component);
+    }
+    hash.finish()
+}
+
+fn combine_components_root(len: usize, chunks_root: Hash256) -> Hash256 {
+    let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v2/components-root");
+    hash_len(&mut hash, len);
+    hash.hash(chunks_root);
+    hash.finish()
+}
+
+#[derive(Clone)]
+pub(super) struct LastKnownMerkleCache {
+    len: usize,
+    chunks: DynamicMerkleTree,
+    root: Hash256,
+}
+
+impl LastKnownMerkleCache {
+    pub(super) fn from_state(state: &MagicState) -> Self {
+        let len = state.last_known.len();
+        let chunk_count = len.div_ceil(LAST_KNOWN_CHUNK_SIZE);
+        let leaves = (0..chunk_count)
+            .map(|chunk| hash_last_known_chunk(state, chunk))
+            .collect();
+        let chunks = DynamicMerkleTree::from_leaves(leaves);
+        let root = combine_last_known_root(len, chunks.root());
+        Self { len, chunks, root }
+    }
+
+    pub(super) fn root(&self) -> Hash256 {
+        self.root
+    }
+
+    pub(super) fn refresh(&mut self, state: &MagicState) -> Hash256 {
+        let new_len = state.last_known.len();
+        if new_len < self.len {
+            *self = Self::from_state(state);
+            return self.root;
+        }
+        if new_len == self.len {
+            return self.root;
+        }
+        let first_chunk = self.len / LAST_KNOWN_CHUNK_SIZE;
+        let new_chunk_count = new_len.div_ceil(LAST_KNOWN_CHUNK_SIZE);
+        let mut updates: SmallVec<[(usize, Hash256); 4]> = SmallVec::new();
+        for chunk in first_chunk..new_chunk_count {
+            updates.push((chunk, hash_last_known_chunk(state, chunk)));
+        }
+        self.chunks.resize_and_update(new_chunk_count, &updates);
+        self.len = new_len;
+        self.root = combine_last_known_root(new_len, self.chunks.root());
+        self.root
+    }
+}
+
+fn hash_last_known_chunk(state: &MagicState, chunk: usize) -> Hash256 {
+    let values = state.last_known.values();
+    let start = chunk * LAST_KNOWN_CHUNK_SIZE;
+    let end = (start + LAST_KNOWN_CHUNK_SIZE).min(values.len());
+    let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v2/last-known-chunk");
+    hash.u64(chunk.try_into().expect("chunk index fits u64"));
+    hash.u64((end - start).try_into().expect("chunk length fits u64"));
+    for record in &values[start..end] {
+        hash_last_known(&mut hash, record);
+    }
+    hash.finish()
+}
+
+fn combine_last_known_root(len: usize, chunks_root: Hash256) -> Hash256 {
+    let mut hash = CanonicalHasher::new(b"vizier-mtg-merkle-state-v2/last-known-root");
+    hash_len(&mut hash, len);
     hash.hash(chunks_root);
     hash.finish()
 }
@@ -608,9 +785,11 @@ fn mark_zone_batch_dirty(
     batch: &ZoneChangeBatch,
     objects: &mut ObjectsDirty,
     instances: &mut InstancesDirty,
+    components: &mut ComponentsDirty,
 ) {
     objects.meta = true;
     objects.zone_change = true;
+    components.zone_change = true;
     instances.mark_zone_game(batch.game);
     if state.instances.records().len() > 1 {
         // Retiring a physical card component in a child game can return it to
@@ -619,10 +798,20 @@ fn mark_zone_batch_dirty(
     }
     for transition in &batch.transitions {
         objects.mark_slot(transition.old_object.slot);
+        if let Some(card) = transition.last_known.object.representation.card_like() {
+            for &component in card.components() {
+                components.mark_id(component);
+            }
+        }
         instances.mark_zone_game(transition.last_known.game);
         instances.mark_region(transition.last_known.game, transition.from.location.region);
         for successor in &transition.successors {
             objects.mark_slot(successor.object.id.slot);
+            if let Some(card) = successor.object.representation.card_like() {
+                for &component in card.components() {
+                    components.mark_id(component);
+                }
+            }
             instances.mark_zone_game(successor.object.game);
             instances.mark_region(successor.object.game, successor.to.location.region);
         }
@@ -634,6 +823,7 @@ pub(super) fn mark_chunked_dirty(
     kind: &MagicEventKind,
     objects: &mut ObjectsDirty,
     instances: &mut InstancesDirty,
+    components: &mut ComponentsDirty,
 ) {
     match kind {
         MagicEventKind::RegionShuffled(shuffle) => {
@@ -649,11 +839,12 @@ pub(super) fn mark_chunked_dirty(
             objects.sync_tracked = true;
             objects.mark_slot(object.id.slot);
             instances.mark_region(object.game, object.location.region);
-            if object
-                .representation
-                .card_like()
-                .is_some_and(|card| !card.components().is_empty())
+            if let Some(card) = object.representation.card_like()
+                && !card.components().is_empty()
             {
+                for &component in card.components() {
+                    components.mark_id(component);
+                }
                 instances.mark_players_in_outside_scope(state, object.game);
             }
         }
@@ -682,13 +873,17 @@ pub(super) fn mark_chunked_dirty(
             }
         }
         MagicEventKind::CardsDrawn { cards, .. } | MagicEventKind::ZoneChanged(cards) => {
-            mark_zone_batch_dirty(state, cards, objects, instances);
+            mark_zone_batch_dirty(state, cards, objects, instances, components);
         }
         MagicEventKind::ObjectsMerged { target, spell, .. } => {
             objects.all = true;
             objects.mark_slot(target.slot);
-            mark_zone_batch_dirty(state, spell, objects, instances);
+            mark_zone_batch_dirty(state, spell, objects, instances, components);
+            components.all = true;
             instances.rebuild_all = true;
+        }
+        MagicEventKind::ComponentOwnerChanged { component, .. } => {
+            components.mark_id(*component);
         }
         MagicEventKind::GameInstanceCreated(_)
         | MagicEventKind::GameInstanceStatusChanged { .. } => {
@@ -756,7 +951,6 @@ pub(super) fn mark_chunked_dirty(
         | MagicEventKind::CardsLookedAt { .. }
         | MagicEventKind::Surveilled { .. }
         | MagicEventKind::KeywordActionPerformed { .. }
-        | MagicEventKind::ComponentOwnerChanged { .. }
         | MagicEventKind::EffectCreated(_)
         | MagicEventKind::EffectRemoved { .. }
         | MagicEventKind::RegenerationShieldUsed { .. }
