@@ -330,7 +330,12 @@ fn dealt_damage(
                 .role;
             let permanent = matches!(role, ObjectRole::Permanent(_));
             let spell = matches!(role, ObjectRole::Spell(_));
-            let mut change = characteristics(query, &source)?;
+            // An emblem has no characteristics but its abilities (rule 114.3).
+            let mut change = if matches!(role, ObjectRole::Emblem { .. }) {
+                unseen(query, &source)?
+            } else {
+                characteristics(query, &source)?
+            };
             change.damage = Some(HistoryDamage {
                 combat: assignment.combat,
                 amount: amount.get(),
@@ -353,8 +358,8 @@ fn face_down(object: &ObjectState) -> bool {
         .is_some_and(|card| card.face.face_down.is_some())
 }
 
-/// A face-down card outside the battlefield and the stack has no
-/// characteristics to read (rule 406.3).
+/// An object with no characteristics to read, such as a face-down card
+/// outside the battlefield and the stack (rule 406.3).
 fn unseen(query: RulesQuery<'_>, object: &ObjectReference) -> Result<HistoryMove, EngineFault> {
     Ok(HistoryMove {
         from: None,
