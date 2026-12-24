@@ -116,7 +116,8 @@ def main():
             returned[card["oracle_id"]] = f"{failed[0][0]}: {failed[0][1]}"
         elif not options.keep:
             try:
-                old = kept(tree, card)
+                # The promotion keeps the cases of other printings by itself, and takes new ones of one set.
+                old = [case for case in kept(tree, card) if case.startswith(("foundation.", f"set.{card['set']}."))]
                 cases = (*card["cases"], *old)
                 card_promotion.promote(card["set"], [card_promotion.Promotion(card["oracle_id"], cases)], passed | set(old), root=tree)
             except (OSError, ValueError, KeyError) as error:
