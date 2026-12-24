@@ -555,15 +555,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
+          "ability_clause": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
           "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -742,15 +739,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
+          "ability_clause": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
           "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -3014,7 +3008,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::putcounterseach at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::putcounterseach at abilities[{number}].ability.body.instructions[{number}].operation [engine:a counter number read from each recipient]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3032,15 +3026,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
+          "ability_clause": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
           "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -4097,15 +4088,12 @@
     {
       "rank": 28,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
+      "normalized_template": "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
       "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player"
+        "ability:activated"
       ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
+      "likely_primitives": [],
+      "provisional_route": "B",
       "blocked_count": 3,
       "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
@@ -4998,7 +4986,7 @@
     {
       "rank": 64,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::putcounterseach at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::putcounterseach at abilities[{number}].ability.body.instructions[{number}].operation [engine:a counter number read from each recipient]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -5436,10 +5424,11 @@
         "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:moving counters of every kind]",
-        "operation::putcounterseach at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::putcounterseach at abilities[{number}].ability.body.instructions[{number}].operation [engine:a counter number read from each recipient]",
         "operation::reveal at abilities[{number}].ability.body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::revealchoices at abilities[{number}].ability.body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
         "operation::search at abilities[{number}].ability.body.instructions[{number}].operation [engine:decision within a sequence]",
+        "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no hidden ballot before the votes are revealed]",
         "oracle face assembly refused: declaration",
         "playerref::eventsubject at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.player [engine:the player of this event at its observer]",
@@ -5465,8 +5454,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 43,
-      "complete_unlock_count": 33,
-      "score": 37359,
+      "complete_unlock_count": 34,
+      "score": 38360,
       "blocked_cards": [
         {
           "name": "Arcane Denial",
@@ -5506,7 +5495,7 @@
         {
           "name": "Círdan the Shipwright",
           "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         },
         {
           "name": "Dearly Departed",
@@ -5516,7 +5505,7 @@
         {
           "name": "Elrond of the White Council",
           "oracle_id": "5ae4a172-b846-4ec2-8178-a8b762134bfe",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         },
         {
           "name": "Ensnaring Bridge",
@@ -5666,7 +5655,7 @@
         {
           "name": "Trap the Trespassers",
           "oracle_id": "ef72af33-37fc-48ed-90d8-547c90e1609d",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Travel Through Caradhras",
@@ -5804,6 +5793,10 @@
         {
           "name": "The Ozolith",
           "oracle_id": "1946ded1-5f53-409f-b0a6-5433bb0357d2"
+        },
+        {
+          "name": "Trap the Trespassers",
+          "oracle_id": "ef72af33-37fc-48ed-90d8-547c90e1609d"
         },
         {
           "name": "Travel Through Caradhras",
@@ -5983,36 +5976,25 @@
       "ability_clauses": [
         "condition::playerstate at abilities[{number}].ability.body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
         "condition::votedas at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching [engine:no receipt of each player's vote]",
-        "condition::votedas at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching [engine:no receipt of each player's vote]",
-        "operation::vote at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]"
+        "condition::votedas at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching [engine:no receipt of each player's vote]"
       ],
       "likely_primitives": [
         "SelectorKind::PlayersInTurnOrder"
       ],
       "provisional_route": "A",
-      "blocked_count": 4,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 404,
+      "score": 203,
       "blocked_cards": [
         {
           "name": "Círdan the Shipwright",
           "oracle_id": "063e05b0-554f-4b55-9feb-e11f3927f3a6",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Elrond of the White Council",
-          "oracle_id": "5ae4a172-b846-4ec2-8178-a8b762134bfe",
-          "remaining_blocker_count": 5
+          "remaining_blocker_count": 3
         },
         {
           "name": "Erestor of the Council",
           "oracle_id": "b65e1dff-9423-4840-a6af-78cb3e6f4f31",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Trap the Trespassers",
-          "oracle_id": "ef72af33-37fc-48ed-90d8-547c90e1609d",
-          "remaining_blocker_count": 3
         }
       ],
       "unlocked_cards": []

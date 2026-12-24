@@ -198,7 +198,7 @@ fn in_order<T: Send>(
     let mut results = std::thread::scope(|scope| {
         let workers = (0..threads.min(count))
             .map(|_| {
-                scope.spawn(|| {
+                super::card_worker().spawn_scoped(scope, || {
                     let mut done = Vec::new();
                     loop {
                         let index = next.fetch_add(1, Ordering::Relaxed);
@@ -209,15 +209,17 @@ fn in_order<T: Send>(
                     }
                 })
             })
-            .collect::<Vec<_>>();
-        workers
-            .into_iter()
-            .flat_map(|worker| match worker.join() {
-                Ok(done) => done,
-                Err(panic) => std::panic::resume_unwind(panic),
-            })
-            .collect::<Vec<_>>()
-    });
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok::<_, std::io::Error>(
+            workers
+                .into_iter()
+                .flat_map(|worker| match worker.join() {
+                    Ok(done) => done,
+                    Err(panic) => std::panic::resume_unwind(panic),
+                })
+                .collect::<Vec<_>>(),
+        )
+    })?;
     results.sort_by_key(|(index, _)| *index);
     results.into_iter().map(|(_, result)| result).collect()
 }

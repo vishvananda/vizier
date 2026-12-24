@@ -31,16 +31,20 @@ fn published_procedure_programs_keep_artifact_bytes() {
 fn assert_sources_rebuild(path: &std::path::Path, pack: &crate::LoadedCardPack) {
     use crate::content_parts::{produce_release, read_release_directory, release_files};
     let source = crate::published_test_sources::SUPPORTED;
-    let snapshot = crate::published_test_sources::snapshot();
     if path.is_dir() {
-        let ruleset = crate::default_ruleset().unwrap();
-        let cards = crate::published_test_sources::compile(source, &ruleset);
-        let evidence = crate::draft_evidence(&cards).unwrap();
+        let evidence = crate::draft_evidence(crate::published_test_sources::supported()).unwrap();
+        // The link compiles under the default ruleset, as these cards were.
+        let compiled = crate::published_test_sources::supported_by_line();
         let recorded = crate::IdLedger::read(&path.join("ledger.txt"), false).unwrap();
         let mut ledger = recorded.clone();
-        let linked = snapshot
-            .link_ledger_release(source, &evidence, &mut ledger)
-            .unwrap();
+        let linked = crate::artifact::link_oracle_grammar_release(
+            source,
+            &evidence,
+            true,
+            Some(&mut ledger),
+            |line, _| Ok(compiled[line].clone()),
+        )
+        .unwrap();
         assert_eq!(ledger, recorded, "the ledger holds every published ID");
         assert_eq!(
             release_files(&produce_release(&linked).unwrap()).unwrap(),
@@ -51,7 +55,7 @@ fn assert_sources_rebuild(path: &std::path::Path, pack: &crate::LoadedCardPack) 
         assert_eq!(crate::encode_cardpack(pack).unwrap(), published);
         let evidence = std::fs::read_to_string(path.with_extension("evidence")).unwrap();
         let evidence = crate::EvidenceManifest::from_text(&evidence).unwrap();
-        let rebuilt = snapshot
+        let rebuilt = crate::published_test_sources::snapshot()
             .compile_cardpack_artifact(source, &evidence)
             .unwrap();
         assert_eq!(rebuilt, published);

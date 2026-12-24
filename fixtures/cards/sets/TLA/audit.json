@@ -490,7 +490,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::distributecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::distributecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -4227,7 +4227,7 @@
     {
       "rank": 56,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::distributecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::distributecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4521,7 +4521,7 @@
         "objectset::transition at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects.objects [engine:cards of a move read after another card moved]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:attack limited to chosen creatures]",
-        "operation::distributecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::distributecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
         "operation::playersdo at abilities[{number}].ability.body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
         "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:reflexive performed result]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",

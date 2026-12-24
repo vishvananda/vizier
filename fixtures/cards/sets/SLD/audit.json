@@ -12869,7 +12869,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -20506,7 +20506,7 @@
     {
       "rank": 127,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -27475,7 +27475,7 @@
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::playersdo at abilities[{number}].ability.body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
         "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:an offer to other players outside a control choice]",
-        "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
         "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",

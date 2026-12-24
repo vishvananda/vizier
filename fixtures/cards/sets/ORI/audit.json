@@ -961,15 +961,17 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::returnafter at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::returnafter at abilities[{number}].ability.body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
           "semantic_fragments": [
             "ability:activated",
+            "action:exile",
             "action:return",
             "proposal:zone-move"
           ],
           "likely_primitives": [
             "Operation::ProposeEvent",
-            "ProposalKind::ZoneMove"
+            "ProposalKind::ZoneMove",
+            "RegionKind::Exile"
           ],
           "provisional_route": "A"
         }
@@ -2992,15 +2994,17 @@
     {
       "rank": 27,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::returnafter at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::returnafter at abilities[{number}].ability.body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
         "ability:activated",
+        "action:exile",
         "action:return",
         "proposal:zone-move"
       ],
       "likely_primitives": [
         "Operation::ProposeEvent",
-        "ProposalKind::ZoneMove"
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
       ],
       "provisional_route": "A",
       "blocked_count": 1,
@@ -3429,7 +3433,8 @@
       ],
       "ability_clauses": [
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
-        "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]"
+        "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
+        "operation::returnafter at abilities[{number}].ability.body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]"
       ],
       "likely_primitives": [
         "Operation::ProposeEvent",
@@ -3437,14 +3442,19 @@
         "RegionKind::Exile"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 3,
       "complete_unlock_count": 0,
-      "score": 202,
+      "score": 303,
       "blocked_cards": [
         {
           "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
           "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
           "remaining_blocker_count": 2
+        },
+        {
+          "name": "Hixus, Prison Warden",
+          "oracle_id": "02bff648-fbad-4d61-ab09-93993a5fda58",
+          "remaining_blocker_count": 1
         },
         {
           "name": "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
@@ -3541,32 +3551,6 @@
       "rank": 8,
       "semantic_fragments": [
         "ability:activated",
-        "action:return"
-      ],
-      "ability_clauses": [
-        "operation::returnafter at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]"
-      ],
-      "likely_primitives": [
-        "Operation::ProposeEvent",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Hixus, Prison Warden",
-          "oracle_id": "02bff648-fbad-4d61-ab09-93993a5fda58",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "semantic_fragments": [
-        "ability:activated",
         "proposal:tap-state"
       ],
       "ability_clauses": [
@@ -3590,7 +3574,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

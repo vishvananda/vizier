@@ -20,6 +20,7 @@ pub(super) fn candidate_sources() -> Result<BTreeMap<String, CardSource>, Compli
         include_str!("../../../../fixtures/cards/foundation/face-down-inspection-exemplars.jsonl"),
         include_str!("../../../../fixtures/cards/foundation/library-movement-exemplars.jsonl"),
         include_str!("../../../../fixtures/cards/foundation/keyword-damage-exemplars.jsonl"),
+        include_str!("../../../../fixtures/cards/foundation/node-lowering-exemplars.jsonl"),
         include_str!(
             "../../../../fixtures/cards/foundation/source-trigger-alternatives-exemplars.jsonl"
         ),

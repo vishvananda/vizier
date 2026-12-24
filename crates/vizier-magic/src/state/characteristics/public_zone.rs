@@ -207,10 +207,6 @@ fn perform(
     change: &Change<'_>,
     current: &mut CurrentCharacteristics,
 ) -> Option<()> {
-    #[expect(
-        clippy::wildcard_enum_match_arm,
-        reason = "the public facts settle no other change"
-    )]
     match change.operation {
         StaticOperation::ChangeSelectedCardTypes {
             card_types,
@@ -272,7 +268,172 @@ fn perform(
                 }
             }
         }
-        _ => return None,
+        // The public facts settle no other change.
+        StaticOperation::Riot
+        | StaticOperation::Tribute { .. }
+        | StaticOperation::Bloodthirst { .. }
+        | StaticOperation::PlayersCantCastSpells
+        | StaticOperation::OpponentsMustChooseFlagbearer
+        | StaticOperation::Amplify { .. }
+        | StaticOperation::Devour { .. }
+        | StaticOperation::DevourPerDevoured
+        | StaticOperation::TurnedFaceUpCounters { .. }
+        | StaticOperation::EntersPrepared
+        | StaticOperation::InitializeDayAsEnters
+        | StaticOperation::EntersTapped
+        | StaticOperation::EntersTappedUnlessAnyPlayerLifeAtMost { .. }
+        | StaticOperation::EntersTappedUnlessOpponentsAtLeast { .. }
+        | StaticOperation::EntersTappedUnlessControlledPermanentThreshold(..)
+        | StaticOperation::EntersAsCopy { .. }
+        | StaticOperation::EntersChooseValues { .. }
+        | StaticOperation::EntersByProgram(..)
+        | StaticOperation::EntersChooseCharacteristics
+        | StaticOperation::EntersChooseCounters(..)
+        | StaticOperation::EntersChooseStoredInteger { .. }
+        | StaticOperation::EntersPayLifeAndStore { .. }
+        | StaticOperation::EntersWithCountersIfControllerCreaturePowerAtLeast { .. }
+        | StaticOperation::EntersWithCountersIfControllerPermanentLeftThisTurn { .. }
+        | StaticOperation::EntersWithCountersIfKicked { .. }
+        | StaticOperation::EntersWithCountersIfCreatureDiedThisTurn { .. }
+        | StaticOperation::EntersWithCounters { .. }
+        | StaticOperation::EntersWithCountersByCount { .. }
+        | StaticOperation::EntersWithManaSpentCounters { .. }
+        | StaticOperation::Sunburst
+        | StaticOperation::EntersWithManaColorsCounters { .. }
+        | StaticOperation::EntersWithVariableCounters { .. }
+        | StaticOperation::EntersExilesCreatureCardsWithVariableCounters { .. }
+        | StaticOperation::SetCardName(..)
+        | StaticOperation::SetControllerToSourceController
+        | StaticOperation::SetControllerToMonarch
+        | StaticOperation::SetBasicLandType(..)
+        | StaticOperation::SetNonbasicLandType(..)
+        | StaticOperation::SetAttachedChosenBasicLandType
+        | StaticOperation::ReplaceBasicLandMana { .. }
+        | StaticOperation::AnimateBasicLand { .. }
+        | StaticOperation::AnimateNoncreatureArtifactManaValue { .. }
+        | StaticOperation::RemoveAllAbilities { .. }
+        | StaticOperation::Toxic { .. }
+        | StaticOperation::ProtectionFromCapturedColors { .. }
+        | StaticOperation::ProtectionFromColor { .. }
+        | StaticOperation::ProtectionFromChosenColor { .. }
+        | StaticOperation::ProtectionFromMulticolored { .. }
+        | StaticOperation::ProtectionFromObjects { .. }
+        | StaticOperation::LandManaProduction(..)
+        | StaticOperation::ManaMultiplier(..)
+        | StaticOperation::BlockableOnlyByWalls
+        | StaticOperation::CanBlockAnyNumber
+        | StaticOperation::MustBeBlockedIfAble
+        | StaticOperation::MustBeBlockedByAllAble
+        | StaticOperation::MustBeBlockedByAllFlying
+        | StaticOperation::CantAttackUnlessControllerSacrificesLand
+        | StaticOperation::CantAttackUnlessControllerSacrificesBasicLands { .. }
+        | StaticOperation::CantAttack
+        | StaticOperation::AttacksEachCombatIfAble
+        | StaticOperation::Goaded
+        | StaticOperation::BlocksEachCombatIfAble
+        | StaticOperation::CantAttackSourceController
+        | StaticOperation::AssignCombatDamageUsingToughness
+        | StaticOperation::AttacksAttachedControllerEachCombatIfAble
+        | StaticOperation::CantBlock
+        | StaticOperation::CantBeBlockedByMoreThanOne
+        | StaticOperation::CantBeBlockedExceptByThreeOrMore
+        | StaticOperation::MayAssignCombatDamageAsUnblocked
+        | StaticOperation::CantBeBlockedByGreaterPower
+        | StaticOperation::CantActivateAbilities
+        | StaticOperation::Prohibited(..)
+        | StaticOperation::AdditionalBlockCapacity { .. }
+        | StaticOperation::AllowControllerIgnoreAttachedRestrictions { .. }
+        | StaticOperation::CantBeTargetedBySpellsUnlessAttackedOrBlocked
+        | StaticOperation::CantBlockUnlessControllerPays { .. }
+        | StaticOperation::CantAttackUnlessControllerPays { .. }
+        | StaticOperation::AttacksAlone
+        | StaticOperation::CantAttackUnlessOtherCreaturesAttack { .. }
+        | StaticOperation::CantBlockUnlessOtherCreaturesBlock { .. }
+        | StaticOperation::CanAttackAsThoughNoDefender
+        | StaticOperation::CanAttackAsThoughNoDefenderForTarget { .. }
+        | StaticOperation::CantBeBlockedByWallsForTarget { .. }
+        | StaticOperation::TimedObjectRule { .. }
+        | StaticOperation::TimedBlockRequirement { .. }
+        | StaticOperation::CantBeBlockedByDescribed { .. }
+        | StaticOperation::CantBlockDescribed { .. }
+        | StaticOperation::RequiredBlockers { .. }
+        | StaticOperation::CantBeTargetedBy { .. }
+        | StaticOperation::ByPlayer { .. }
+        | StaticOperation::CantBeBlockedByObjects { .. }
+        | StaticOperation::PlayerRule { .. }
+        | StaticOperation::RuleMatching { .. }
+        | StaticOperation::CanAttackAsThoughHaste
+        | StaticOperation::CanAttackAsThoughHasteUnlessEnteredThisTurn
+        | StaticOperation::CantBeBlockedByPermanentTypes { .. }
+        | StaticOperation::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent
+        | StaticOperation::BlockableOnlyByPermanentTypesOrColor { .. }
+        | StaticOperation::CantBeBlockedByColors(..)
+        | StaticOperation::CantBeBlockedByBlockerPowerAtLeast { .. }
+        | StaticOperation::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand { .. }
+        | StaticOperation::CantBeTargetedByPermanentTypes { .. }
+        | StaticOperation::CantBeTargetedByColor { .. }
+        | StaticOperation::CantAttackIfAttackedDuringControllersLastTurn
+        | StaticOperation::CantCastSpellsWithPermanentType(..)
+        | StaticOperation::DefineCharacteristics { .. }
+        | StaticOperation::DefinePowerToughnessByValue { .. }
+        | StaticOperation::ModifyAttachedPowerToughnessHalfControllerBasicLands(..)
+        | StaticOperation::ModifyAttachedPowerToughnessSnowLands
+        | StaticOperation::SetBasePowerByValue { .. }
+        | StaticOperation::SetBaseToughnessByValue { .. }
+        | StaticOperation::SetBasePowerToughnessByValue { .. }
+        | StaticOperation::SetBasePowerToughnessToManaValue
+        | StaticOperation::SetBasePowerToughnessToCounterCount { .. }
+        | StaticOperation::ModifyPowerToughnessByValue { .. }
+        | StaticOperation::ModifyPowerToughnessByCount { .. }
+        | StaticOperation::ModifyPowerToughnessByOtherControlledSubtype { .. }
+        | StaticOperation::CounterBackedSelfPrevention { .. }
+        | StaticOperation::ModifyPowerToughness { .. }
+        | StaticOperation::ModifyPowerToughnessBySourceCounters { .. }
+        | StaticOperation::ModifyPowerToughnessByOpponentCounters { .. }
+        | StaticOperation::ModifyConstantPowerToughness { .. }
+        | StaticOperation::ModifyCapturedPowerToughness { .. }
+        | StaticOperation::SetConstantBasePowerToughness { .. }
+        | StaticOperation::SetConstantBasePower { .. }
+        | StaticOperation::SetConstantBaseToughness { .. }
+        | StaticOperation::SetCapturedBasePowerToughness { .. }
+        | StaticOperation::SetCapturedBaseToughness { .. }
+        | StaticOperation::GrantCapturedKeyword { .. }
+        | StaticOperation::GrantCapturedSupertype { .. }
+        | StaticOperation::RemoveCapturedSupertype { .. }
+        | StaticOperation::GrantCapturedLandTypeLandwalk { .. }
+        | StaticOperation::GrantCapturedSnowLandTypeLandwalk { .. }
+        | StaticOperation::GrantKeyword { .. }
+        | StaticOperation::GrantSupertype { .. }
+        | StaticOperation::RemoveCapturedKeywordFromSourceAttachment { .. }
+        | StaticOperation::RemoveCapturedKeywordFromTarget { .. }
+        | StaticOperation::SwitchPowerToughness { .. }
+        | StaticOperation::CantBeBlocked { .. }
+        | StaticOperation::CantBeRegenerated { .. }
+        | StaticOperation::SetCapturedBasicLandType { .. }
+        | StaticOperation::SetCapturedColor { .. }
+        | StaticOperation::SetCapturedColors { .. }
+        | StaticOperation::AddSourceChosenColor
+        | StaticOperation::ChangeToSourceChosenSubtype { .. }
+        | StaticOperation::SetToSourceChosenColor
+        | StaticOperation::GrantActivatedAbilitiesFromLandCardsInGraveyards
+        | StaticOperation::SetSourceChosenColor { .. }
+        | StaticOperation::ReplaceManaProduction { .. }
+        | StaticOperation::AddManaOnTap { .. }
+        | StaticOperation::SetCapturedController { .. }
+        | StaticOperation::SetCapturedCreatureType { .. }
+        | StaticOperation::ChangeCapturedCardTypes { .. }
+        | StaticOperation::SetCapturedBasePowerToughnessToManaValue { .. }
+        | StaticOperation::AuraAttachmentRestriction { .. }
+        | StaticOperation::ControllerChangeToOtherPlayerRestriction
+        | StaticOperation::GrantAbility { .. }
+        | StaticOperation::GrantActivatedAbilitiesFromAllGraveyards
+        | StaticOperation::GrantActivatedAbilitiesFromLinkedExile
+        | StaticOperation::GrantActivatedAbilitiesFromCraftedExile
+        | StaticOperation::GrantActivatedAbilitiesFromSet { .. }
+        | StaticOperation::GrantKeywordsFromSet { .. }
+        | StaticOperation::SetCreatureTypesFromSet { .. }
+        | StaticOperation::CantAttackSourceControllerOrPlaneswalkers
+        | StaticOperation::CantAttackSourceControllerUnlessPaid { .. } => return None,
     }
     Some(())
 }

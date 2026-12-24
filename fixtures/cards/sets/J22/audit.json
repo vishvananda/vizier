@@ -2868,7 +2868,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -6812,7 +6812,7 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -7544,7 +7544,7 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operation::copyonstack at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
-        "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
         "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",

@@ -2089,7 +2089,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3429,7 +3429,7 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4542,7 +4542,7 @@
         "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:repeated exploration]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
-        "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
         "operation::reflexivetrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:granted reflexive trigger]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",

@@ -197,10 +197,7 @@ fn frame_bindings_keep_local_identity_and_distinct_split_faces() {
 #[cfg(feature = "oracle-grammar")]
 fn supported_corpus_binds_frames_without_changing_runtime_catalog() {
     let base_ruleset = default_ruleset().unwrap();
-    let input = crate::published_test_sources::compile(
-        crate::published_test_sources::SUPPORTED,
-        &base_ruleset,
-    );
+    let input = crate::published_test_sources::supported().to_vec();
     // Build the expected complete graph directly from the ordinary sources
     // and printed diagrams, independently of implicit dependency expansion.
     let mut diagram_rules = base_ruleset.to_builder();

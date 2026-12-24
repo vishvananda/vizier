@@ -4305,7 +4305,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -5927,7 +5927,7 @@
     {
       "rank": 27,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -8628,7 +8628,7 @@
         "operation::addmana at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:an ability that spending mana triggers]",
-        "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
         "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:a permanent rule for a counted window]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:end the turn after another effect or a condition]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",

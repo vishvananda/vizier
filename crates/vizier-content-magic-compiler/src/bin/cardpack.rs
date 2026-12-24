@@ -44,6 +44,13 @@ mod refresh;
 #[path = "cardpack/set_audit.rs"]
 mod set_audit;
 
+/// A thread that compiles cards, with the stack of a main thread. The compiler
+/// recurses over nested nodes, and an unoptimized build has large frames.
+fn card_worker() -> std::thread::Builder {
+    const STACK_BYTES: usize = 8 << 20;
+    std::thread::Builder::new().stack_size(STACK_BYTES)
+}
+
 fn main() -> ExitCode {
     match run(env::args_os().skip(1)) {
         Ok(()) => ExitCode::SUCCESS,

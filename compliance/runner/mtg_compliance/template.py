@@ -17,6 +17,7 @@ version 3 lexer, parser and adapters never see version 4 syntax. The Rust base c
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import lru_cache
 import json
 import re
 
@@ -245,7 +246,8 @@ def _scan(text: str):
             index += 1
 
 
-def _blocks(text: str) -> list[tuple[str, int, int, int]]:
+@lru_cache(maxsize=1_024)
+def _blocks(text: str) -> tuple[tuple[str, int, int, int], ...]:
     """Top-level blocks: (name, start of the name, open brace, end after the closing brace)."""
     found, depth, last_word, opened = [], 0, None, None
     for kind, start, end in _scan(text):
@@ -264,7 +266,7 @@ def _blocks(text: str) -> list[tuple[str, int, int, int]]:
                 found.append((name, name_start, brace, end))
     if depth:
         raise TemplateError("unbalanced braces")
-    return found
+    return tuple(found)
 
 
 def _statements(body: str) -> list[str]:
@@ -288,6 +290,8 @@ def _statements(body: str) -> list[str]:
     return [part for part in parts if part]
 
 
+# Thousands of instances expand a few hundred templates. Readers do not change the parsed result.
+@lru_cache(maxsize=1_024)
 def parse(text: str) -> Template:
     """The template block of a version 4 case."""
     blocks = [block for block in _blocks(text) if block[0] == "template"]

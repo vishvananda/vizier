@@ -1039,7 +1039,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3367,7 +3367,7 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4738,7 +4738,7 @@
         "objectset::transition at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::transition at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
-        "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
         "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",

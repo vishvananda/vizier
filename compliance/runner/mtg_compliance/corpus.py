@@ -303,10 +303,10 @@ def _load_instances(root: Path, limits: Limits, cases: dict[str, Case],
 # Mutation tests and repeated suite selection reuse the exact immutable source pair.
 # Including bytes, paths, root, and limits in the bounded key prevents stale parses.
 # Runner self-tests retain the repository and one isolated corpus copy at once.
-# The current corpus needs over 35,000 entries across both roots. Retain
+# The current corpus needs over 107,000 entries across both roots. Retain
 # bounded headroom for growth and mutation fixtures. The reload regression
 # checks both actual roots when the corpus grows.
-@lru_cache(maxsize=65_536)
+@lru_cache(maxsize=262_144)
 def _parse_case(
     root: Path,
     input_path: Path,

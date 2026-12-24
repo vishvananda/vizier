@@ -11,7 +11,12 @@ permissions:
 jobs:
   repository:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    # The published pack and the case corpus grow with each landing.
+    timeout-minutes: 180
+    env:
+      # Most tests play or compile published cards. Optimized test crates need
+      # half the build time more and a third of the run time.
+      CARGO_PROFILE_TEST_OPT_LEVEL: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -13,6 +13,7 @@ A wave may hold a card that has landed before, with its old and its new cases. I
 that the record names, and loses only the new files.
 A new card has no foundation case yet, and the verified gate of the corpus wants one: run cite.py after this step.
 WAVE/landed.json holds the result, and the last lines are for the commit message.
+The reports of the runner name files of this computer, so they stay in TREE/target/scenario-landing and are not committed.
 """
 import argparse
 import json
@@ -104,7 +105,7 @@ def main():
                     shutil.copyfile(f, t)
                     placed.append(t)
         listed += [[case, str(relative)] for case, relative in wanted]
-    result = run(tree, listed, options, wave / "landing")
+    result = run(tree, listed, options, tree / "target/scenario-landing" / wave.name)
     passed = {case for case, reason in result.items() if reason is None}
     promoted = []
     for card in cards:

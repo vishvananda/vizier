@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.mode_entrant_i.later_mode_finds_the_equipped_attacker";
+case = "A later mode puts its counter on the equipped attacker and on no other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modes", "triggers"];
+covers = ["603.3c", "608.2h", "301.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "1e2ee630-9d37-4396-ae18-697c1a3a4e62" as $device { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $device ability printed 2 targeting $bearer;
+  A attack [$bearer, $other] at B;
+  A choose for $device choice 0 = 2;
+  A pass priority;
+  B pass priority;
+}

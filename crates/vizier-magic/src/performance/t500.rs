@@ -76,16 +76,18 @@ pub(super) fn run(config: &PerformanceConfig) -> Result<MassTokenReport, Perform
     }
     let counters = crate::state::profile::finish_transition_counts();
     let samples = config.query_samples;
-    // Object writes retain static candidates for lazy refresh. This cold
-    // workload first queries them after the batch, so it still builds once.
+    // The creation asks once which rules change the count of its tokens, so it
+    // builds the index over the initial objects. The derivation after the
+    // batch builds it once more. No read depends on the count of the tokens.
     // With no effects left, derivation never reads the characteristic index.
     if super::diagnostic_counts_enabled()
         && (counters.characteristic_index_invalidations != samples * DELAYED_TRIGGERS * 2
             || counters.characteristic_index_builds != 0
             || counters.characteristic_effects_scanned != 0
             || counters.static_source_index_invalidations != 0
-            || counters.static_source_index_builds != samples
-            || counters.static_source_objects_scanned != samples * final_objects
+            || counters.static_source_index_builds != samples * 2
+            || counters.static_source_objects_scanned
+                != samples * (initial_objects + final_objects)
             || counters.delayed_trigger_effects_scanned != samples * DELAYED_TRIGGERS
             || counters.delayed_triggers_materialized != samples * DELAYED_TRIGGERS)
     {
@@ -338,7 +340,7 @@ mod tests {
         assert_eq!(report.token_objects, TOKENS);
         assert_eq!(report.trigger_objects, DELAYED_TRIGGERS);
         assert_eq!(report.counters.characteristic_index_builds, 0);
-        assert_eq!(report.counters.static_source_index_builds, 1);
+        assert_eq!(report.counters.static_source_index_builds, 2);
         assert_eq!(
             report.counters.delayed_triggers_materialized,
             DELAYED_TRIGGERS

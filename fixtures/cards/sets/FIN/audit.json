@@ -2240,7 +2240,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::putcounterseach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::putcounterseach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:choosing how many counters each object gets]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3651,7 +3651,7 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::putcounterseach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::putcounterseach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:choosing how many counters each object gets]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4800,7 +4800,7 @@
         "operation::attachchosen at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:end the turn after another effect or a condition]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
-        "operation::putcounterseach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::putcounterseach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:choosing how many counters each object gets]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
         "playerrule::grantkeyword at abilities[{number}].ability.changes[{number}] [engine:player protection of this form]",
         "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:condition of a permission]",

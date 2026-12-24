@@ -332,8 +332,8 @@ fn build_packs(
         thread::scope(|scope| {
             let workers = batch
                 .iter()
-                .map(|pack| scope.spawn(|| pack.compile(&snapshot)))
-                .collect::<Vec<_>>();
+                .map(|pack| super::card_worker().spawn_scoped(scope, || pack.compile(&snapshot)))
+                .collect::<Result<Vec<_>, _>>()?;
             for (pack, worker) in batch.iter().zip(workers) {
                 let output = worker.join().unwrap_or_else(|_| {
                     Err(ToolError::OracleGrammar("cardpack worker panicked".into()))

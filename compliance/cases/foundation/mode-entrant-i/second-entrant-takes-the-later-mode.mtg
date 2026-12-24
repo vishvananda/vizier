@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.mode_entrant_i.second_entrant_takes_the_later_mode";
+case = "A later mode attaches its Role to the creature of its own event";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "modes", "triggers"];
+covers = ["603.3c", "603.10a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "e7dfe47f-41fc-4071-9ad3-96cd8d9be52e" as $director { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A choose for $director choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $director choice 0 = 3;
+  A pass priority;
+  B pass priority;
+}

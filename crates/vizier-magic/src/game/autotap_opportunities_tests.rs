@@ -254,8 +254,14 @@ fn autotap_grouped_and_exhaustive_search_preserve_the_same_options() {
     let exhaustive = engine
         .profiling_exhaustive_auto_pay_plan(PlayerId(1), object, &requirements, &[])
         .expect("reference payment");
+    // The two searches list the same sources in different orders.
+    let by_source = |mut plan: Vec<ManaAbilityActivation>| {
+        plan.sort_unstable_by_key(|used| used.source);
+        plan
+    };
     assert_eq!(
-        fast, exhaustive,
+        by_source(fast.clone()),
+        by_source(exhaustive),
         "equivalent subsets share the same opportunity budget"
     );
     assert!(

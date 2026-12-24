@@ -1,4 +1,4 @@
-compliance = 4;
+compliance = 5;
 id = "foundation.aura_lure_i.a_green_host_must_be_blocked";
 case = "A creature able to block the green host cannot stay back";
 rules = "mcr-2026-08-07";
@@ -7,19 +7,13 @@ defaults = isolated_action_v3;
 tags = ["foundation:5", "combat", "attachment"];
 covers = ["509.1c", "611.3a"];
 
-template { subject @subject from "Grizzly Bears"; }
-
-definitions {
-  card @lure { name = "Green Lure Probe"; mana_cost = [colored green 1]; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant creature\nAs long as enchanted creature is green, it gets +1/+1 and all creatures able to block it do so."; }
-}
-
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
-  mana A = { green: 1 };
+  mana A = { green: 1, colorless: 4 };
   mana B = {};
-  card @lure as $lure { owner = A; zone = hand; }
-  card @subject as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  card "Grizzly Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "3548489b-053e-4f81-a0be-07422cbe357d" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

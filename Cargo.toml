@@ -106,6 +106,17 @@ opt-level = 1
 [profile.test.package.oracle-ir-grammar]
 opt-level = 1
 
+# The grammar walks and binds each card through the contract values. Without
+# optimization the tests over all published cards exceed their time limit.
+[profile.test.package.oracle-ir-contract]
+opt-level = 1
+
+[profile.test.package.oracle-ir]
+opt-level = 1
+
+[profile.test.package.serde_json]
+opt-level = 1
+
 [profile.test.package.tabnas-bnf]
 opt-level = 1
 

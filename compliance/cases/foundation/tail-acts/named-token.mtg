@@ -10,6 +10,7 @@ covers = ["111.11", "603.6a"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   card oracle "34b93a66-de1e-4133-a479-e0d90ba94a3a" as $explorer { owner = A; zone = hand; }
+  card oracle "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b" as $named { owner = A; zone = graveyard; }
   mana A = { green: 1, colorless: 2 };
 }
 

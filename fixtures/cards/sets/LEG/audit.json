@@ -787,7 +787,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::performphysicalaction at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::performphysicalaction at abilities[{number}].body.instructions[{number}].operation [engine:no action at the physical table]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -4757,7 +4757,7 @@
     {
       "rank": 64,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::performphysicalaction at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::performphysicalaction at abilities[{number}].body.instructions[{number}].operation [engine:no action at the physical table]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4985,7 +4985,7 @@
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.among.objects [engine:set read after an instruction of the same resolution]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a permanent rule for a counted window]",
-        "operation::performphysicalaction at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::performphysicalaction at abilities[{number}].body.instructions[{number}].operation [engine:no action at the physical table]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerrule::spendmanaaslimited at abilities[{number}].ability.body.instructions[{number}].operation [engine:no counted mana spending permission]",
         "program at abilities[{number}] [engine:no body run as a zone change is replaced]",

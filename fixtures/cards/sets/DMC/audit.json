@@ -706,7 +706,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2041,7 +2041,7 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2711,7 +2711,7 @@
         "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
         "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:action on move arrivals that no receipt holds]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
-        "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
         "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]",
         "recipients::union at abilities[{number}].body.instructions[{number}].operation [engine:one effect on a union of recipients]",
         "replacementevent::enter at abilities[{number}].event [engine:no replacement of another entry]",

@@ -11,6 +11,7 @@ state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   card oracle "28365384-2376-4b79-b49a-723ce40928c1" as $trainer { owner = A; zone = battlefield; }
   card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; zone = library; }
+  card oracle "8de3eabe-9a8f-4865-beef-a4888c081d39" as $named { owner = A; zone = graveyard; }
   mana A = { blue: 4 };
 }
 

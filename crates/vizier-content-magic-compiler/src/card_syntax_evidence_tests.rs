@@ -150,8 +150,7 @@ fn card_local_admission_refuses_duplicates_unsupported_and_forged_programs() {
 #[cfg(feature = "oracle-grammar")]
 fn every_supported_card_has_an_independently_admitted_complete_carrier() {
     let rules = default_ruleset().unwrap();
-    let cards =
-        crate::published_test_sources::compile(crate::published_test_sources::SUPPORTED, &rules);
+    let cards = crate::published_test_sources::supported();
     let started = std::time::Instant::now();
     // A venture carrier includes the printed diagrams as dependencies.
     // Validate the diagrams' Oracle AST bindings independently of the legacy
@@ -194,7 +193,7 @@ fn every_supported_card_has_an_independently_admitted_complete_carrier() {
     let mut records = BTreeMap::new();
     let mut errors = Vec::new();
     let mut expected_receipts = 0;
-    for card in &cards {
+    for card in cards {
         let venture =
             vizier_rules::Capability::CoreAction(vizier_rules::ActionKind::VentureIntoDungeon);
         let expected = printed_receipts(card)

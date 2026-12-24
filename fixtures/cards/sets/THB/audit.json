@@ -305,15 +305,17 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::returnafter at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::returnafter at abilities[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
           "semantic_fragments": [
             "ability:activated",
+            "action:exile",
             "action:return",
             "proposal:zone-move"
           ],
           "likely_primitives": [
             "Operation::ProposeEvent",
-            "ProposalKind::ZoneMove"
+            "ProposalKind::ZoneMove",
+            "RegionKind::Exile"
           ],
           "provisional_route": "A"
         }
@@ -2894,15 +2896,17 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::returnafter at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::returnafter at abilities[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
         "ability:activated",
+        "action:exile",
         "action:return",
         "proposal:zone-move"
       ],
       "likely_primitives": [
         "Operation::ProposeEvent",
-        "ProposalKind::ZoneMove"
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
       ],
       "provisional_route": "A",
       "blocked_count": 1,
@@ -4189,14 +4193,16 @@
       "rank": 5,
       "semantic_fragments": [
         "ability:activated",
+        "action:exile",
         "action:return"
       ],
       "ability_clauses": [
-        "operation::returnafter at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]"
+        "operation::returnafter at abilities[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]"
       ],
       "likely_primitives": [
         "Operation::ProposeEvent",
-        "ProposalKind::ZoneMove"
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
       ],
       "provisional_route": "A",
       "blocked_count": 1,

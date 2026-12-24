@@ -192,7 +192,7 @@ fn compile_oracle_grammar_artifact(
 }
 
 #[cfg(feature = "oracle-grammar")]
-fn link_oracle_grammar_release(
+pub(crate) fn link_oracle_grammar_release(
     source: &str,
     evidence: &EvidenceManifest,
     published: bool,

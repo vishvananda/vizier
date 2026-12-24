@@ -323,7 +323,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+          "ability_clause": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3588,7 +3588,7 @@
     {
       "rank": 22,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+      "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -5015,7 +5015,7 @@
         "operation::addmana at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
         "operation::addmana at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:restricted mana outside the ability's own program]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation [engine:a choice for each attachment host]",
-        "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:no piles that chance or a player names]",
+        "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
