@@ -227,7 +227,7 @@ pub use recruit::recruit_program;
 pub mod aura_reattachment;
 pub mod aura_reincarnation;
 pub mod licid;
-pub use cast_fact::{CastCostKind, CastFact, CastOrigin, CastOriginOwner, CastTest};
+pub use cast_fact::{ArrivalZone, CastCostKind, CastFact, CastOrigin, CastOriginOwner, CastTest};
 pub use kicker_cost::KickerCost;
 pub mod endure_program;
 mod enlist;

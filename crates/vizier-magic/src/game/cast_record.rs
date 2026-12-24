@@ -5,7 +5,9 @@
 //! was not a spell has no record, so every positive fact is false for it.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{CastCostKind, CastFact, CastOrigin, CastOriginOwner, CastTest};
+use vizier_content_magic::{
+    ArrivalZone, CastCostKind, CastFact, CastOrigin, CastOriginOwner, CastTest,
+};
 use vizier_core::PlayerId;
 use vizier_rules::CastZone;
 
@@ -144,14 +146,47 @@ pub(in crate::game) fn stack_targets(
     targets
 }
 
-/// Test one fact for an ability controlled by `controller`. The work is
-/// constant: it reads one record and at most one region.
+/// Test one fact for an ability controlled by `controller`. `entry` is the
+/// place that the permanent entered the battlefield from, which only an
+/// entry observation knows. The work is constant: it reads one record and at
+/// most two regions.
 pub(in crate::game) fn holds(
     query: RulesQuery<'_>,
     record: Option<CastRecord>,
+    entry: Option<ObjectLocation>,
     controller: PlayerId,
     test: CastTest,
 ) -> bool {
+    if let CastFact::Arrived {
+        zone,
+        own,
+        by_controller,
+    } = test.fact
+    {
+        let kind = match zone {
+            ArrivalZone::Graveyard => ZoneKind::Graveyard,
+            ArrivalZone::Library => ZoneKind::Library,
+        };
+        let from_it = |place: ObjectLocation| {
+            if own {
+                place == query.location(kind, Some(controller))
+            } else {
+                query
+                    .active_game()
+                    .regions
+                    .get(place.region)
+                    .is_some_and(|region| region.kind == kind)
+            }
+        };
+        // A spell that resolves enters from the stack, so only its cast
+        // record names the zone that the card left (rule 601.2a).
+        let cast_from_it = record.is_some_and(|record| {
+            record.was_cast()
+                && (!by_controller || record.caster == controller)
+                && from_it(record.from)
+        });
+        return (cast_from_it || entry.is_some_and(from_it)) != test.negated;
+    }
     let fact = record.is_some_and(|record| match test.fact {
         CastFact::Cast {
             origin,
@@ -171,6 +206,7 @@ pub(in crate::game) fn holds(
         CastFact::CostPaid(CastCostKind::Additional) => record.additional,
         CastFact::Bargained => record.bargained,
         CastFact::Foretold => record.via_rule(super::foretell::FORETELL_CAST),
+        CastFact::Arrived { .. } => false,
     });
     fact != test.negated
 }

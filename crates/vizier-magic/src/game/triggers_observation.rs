@@ -31,7 +31,13 @@ fn cast_method_condition_matches(
     if let Some(vizier_content_magic::TriggerConditionDefinition::CastFact(test)) =
         trigger.intervening_condition
     {
-        return super::super::cast_record::holds(query, observation.cast_record, controller, test);
+        return super::super::cast_record::holds(
+            query,
+            observation.cast_record,
+            observation.from_location,
+            controller,
+            test,
+        );
     }
     if trigger.intervening_condition
         == Some(vizier_content_magic::TriggerConditionDefinition::SourceWasWebSlung)

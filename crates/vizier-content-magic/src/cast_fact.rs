@@ -23,6 +23,14 @@ pub enum CastOrigin {
     Exile,
 }
 
+/// A zone that an object comes from on its way onto the battlefield, and
+/// that a spell can be cast from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArrivalZone {
+    Graveyard,
+    Library,
+}
+
 /// Costs that have no older dedicated trigger condition on every reader.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CastCostKind {
@@ -48,6 +56,14 @@ pub enum CastFact {
     Bargained,
     /// The spell was a foretold card cast for its foretell cost (CR 702.143).
     Foretold,
+    /// The permanent entered from `zone`, or it was cast from `zone`. `own`
+    /// requires a zone of the reading ability's controller. `by_controller`
+    /// also requires that controller as the caster.
+    Arrived {
+        zone: ArrivalZone,
+        own: bool,
+        by_controller: bool,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -100,6 +116,17 @@ impl CastTest {
             CastFact::Foretold => 22,
             CastFact::CostPaid(CastCostKind::Mayhem) => 23,
             CastFact::CostPaid(CastCostKind::Additional) => 24,
+            CastFact::Arrived {
+                zone,
+                own,
+                by_controller,
+            } => {
+                let zone = match zone {
+                    ArrivalZone::Graveyard => 0,
+                    ArrivalZone::Library => 1,
+                };
+                25 + zone * 4 + u16::from(own) * 2 + u16::from(by_controller)
+            }
         };
         fact * 2 + u16::from(self.negated)
     }
@@ -122,6 +149,15 @@ impl CastTest {
             22 => CastFact::Foretold,
             23 => CastFact::CostPaid(CastCostKind::Mayhem),
             24 => CastFact::CostPaid(CastCostKind::Additional),
+            25..=32 => CastFact::Arrived {
+                zone: if number < 29 {
+                    ArrivalZone::Graveyard
+                } else {
+                    ArrivalZone::Library
+                },
+                own: (number - 25) % 4 >= 2,
+                by_controller: (number - 25) % 2 == 1,
+            },
             _ => return None,
         };
         Some(Self {
@@ -137,10 +173,10 @@ mod tests {
 
     #[test]
     fn every_code_roundtrips_and_unknown_codes_are_refused() {
-        for code in 0..50 {
+        for code in 0..66 {
             assert_eq!(CastTest::from_code(code).map(CastTest::code), Some(code));
         }
-        assert_eq!(CastTest::from_code(50), None);
+        assert_eq!(CastTest::from_code(66), None);
         assert_eq!(CastTest::from_code(u16::MAX), None);
     }
 }

@@ -285,6 +285,7 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         Some(crate::game::cast_record::holds(
             self.query,
             Some(record),
+            None,
             self.source_controller,
             test,
         ))

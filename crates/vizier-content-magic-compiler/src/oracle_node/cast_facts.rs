@@ -4,7 +4,9 @@
 //! intervening condition; a resolving spell queries it about itself. Facts
 //! with an older dedicated condition or query keep that reading.
 use oracle_ir_grammar::model::ir;
-use vizier_content_magic::{CastCostKind, CastFact, CastOrigin, CastOriginOwner, CastTest};
+use vizier_content_magic::{
+    ArrivalZone, CastCostKind, CastFact, CastOrigin, CastOriginOwner, CastTest,
+};
 use vizier_rules::{Capability, Operation, QueryKind, Register, ValueType};
 
 use super::bindings::{Resolution, Scope};
@@ -92,7 +94,12 @@ pub(super) fn spell_condition(
         filter,
     } = condition
     {
-        cast_test(filter, optional)?
+        let test = cast_test(filter, optional)?;
+        // A resolving spell has not entered the battlefield.
+        if matches!(test.fact, CastFact::Arrived { .. }) {
+            return None;
+        }
+        test
     } else if optional == Some(OptionalCost::Evidence) && evidence_collected(condition) {
         ADDITIONAL_PAID
     } else {
@@ -179,7 +186,9 @@ fn cast_test(mut filter: &ir::ObjectFilter, optional: Option<OptionalCost>) -> O
         filter = inner;
         negated = !negated;
     }
-    let fact = if let ir::ObjectFilter::Cast { by, from } = filter {
+    let fact = if let ir::ObjectFilter::AnyOf(parts) = filter {
+        arrived(parts)?
+    } else if let ir::ObjectFilter::Cast { by, from } = filter {
         cast_origin(by.as_ref(), from.as_ref())?
     } else if let ir::ObjectFilter::State(state) = filter {
         if matches!(state, ir::ObjectState::Bargained) {
@@ -195,6 +204,62 @@ fn cast_test(mut filter: &ir::ObjectFilter, optional: Option<OptionalCost>) -> O
         return None;
     };
     Some(CastTest { fact, negated })
+}
+
+/// "If it entered from your graveyard or you cast it from your graveyard"
+/// (CR 400.7d): both halves name one zone of the same players.
+fn arrived(parts: &[ir::ObjectFilter]) -> Option<CastFact> {
+    let [
+        ir::ObjectFilter::EnteredFrom(ir::ZoneScope::Players {
+            zone: entered,
+            players: entered_of,
+        }),
+        ir::ObjectFilter::Cast {
+            by,
+            from: Some(ir::ZoneScope::Players { zone, players }),
+        },
+    ] = parts
+    else {
+        return None;
+    };
+    let by_controller = by.is_some();
+    if by
+        .as_ref()
+        .is_some_and(|by| !matches!(by, ir::PlayerSet::One(ir::PlayerRef::AbilityController)))
+    {
+        return None;
+    }
+    let own = if [entered_of, players]
+        .iter()
+        .all(|set| matches!(set, ir::PlayerSet::All))
+    {
+        false
+    } else if [entered_of, players]
+        .iter()
+        .all(|set| matches!(set, ir::PlayerSet::One(ir::PlayerRef::AbilityController)))
+    {
+        true
+    } else {
+        return None;
+    };
+    let zone = if matches!(
+        (entered, zone),
+        (ir::EventZone::Graveyard, ir::EventZone::Graveyard)
+    ) {
+        ArrivalZone::Graveyard
+    } else if matches!(
+        (entered, zone),
+        (ir::EventZone::Library, ir::EventZone::Library)
+    ) {
+        ArrivalZone::Library
+    } else {
+        return None;
+    };
+    Some(CastFact::Arrived {
+        zone,
+        own,
+        by_controller,
+    })
 }
 
 fn cost_kind(cost: ir::CastCost, optional: Option<OptionalCost>) -> Option<CastCostKind> {

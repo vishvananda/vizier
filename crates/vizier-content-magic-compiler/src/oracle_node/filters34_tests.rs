@@ -64,8 +64,7 @@ fn a_cast_trigger_reads_a_counted_bound() {
 /// Rule 201.2: a trigger's subject can state a name.
 #[test]
 fn a_trigger_subject_names_a_card() {
-    let text =
-        "Whenever another creature you control named Gladewalker Ritualist enters, draw a card.";
+    let text = "Whenever another creature you control named Node Probe enters, draw a card.";
     assert_eq!(refusals("Creature — Elf", text), Vec::<String>::new());
 }
 
@@ -189,6 +188,17 @@ fn blockers_can_be_described_by_the_holders_power() {
             "Creature — Human",
             "This creature can't be blocked by creatures with greater power."
         ),
+        Vec::<String>::new()
+    );
+}
+
+/// Rule 400.7d: "entered from your graveyard or you cast it from your
+/// graveyard" is one fact of the entry.
+#[test]
+fn an_arrival_from_a_graveyard_counts_both_ways_in() {
+    let text = "When this creature enters, if it entered from your graveyard or you cast it from your graveyard, exile it. If you do, create a 5/5 black Demon creature token with flying.";
+    assert_eq!(
+        refusals("Creature — Human Cleric", text),
         Vec::<String>::new()
     );
 }

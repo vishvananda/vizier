@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.filters34.cast_from_graveyard_counts";
+case = "A creature cast from your graveyard gives a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters34"];
+covers = ["400.7d", "603.4"];
+
+state {
+  mana A = { black: 2, white: 1, green: 1, colorless: 3 };
+  card oracle "e15fb040-2e11-478e-87f1-55675d614f8e" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $zombie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09ff28b1-b6c9-48e6-b12e-2f0e644f709f" as $bears { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $bears;
+}
