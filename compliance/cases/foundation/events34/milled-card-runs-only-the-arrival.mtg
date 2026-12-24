@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.events34.milled_card_runs_only_the_arrival";
+case = "A milled Worldspine Wurm shuffles itself back and creates no Wurm";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-arrival", "persistence:events34-milled-card-runs-only-the-arrival"];
+covers = ["603.6c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, black: 2, red: 2, green: 2, colorless: 6, blue: 2 };
+  card oracle "446a9d7e-9c1a-4e83-8342-2ed5acae2eed" as $scour { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c0;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3;
+    card oracle "254f87cc-e0c2-484d-b5e8-1ea8c366990c" as $wurm;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top;
+  }
+}
+
+actions {
+  A cast $scour targeting A hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

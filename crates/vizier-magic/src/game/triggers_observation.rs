@@ -754,7 +754,7 @@ pub(super) fn trigger_matches(
                 source.old_object,
                 observation.old_object,
                 observation.old_lki,
-                excluded_source,
+                excluded_source || arrived_itself(trigger, source, observation),
             )
             && super::super::zone_trigger_subject::matches_filter_scope(
                 trigger.subject,
@@ -869,6 +869,21 @@ pub(super) fn observed_permanent(observation: &ObservedZoneChange) -> Option<Obj
     } else {
         None
     }
+}
+
+/// Whether the source is the card that arrived, for an ability that sees its
+/// own arrival in a graveyard from anywhere. A permanent that dies leaves
+/// last known information behind, so the observation does not name the card
+/// (rule 603.6c).
+fn arrived_itself(
+    trigger: &vizier_content_magic::TriggerDefinition,
+    source: &TriggerSource,
+    observation: &ObservedZoneChange,
+) -> bool {
+    trigger.from_zone.is_none()
+        && trigger.to_zone == Some(AbilityZone::Graveyard)
+        && matches!(source.reference, ObjectReference::Live(object)
+            if observation.successor == Some(object))
 }
 
 pub(super) fn delayed_zone_trigger_matches(
