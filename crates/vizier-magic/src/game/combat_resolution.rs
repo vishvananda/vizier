@@ -206,6 +206,31 @@ impl MagicEngine {
             .collect())
     }
 
+    /// The planeswalker or battle that a blocked attacker with trample
+    /// attacks, which its excess damage can go to (rule 702.19b).
+    pub(in crate::game) fn trampled_permanent(
+        &self,
+        combat: &crate::state::CombatState,
+        source: ObjectId,
+    ) -> Option<ObjectId> {
+        let attacker = combat
+            .attackers
+            .iter()
+            .find(|assignment| assignment.attacker == source)?;
+        if attacker.block_status == BlockStatus::Unblocked
+            || !self.object_has_keyword(source, "Trample")
+        {
+            return None;
+        }
+        match attacker.current_defender.as_ref()? {
+            DefenderRef::Planeswalker(ObjectReference::Live(object))
+            | DefenderRef::Battle(ObjectReference::Live(object)) => Some(*object),
+            DefenderRef::Player(_)
+            | DefenderRef::Planeswalker(ObjectReference::LastKnown(_))
+            | DefenderRef::Battle(ObjectReference::LastKnown(_)) => None,
+        }
+    }
+
     pub(in crate::game) fn combat_damage_recipients(
         &self,
         combat: &crate::state::CombatState,
@@ -257,6 +282,7 @@ impl MagicEngine {
                 }
             })
             .unwrap_or_default();
+        blockers.extend(self.trampled_permanent(combat, source));
         Ok((blockers, players))
     }
 
@@ -437,7 +463,15 @@ impl MagicEngine {
             {
                 objects.retain(|recipient| *recipient != object);
             }
-            let defender = players.first().copied().map(DefenderRef::Player);
+            let mut defender = players.first().copied().map(DefenderRef::Player);
+            if let Some(permanent) = self.trampled_permanent(combat, source) {
+                objects.retain(|recipient| *recipient != permanent);
+                defender = combat
+                    .attackers
+                    .iter()
+                    .find(|attacker| attacker.attacker == source)
+                    .and_then(|attacker| attacker.current_defender.clone());
+            }
             let power = self
                 .combat_damage_assignment_amount(source)
                 .map_err(CombatAssignmentError::Faulted)?;
@@ -620,6 +654,20 @@ impl MagicEngine {
                         || (choice.amount == 0
                             && self.may_assign_combat_damage_as_unblocked(attacker)))
                         && matches!(defender, Some(DefenderRef::Player(id)) if *id == player) =>
+                {
+                    if defender_amount.replace(amount).is_some() {
+                        return Err(CommandRejection::DuplicateCombatDamageRecipient);
+                    }
+                }
+                CombatDamageTarget::Object(recipient)
+                    if trample
+                        && matches!(
+                            defender,
+                            Some(
+                                DefenderRef::Planeswalker(ObjectReference::Live(id))
+                                    | DefenderRef::Battle(ObjectReference::Live(id))
+                            ) if *id == recipient
+                        ) =>
                 {
                     if defender_amount.replace(amount).is_some() {
                         return Err(CommandRejection::DuplicateCombatDamageRecipient);

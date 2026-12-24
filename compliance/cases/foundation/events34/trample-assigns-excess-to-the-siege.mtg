@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events34.trample_assigns_excess_to_the_siege";
+case = "A blocked trample creature assigns excess damage to the Siege it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "battle"];
+covers = ["310.9c", "702.19b"];
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $dreadmaw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $siege { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $siege;
+  A attack [$dreadmaw -> $siege] at B hold;
+  B block [$bears -> $dreadmaw];
+  A assign combat_damage from $dreadmaw = [$bears: 2, $siege: 4];
+}

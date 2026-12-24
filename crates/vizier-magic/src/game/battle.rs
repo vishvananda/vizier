@@ -3,21 +3,26 @@
 //!
 //! A Siege's protector is the opponent that its controller chose as it
 //! entered (rule 310.12a). With one opponent there is no choice to record,
-//! so the protector is that opponent. A battle with no chosen protector, or
-//! with a protector who can't protect it any more, takes the first opponent
-//! of its controller in turn order.
+//! so the protector is that opponent. A Siege with more opponents and no
+//! protector who can protect it asks its controller as a state-based action
+//! (rules 704.5x and 704.5y). That also covers a Siege that entered without
+//! the question, such as a token copy.
 //!
-//! Work: one test of one permanent, linear in the players, its abilities and
-//! the waiting triggers and stack objects.
+//! Work: one test of one permanent is linear in the players, its abilities
+//! and the waiting triggers and stack objects. The state-based action reads
+//! each permanent of the battlefield once, and the characteristics of those
+//! with a defense counter.
 
 use vizier_content_magic::{CounterKind, TriggerEventKind};
 use vizier_core::{ObjectId, PlayerId};
 
-use super::query::RulesQuery;
+use super::query::{RulesQuery, location, objects_in};
 use super::triggers::ObservedTrigger;
 use crate::CardPack;
 use crate::state::{
-    CounterBag, DamageEvent, DamageRecipient, GameInt, ObjectReference, ObjectRole, ZoneKind,
+    CHOSEN_PLAYER_DESIGNATION, CounterBag, DamageEvent, DamageRecipient, DesignationOccurrenceId,
+    DesignationState, Duration, GameInt, MagicEventKind, MagicState, ObjectReference, ObjectRole,
+    RulesSource, TypedValue, ZoneKind,
 };
 use vizier_content_magic::TypeLine;
 
@@ -55,10 +60,21 @@ pub(super) fn protector(query: RulesQuery<'_>, battle: ObjectId) -> Option<Playe
     if !is_siege(query.pack, &current.type_line) {
         return Some(controller);
     }
+    chosen_protector(query, battle, controller).or_else(|| {
+        let mut candidates = opponents(query, controller);
+        let first = candidates.next();
+        first.filter(|_| candidates.next().is_none())
+    })
+}
+
+fn chosen_protector(
+    query: RulesQuery<'_>,
+    battle: ObjectId,
+    controller: PlayerId,
+) -> Option<PlayerId> {
     query
         .chosen_player(battle)
         .filter(|chosen| opponents(query, controller).any(|player| player == *chosen))
-        .or_else(|| opponents(query, controller).next())
 }
 
 /// A Siege that enters asks its controller for a protector when more than one
@@ -164,7 +180,99 @@ pub(super) fn is_lost(
     let defenseless = counters
         .get(&DEFENSE_COUNTER)
         .is_none_or(|defense| *defense <= GameInt::ZERO);
-    (defenseless && !defeat_waiting(query, battle, waiting)) || protector(query, battle).is_none()
+    // A Siege that waits for the choice of a protector is not lost.
+    let unprotectable = protector(query, battle).is_none()
+        && query
+            .current_controller(battle)
+            .ok()
+            .flatten()
+            .is_none_or(|controller| opponents(query, controller).next().is_none());
+    (defenseless && !defeat_waiting(query, battle, waiting)) || unprotectable
+}
+
+/// A Siege whose controller must choose its protector.
+pub(super) struct ProtectorChoice {
+    pub battle: ObjectId,
+    pub controller: PlayerId,
+    pub candidates: Vec<PlayerId>,
+}
+
+/// The first Siege of the battlefield that needs a protector and has more than
+/// one player who can be it.
+pub(super) fn protector_choice(
+    state: &MagicState,
+    query: RulesQuery<'_>,
+) -> Option<ProtectorChoice> {
+    let battle_type = query.pack.damageable_types()[2]?;
+    objects_in(state, location(state, ZoneKind::Battlefield, None))
+        .iter()
+        .find_map(|object| {
+            let value = state.objects().get(*object)?;
+            let ObjectRole::Permanent(permanent) = &value.role else {
+                return None;
+            };
+            // A battle without a defense counter leaves the battlefield.
+            if permanent.phased_out || !value.counters.contains_key(&DEFENSE_COUNTER) {
+                return None;
+            }
+            let current = query.current_characteristics_shared(*object).ok()?;
+            if !current.type_line.card_types.contains(&battle_type)
+                || !is_siege(query.pack, &current.type_line)
+            {
+                return None;
+            }
+            let controller = current.controller?;
+            if chosen_protector(query, *object, controller).is_some() {
+                return None;
+            }
+            let candidates: Vec<_> = opponents(query, controller).collect();
+            (candidates.len() > 1).then_some(ProtectorChoice {
+                battle: *object,
+                controller,
+                candidates,
+            })
+        })
+}
+
+/// The event that records the chosen protector of a Siege.
+pub(super) fn protector_record(
+    state: &MagicState,
+    battle: ObjectId,
+    protector: PlayerId,
+) -> Result<MagicEventKind, super::EngineFault> {
+    let object = state
+        .objects()
+        .get(battle)
+        .ok_or(super::EngineFault::StackObject)?;
+    let id = object
+        .designations
+        .iter()
+        .map(|value| value.id.0)
+        .max()
+        .unwrap_or(0)
+        .checked_add(1)
+        .ok_or(super::EngineFault::EffectIdentity)?
+        .max(state.next_transaction.0);
+    let mut after: Vec<_> = object
+        .designations
+        .iter()
+        .filter(|record| record.kind != CHOSEN_PLAYER_DESIGNATION || record.slot != 0)
+        .cloned()
+        .collect();
+    after.push(DesignationState {
+        id: DesignationOccurrenceId(id),
+        kind: CHOSEN_PLAYER_DESIGNATION,
+        slot: 0,
+        value: TypedValue::Player(protector),
+        source: RulesSource::Rule(super::state_based::STATE_BASED_RULE),
+        created_at: state.next_timestamp,
+        duration: Duration::Permanent,
+    });
+    Ok(MagicEventKind::ObjectDesignationsChanged {
+        object: battle,
+        before: object.designations.clone(),
+        after,
+    })
 }
 
 /// The battles whose last defense counter this damage removed (rule 120.3h).

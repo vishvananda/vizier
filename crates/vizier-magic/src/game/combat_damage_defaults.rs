@@ -62,7 +62,10 @@ impl MagicEngine {
                 amount: self.power(source)?.get().max(0),
             }]);
         }
-        let (objects, players) = self.combat_damage_recipients(combat, source).ok()?;
+        let (mut objects, players) = self.combat_damage_recipients(combat, source).ok()?;
+        // Excess damage can go past the blockers to the permanent attacked.
+        let permanent = self.trampled_permanent(combat, source);
+        objects.retain(|object| Some(*object) != permanent);
         let mut remaining = self.power(source)?.get().max(0);
         let mut targets = objects
             .iter()
@@ -116,7 +119,7 @@ impl MagicEngine {
             remaining -= amount;
         }
         // Trample requires lethal assignment even to an indestructible blocker.
-        if !players.is_empty() {
+        if !players.is_empty() || permanent.is_some() {
             for (object, lethal, _, _, _) in &targets {
                 let extra = lethal.saturating_sub(amounts[object]).min(remaining);
                 *amounts.get_mut(object)? += extra;
@@ -128,6 +131,12 @@ impl MagicEngine {
             choices.push(CombatDamageChoice {
                 source,
                 recipient: CombatDamageTarget::Player(*player),
+                amount: remaining,
+            });
+        } else if let Some(permanent) = permanent {
+            choices.push(CombatDamageChoice {
+                source,
+                recipient: CombatDamageTarget::Object(permanent),
                 amount: remaining,
             });
         } else if remaining > 0 {

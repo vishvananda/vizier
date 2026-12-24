@@ -3,10 +3,10 @@
 use super::{
     AnalysisHandle, BTreeMap, InFlightAction, InFlightStage, InFlightSubject, LastKnownId,
     MagicCommandMeta, MagicEngine, MagicOutcome, ObjectId, PendingTargetGroup, PlayerId,
-    SemanticObjectReference, SemanticPendingTargets, SemanticReferenceGraph,
-    SemanticReferenceTarget, SimulationError, StackChoices, Target, entry_question_subject,
-    pending_meta, reconstruct_pending_announcement, record_pending, restore_cast_form,
-    restore_subject,
+    SemanticObjectReference, SemanticPendingSubject, SemanticPendingTargets,
+    SemanticReferenceGraph, SemanticReferenceTarget, SimulationError, StackChoices, Target,
+    entry_question_subject, pending_meta, reconstruct_pending_announcement, record_pending,
+    restore_cast_form, restore_subject,
 };
 use crate::game::TargetGroupRelation;
 use crate::{SemanticTargetChoicePurpose as Purpose, game::in_flight::PlayerChoicePurpose};
@@ -21,7 +21,15 @@ pub(super) fn restore(
     mill_seed: Option<crate::state::ProgramEvaluation>,
 ) -> Result<(), SimulationError> {
     use SimulationError as Error;
-    let subject = restore_subject(engine, graph, bindings, targets.subject)?;
+    // The turn boundary asks for the protector of a Siege (rule 704.5x). It
+    // has no object, and validation derives the choice again.
+    let subject = if targets.subject == SemanticPendingSubject::TurnBoundary
+        && targets.purpose == Purpose::ResolutionOpponent
+    {
+        InFlightSubject::TurnBoundary
+    } else {
+        restore_subject(engine, graph, bindings, targets.subject)?
+    };
     let subject = if targets.purpose.asks_entry_question() {
         entry_question_subject(engine, subject)
     } else {
@@ -131,8 +139,9 @@ pub(super) fn restore(
     )?;
     restore_cast_form(engine, &mut cursor, targets.subject)?;
     crate::game::resolution_evaluation::retain_discover_cast(engine, &mut cursor);
-    if let Ok(evaluation) =
-        crate::game::resolution_evaluation::attacking_copy::rebuild(engine, subject.object())
+    if let Some(object) = subject.object_opt()
+        && let Ok(evaluation) =
+            crate::game::resolution_evaluation::attacking_copy::rebuild(engine, object)
     {
         cursor.evaluation = Some(evaluation);
         cursor.refresh_hash();

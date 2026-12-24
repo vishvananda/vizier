@@ -150,6 +150,27 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::IllegalTargetDecision);
         }
+        if subject == super::in_flight::InFlightSubject::TurnBoundary {
+            let Some(choice) = super::battle::protector_choice(&self.state, self.rules_query())
+            else {
+                return faulted(EngineFault::DecisionRouting);
+            };
+            let record =
+                match super::battle::protector_record(&self.state, choice.battle, selected) {
+                    Ok(record) => record,
+                    Err(fault) => return faulted(fault),
+                };
+            let suspended = self.in_flight.take();
+            let outcome = self.commit(
+                meta,
+                crate::state::RulesSource::Rule(super::state_based::STATE_BASED_RULE),
+                vec![record],
+            );
+            if outcome.refused() {
+                self.in_flight = suspended;
+            }
+            return self.record_resumed_outcome(key, meta, command, outcome);
+        }
         if let PlayerChoicePurpose::ModeChooser(_) = purpose {
             let outcome = self.suspend_modes_chosen_by(meta, subject, Some(selected));
             return self.record_resumed_outcome(key, meta, command, outcome);

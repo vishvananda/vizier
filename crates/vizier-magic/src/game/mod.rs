@@ -1437,7 +1437,12 @@ impl MagicEngine {
             id: in_flight.decision,
             player: in_flight.decision_player,
             authority: self.decision_authority(in_flight.decision_player)?,
-            spell: in_flight.subject.object(),
+            // A boundary-owned choice has no stack subject. It names the
+            // Siege that needs a protector (rule 704.5x).
+            spell: match in_flight.subject.object_opt() {
+                Some(object) => object,
+                None => battle::protector_choice(&self.state, self.rules_query())?.battle,
+            },
             expected_revision: in_flight.decision_revision,
             groups,
         })

@@ -133,6 +133,7 @@ fn rebuildable_committed_choice(engine: &MagicEngine, opening: bool) -> bool {
         InFlightSubject::TurnBoundary => matches!(
             cursor.stage,
             super::in_flight::InFlightStage::ObjectChoice { .. }
+                | super::in_flight::InFlightStage::PlayerChoice { .. }
         ),
         InFlightSubject::ResolutionAbility(_) => {
             engine.is_pending_trigger_target(cursor.subject)
@@ -152,7 +153,10 @@ fn rebuildable_committed_choice(engine: &MagicEngine, opening: bool) -> bool {
             .is_some_and(|stored| {
                 matches!(stored.outcome, MagicOutcome::Committed(_))
                     || (cursor.subject == InFlightSubject::TurnBoundary
-                        && matches!(stored.outcome, MagicOutcome::SuspendedObjectChoice(_)))
+                        && matches!(
+                            stored.outcome,
+                            MagicOutcome::SuspendedObjectChoice(_) | MagicOutcome::Suspended(_)
+                        ))
             })
 }
 

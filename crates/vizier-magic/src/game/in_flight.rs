@@ -890,6 +890,27 @@ impl InFlightAction {
         Ok(())
     }
 
+    /// A choice of a player that the turn boundary asks next.
+    pub(crate) fn continue_boundary_player_choice(
+        &mut self,
+        decision_player: vizier_core::PlayerId,
+        candidates: Vec<vizier_core::PlayerId>,
+        purpose: PlayerChoicePurpose,
+    ) -> Result<(), EngineFault> {
+        if self.subject != InFlightSubject::TurnBoundary {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
+        self.decision_player = decision_player;
+        self.stage = InFlightStage::PlayerChoice {
+            candidates,
+            purpose,
+        };
+        self.decision = decision_id(self.base_transaction, self.stage.tag())?;
+        self.bump_decision_revision()?;
+        self.refresh_hash();
+        Ok(())
+    }
+
     pub(crate) fn continue_special_object_choice(
         &mut self,
         effect: EffectId,

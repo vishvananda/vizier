@@ -1014,6 +1014,13 @@ impl MagicEngine {
                 .and_then(|anchor| super::super::legend_rule::current_choice(self, anchor))
                 .is_some_and(|(player, _)| player == in_flight.decision_player);
         }
+        if matches!(
+            in_flight.stage,
+            super::super::in_flight::InFlightStage::PlayerChoice { .. }
+        ) {
+            return super::super::battle::protector_choice(&self.state, self.rules_query())
+                .is_some_and(|choice| choice.controller == in_flight.decision_player);
+        }
         in_flight.boundary_damage.is_some()
             || matches!(
                 in_flight.stage,

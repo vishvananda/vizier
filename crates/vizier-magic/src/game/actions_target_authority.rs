@@ -264,7 +264,16 @@ impl MagicEngine {
                 candidates,
                 purpose,
             } => {
-                if let PlayerChoicePurpose::Gift(choices) = purpose {
+                if in_flight.subject == crate::game::in_flight::InFlightSubject::TurnBoundary {
+                    let expected =
+                        crate::game::battle::protector_choice(&self.state, self.rules_query());
+                    if !expected.is_some_and(|choice| {
+                        choice.controller == in_flight.decision_player
+                            && choice.candidates == *candidates
+                    }) {
+                        return Err(EngineFault::InvalidInFlightChoices);
+                    }
+                } else if let PlayerChoicePurpose::Gift(choices) = purpose {
                     if choices.gift != crate::state::GiftPromise::Unannounced
                         || in_flight.decision_player != in_flight.meta.player
                         || *candidates != self.gift_opponents(in_flight.meta.player)

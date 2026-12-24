@@ -4,7 +4,8 @@
 use super::damage_death_replacement::{DeathAnswer, DeathChoice};
 use super::destruction_protection;
 use super::in_flight::{
-    InFlightStage, ObjectGroupChoiceSpec, RuleReplacementProposal, RuleReplacementSelection,
+    InFlightStage, ObjectGroupChoiceSpec, PlayerChoicePurpose, RuleReplacementProposal,
+    RuleReplacementSelection,
 };
 use super::query_environment::RulesEnvironment;
 use super::state_based::ActionError;
@@ -24,6 +25,8 @@ pub(super) struct Choice {
 #[derive(Debug, Clone)]
 pub(super) enum Action {
     Object(Vec<ObjectId>),
+    /// The players who can protect a Siege that has no protector.
+    Protector(Vec<PlayerId>),
     Protection {
         proposal: RuleReplacementProposal,
         options: Vec<crate::PendingReplacementOption>,
@@ -44,6 +47,11 @@ impl Choice {
             Action::Object(candidates) => InFlightStage::ObjectChoice {
                 candidates: candidates.clone(),
                 chosen: Vec::new(),
+            },
+            // The turn boundary has no other choice of a player.
+            Action::Protector(candidates) => InFlightStage::PlayerChoice {
+                candidates: candidates.clone(),
+                purpose: PlayerChoicePurpose::ResolutionOpponent,
             },
             Action::Protection { proposal, options } => InFlightStage::ReplacementChoice {
                 proposal: proposal.clone(),
@@ -118,6 +126,14 @@ pub(super) fn derive_with_protections(
     waiting: &[ObservedTrigger],
     find_earlier_protection: bool,
 ) -> Result<Derived, EngineFault> {
+    // The protector is chosen before the rest of the batch, which reads it.
+    if let Some(choice) = super::battle::protector_choice(state, queries.query(state)) {
+        return Ok(Derived::Pending(Choice {
+            controller: choice.controller,
+            anchor: choice.battle,
+            action: Action::Protector(choice.candidates),
+        }));
+    }
     let mut legends = super::legend_rule::decisions::Decisions::derive(
         state,
         queries.pack,
@@ -390,6 +406,17 @@ pub(super) fn apply_derived(
                 .pending_object_choice_decision()
                 .ok_or(EngineFault::DecisionRouting)?;
             Ok(MagicOutcome::SuspendedObjectChoice(pending))
+        }
+        InFlightStage::PlayerChoice {
+            candidates,
+            purpose,
+        } => {
+            continued.continue_boundary_player_choice(chooser, candidates, purpose)?;
+            engine.in_flight = Some(continued.clone());
+            let pending = engine
+                .pending_target_decision()
+                .ok_or(EngineFault::DecisionRouting)?;
+            Ok(MagicOutcome::Suspended(pending))
         }
         InFlightStage::ReplacementChoice { proposal, options } => {
             continued.continue_replacement_choice(chooser, proposal, options)?;
