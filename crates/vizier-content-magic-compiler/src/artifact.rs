@@ -13,7 +13,9 @@ use crate::{
 };
 
 #[cfg(any(test, feature = "oracle-grammar"))]
-const MAX_ARTIFACT_BYTES: usize = 16 * 1024 * 1024;
+/// Largest text of printed cards that one build reads. A release directory has
+/// no whole artifact, so the limit of an artifact does not bound its source.
+const MAX_SOURCE_BYTES: usize = 64 * 1024 * 1024;
 
 #[cfg(test)]
 pub(crate) use compile_oracle_fixture_artifact as compile_cardpack_artifact;
@@ -245,7 +247,7 @@ fn link_cardpack_with_rulesets(
     compile: impl Fn(&str, &Ruleset) -> Result<CompiledCard, Box<CardCoverage>>,
     ledger: Option<&mut IdLedger>,
 ) -> Result<LoadedCardPack, CardPackCompileError> {
-    if source.len() > MAX_ARTIFACT_BYTES {
+    if source.len() > MAX_SOURCE_BYTES {
         return Err(CardPackCompileError::Artifact(
             ArtifactError::ArtifactTooLarge,
         ));
