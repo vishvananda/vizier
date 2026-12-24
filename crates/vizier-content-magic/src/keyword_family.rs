@@ -32,6 +32,7 @@ pub fn members(mask: i64) -> impl Iterator<Item = GrantedKeyword> {
                         keyword,
                         GrantedKeyword::Forestwalk
                             | GrantedKeyword::Islandwalk
+                            | GrantedKeyword::Plainswalk
                             | GrantedKeyword::Mountainwalk
                             | GrantedKeyword::Swampwalk
                     )

@@ -16,6 +16,8 @@ pub enum GrantedKeyword {
     Islandwalk,
     Lifelink,
     Mountainwalk,
+    /// Landwalk of Plains (rule 702.14).
+    Plainswalk,
     Phasing,
     Reach,
     Shadow,
@@ -87,6 +89,7 @@ impl GrantedKeyword {
             Self::Islandwalk => "Islandwalk",
             Self::Lifelink => "Lifelink",
             Self::Mountainwalk => "Mountainwalk",
+            Self::Plainswalk => "Plainswalk",
             Self::Phasing => "Phasing",
             Self::Reach => "Reach",
             Self::Shadow => "Shadow",
@@ -126,6 +129,7 @@ impl GrantedKeyword {
             Self::Islandwalk => 2,
             Self::Lifelink => 19,
             Self::Mountainwalk => 3,
+            Self::Plainswalk => 39,
             Self::Phasing => 28,
             Self::FirstStrike => 4,
             Self::Reach => 5,
@@ -148,7 +152,7 @@ impl GrantedKeyword {
     }
 
     /// The largest runtime tag.
-    pub const LAST_TAG: i64 = 38;
+    pub const LAST_TAG: i64 = 39;
 
     #[must_use]
     pub const fn from_runtime_tag(tag: i64) -> Option<Self> {
@@ -158,6 +162,7 @@ impl GrantedKeyword {
             2 => Some(Self::Islandwalk),
             19 => Some(Self::Lifelink),
             3 => Some(Self::Mountainwalk),
+            39 => Some(Self::Plainswalk),
             4 => Some(Self::FirstStrike),
             5 => Some(Self::Reach),
             6 => Some(Self::Banding),

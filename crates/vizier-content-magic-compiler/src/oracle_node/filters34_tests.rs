@@ -263,3 +263,19 @@ fn a_block_trigger_describes_the_other_creature() {
     let blocking = "Whenever this creature blocks a blocked creature, draw a card.";
     assert!(!refusals("Creature — Wolf", blocking).is_empty());
 }
+
+/// Rule 702.14: plainswalk can be granted and set aside like the other walks
+/// of basic land types.
+#[test]
+fn plainswalk_is_a_granted_keyword() {
+    for text in [
+        "White creatures have plainswalk.",
+        "Creatures with plainswalk can be blocked as though they didn't have plainswalk.",
+    ] {
+        assert_eq!(
+            refusals("Enchantment", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+}

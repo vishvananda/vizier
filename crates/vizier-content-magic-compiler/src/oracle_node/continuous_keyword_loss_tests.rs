@@ -209,7 +209,7 @@ fn landwalk_loss_reads_the_battlefield_land_quality() {
         ),
         operand(
             ir::ZoneScope::Shared(ir::EventZone::Battlefield),
-            ir::ObjectFilter::Subtype(SubType::Plains),
+            ir::ObjectFilter::Subtype(SubType::Desert),
         ),
     ] {
         assert!(super::super::keyword::removed(&mut super::Lowering::default(), &invalid).is_err());

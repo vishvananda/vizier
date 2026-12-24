@@ -160,6 +160,7 @@ impl Vocabulary {
             (GrantedKeyword::Forestwalk, "Forest"),
             (GrantedKeyword::Islandwalk, "Island"),
             (GrantedKeyword::Mountainwalk, "Mountain"),
+            (GrantedKeyword::Plainswalk, "Plains"),
             (GrantedKeyword::Swampwalk, "Swamp"),
         ]
         .into_iter()

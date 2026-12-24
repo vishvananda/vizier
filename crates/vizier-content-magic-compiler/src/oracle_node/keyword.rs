@@ -1241,6 +1241,7 @@ fn landwalk(filter: &ir::ObjectFilter) -> Option<GrantedKeyword> {
     };
     [
         (matches!(land, SubType::Forest), GrantedKeyword::Forestwalk),
+        (matches!(land, SubType::Plains), GrantedKeyword::Plainswalk),
         (matches!(land, SubType::Island), GrantedKeyword::Islandwalk),
         (
             matches!(land, SubType::Mountain),
