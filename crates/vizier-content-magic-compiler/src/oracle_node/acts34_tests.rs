@@ -126,3 +126,49 @@ fn a_split_of_found_cards_after_an_earlier_search_stays_refused() {
     let text = "Search your library for up to two basic Forest cards, reveal those cards, and put one onto the battlefield tapped and the rest into your hand. Then shuffle.\nSpell mastery — If there are two or more instant and/or sorcery cards in your graveyard, search your library for up to three basic Forest cards instead of two.";
     compile("Sorcery", text).expect_err(text);
 }
+
+/// A mode shares the one linked ability of its modal ability, and a delayed
+/// trigger can hold every card that an earlier move put somewhere (rules 603.7
+/// and 700.2).
+#[test]
+fn delayed_triggers_hold_moved_sets_and_stand_in_modes() {
+    for (type_line, text) in [
+        (
+            "Creature",
+            "When this creature enters, choose one —\n• You gain 3 life.\n• Exile another target creature you own. Return it to the battlefield under your control at the beginning of the next end step.",
+        ),
+        (
+            "Instant",
+            "Exile any number of target creatures you control. At the beginning of the next end step, return each of them to the battlefield under its owner's control.",
+        ),
+        (
+            "Sorcery",
+            "Return each creature card with mana value 2 or less from your graveyard to the battlefield. Exile those creatures at the beginning of your next upkeep.",
+        ),
+    ] {
+        compile(type_line, text).unwrap();
+    }
+    for (type_line, text, gap) in [
+        // One ability has one linked ability, so two different delayed bodies
+        // of its modes have no place.
+        (
+            "Instant",
+            "Choose one —\n• Exile target creature. Return it to the battlefield under its owner's control at the beginning of the next end step.\n• Draw a card at the beginning of the next turn's upkeep.",
+            "modes that schedule different abilities",
+        ),
+        // The trigger cannot keep a card that no view can show.
+        (
+            "Instant",
+            "Exile all cards from your hand face down. At the beginning of the next end step, return those cards to your hand.",
+            "delayed trigger of arrivals in this zone",
+        ),
+        (
+            "Instant",
+            "Exile up to two target creatures. At the beginning of the next end step, you may pay {3}. If you don't, return those cards to the battlefield under their owners' control.",
+            "delayed trigger body with a decision or payment",
+        ),
+    ] {
+        let error = compile(type_line, text).expect_err(text);
+        assert!(error.contains(gap), "{error}");
+    }
+}

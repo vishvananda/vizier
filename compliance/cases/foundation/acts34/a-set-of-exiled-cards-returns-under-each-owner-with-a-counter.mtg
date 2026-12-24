@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.acts34.a_set_of_exiled_cards_returns_under_each_owner_with_a_counter";
+case = "Every card that the spell exiled returns under its owner's control with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34", "persistence:a-set-of-exiled-cards-returns-under-each-owner-with-a-counter"];
+covers = ["603.7c", "614.1c", "400.7", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  card oracle "3aeba3c2-5517-4870-8802-29b0fa70ffae" as $end { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $kept { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; }
+  }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A cast $end choosing { target_group 1 = [$bear, $mine]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

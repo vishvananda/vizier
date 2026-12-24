@@ -452,6 +452,21 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
     None
 }
 
+/// The zone that the noted move of `result` puts its objects into, when every
+/// player can see them there.
+pub(super) fn destination(scope: &Scope, result: u32) -> Option<RegionKind> {
+    match scope.receipts.get(&result)?.did {
+        Did::Move { zone, .. } => zone,
+        Did::Always
+        | Did::Discard { .. }
+        | Did::Counters
+        | Did::Tap { .. }
+        | Did::Damage
+        | Did::Destroy
+        | Did::Sacrifice { .. } => None,
+    }
+}
+
 /// The zone that every player can see, which a later part of the same
 /// resolution can look into for a moved object (rule 400.7j).
 fn public_zone(destination: &ir::MovementDestination) -> Option<RegionKind> {

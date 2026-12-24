@@ -445,29 +445,18 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
     trigger: &crate::state::DelayedTriggerEffect,
     captured: &[TypedValue<O, C>],
 ) -> bool {
-    if catalog
+    if let Some(boundary) = catalog
         .program(program)
-        .and_then(vizier_content_magic::delayed_arrivals::capture)
-        .is_some()
-        || catalog
-            .ability(trigger.ability)
-            .and_then(|child| child.programs.resolution)
-            .and_then(|id| catalog.program(id))
-            .is_some_and(vizier_content_magic::delayed_arrivals::owner_return)
+        .and_then(vizier_content_magic::delayed_arrivals::schedule)
     {
-        return catalog
-            .program(program)
-            .and_then(vizier_content_magic::delayed_arrivals::schedule)
-            .is_some_and(|boundary| {
-                trigger.event_kind == super::schedule::schedule_event_kind(boundary)
-            })
+        return trigger.event_kind == super::schedule::schedule_event_kind(boundary)
             && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
             && trigger.predicate.is_none()
             && trigger.cancellation_cost.is_none()
             && catalog
                 .ability(trigger.ability)
                 .and_then(|child| vizier_content_magic::delayed_arrivals::producer(catalog, child))
-                .is_some_and(|(id, _)| id == program)
+                == Some(program)
             && super::schedule::arrivals::valid(captured);
     }
     if let Some(payload) = catalog.ability(trigger.ability)

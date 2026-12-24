@@ -216,8 +216,8 @@ fn transformed_return_needs_the_live_exile_receipt() {
 
 #[test]
 fn delayed_arrivals_bind_the_exact_receipt_and_the_end_step() {
-    use vizier_content_magic::delayed_arrivals::{capture, owner_return, producer};
-    use vizier_rules::{Operation, RegionKind};
+    use vizier_content_magic::delayed_arrivals::{payload, producer, schedule};
+    use vizier_rules::{Operation, SCHEDULED_SET_CAPTURE};
     let source=serde_json::from_value(serde_json::json!({
         "oracle_id":"631f04d6-5693-4414-a378-fd839c3b6f6d", "name":"Turn to Mist",
         "layout":"normal","mana_cost":"{1}{W/U}","type_line":"Instant",
@@ -231,29 +231,30 @@ fn delayed_arrivals_bind_the_exact_receipt_and_the_end_step() {
     let card = card.unwrap();
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
-    let (child, (id, tag)) = catalog
+    let (child, id) = catalog
         .abilities
         .iter()
-        .find_map(|a| producer(&catalog, a).map(|pair| (a, pair)))
+        .find_map(|a| producer(&catalog, a).map(|id| (a, id)))
         .unwrap();
     let mut primary = catalog.program(id).unwrap().clone();
-    assert_eq!(capture(&primary), Some(tag));
-    primary.captures[0].tag += 1;
-    assert_eq!(capture(&primary), None);
-    primary.captures[0].tag = tag;
+    assert!(schedule(&primary).is_some());
     for operation in &mut primary.operations {
-        if let Operation::ResolveRegion { kind, .. } = operation {
-            *kind = RegionKind::Battlefield;
+        if let Operation::Capture {
+            capture_tag: tag @ SCHEDULED_SET_CAPTURE,
+            ..
+        } = operation
+        {
+            *tag += 1;
         }
     }
-    assert_eq!(capture(&primary), None);
-    let mut payload = catalog
+    assert_eq!(schedule(&primary), None);
+    let mut returned = catalog
         .program(child.programs.resolution.unwrap())
         .unwrap()
         .clone();
-    assert!(owner_return(&payload));
-    payload.operations.remove(1);
-    assert!(!owner_return(&payload));
+    assert!(payload(&returned));
+    returned.parameters.clear();
+    assert!(!payload(&returned));
     let mut wrong = child.clone();
     wrong.trigger.as_mut().unwrap().step = Some(crate::TriggerStep::Upkeep);
     assert_eq!(producer(&catalog, &wrong), None);

@@ -1517,6 +1517,15 @@ fn evaluate_effect_action(
                 // A movement receipt is one typed capture, including when no
                 // objects arrived. Only scheduling can export this group.
                 let captures = if let Some(RuntimeValue::ObjectSet(objects)) =
+                    captures.get(&vizier_rules::SCHEDULED_SET_CAPTURE)
+                {
+                    // The creator named this set for the schedule, which takes
+                    // no other value of the resolution.
+                    vec![ProgramCapture {
+                        tag: vizier_rules::SCHEDULED_SET_CAPTURE,
+                        value: ProgramCaptureValue::ObjectSet(objects.clone()),
+                    }]
+                } else if let Some(RuntimeValue::ObjectSet(objects)) =
                     captures.get(&vizier_rules::CREATED_OBJECTS_CAPTURE)
                 {
                     created_captures(objects)?

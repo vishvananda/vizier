@@ -1608,9 +1608,15 @@ fn lower_modal(
         ));
     }
     let mut watcher = mode_watcher(lowering, selection, (maximum, allow_repetition), &mut modes)?;
-    if watcher.is_none() {
-        watcher = shared_schedule(lowering, selection, (maximum, allow_repetition), &mut modes)?;
+    let delayed = shared_schedule(lowering, "ModeSelection", selection, &mut modes)?;
+    if watcher.is_some() && delayed.is_some() {
+        return Err(lowering.refuse(
+            "ModeSelection",
+            selection,
+            NodeCapability::Engine("modes that schedule different abilities"),
+        ));
     }
+    watcher = watcher.or(delayed);
     let grants: usize = modes.iter().map(|mode| mode.continuous_grants.len()).sum();
     let room = if lowering.origin == super::context::AbilityOrigin::Printed {
         crate::compiler_ability_grant::MAXIMUM_GRANTS
@@ -1659,34 +1665,25 @@ fn mode_watcher(
     Err(lowering.refuse("ModeSelection", selection, NodeCapability::Engine(slot)))
 }
 
-/// Modes that end in one paragraph of the spell schedule the same delayed
-/// ability, and share its one linked child. A mode cannot keep a child of its
-/// own.
-fn shared_schedule(
+/// The delayed trigger of the modes that schedule one. The engine finds the
+/// linked child of the whole ability, so all of them must schedule the same
+/// ability. A mode without one registers nothing.
+fn shared_schedule<T: serde::Serialize>(
     lowering: &mut Lowering,
-    selection: &ir::ModeSelection,
-    (maximum, allow_repetition): (u16, bool),
+    ty: &'static str,
+    node: &T,
     modes: &mut [NodeBody],
 ) -> Lowered<Option<Box<super::group::NodePart>>> {
-    let Some(first) = modes.iter().find_map(|mode| mode.scheduled.clone()) else {
-        return Ok(None);
-    };
-    if maximum > 1
-        || allow_repetition
-        || modes
-            .iter()
-            .any(|mode| mode.scheduled.as_ref() != Some(&first))
-    {
+    let mut children = modes.iter_mut().filter_map(|mode| mode.scheduled.take());
+    let first = children.next();
+    if children.any(|child| Some(&child) != first.as_ref()) {
         return Err(lowering.refuse(
-            "ModeSelection",
-            selection,
+            ty,
+            node,
             NodeCapability::Engine("modes that schedule different abilities"),
         ));
     }
-    for mode in modes {
-        mode.scheduled = None;
-    }
-    Ok(Some(first))
+    Ok(first)
 }
 
 #[path = "mode_cost.rs"]
@@ -1847,10 +1844,6 @@ fn lower_mode(lowering: &mut Lowering, frame: Frame, mode: &ir::Mode) -> Lowered
         && (spell.payment.is_some()
             || spell.controller_sacrifice.is_some()
             || spell.optional_resolution
-            || spell
-                .scheduled
-                .as_deref()
-                .is_some_and(|part| !part.is_created_watch())
             || spell.object_choice.is_some()
             || spell.cast_spell.is_some()
             || spell.spell_payment.is_some()
@@ -2698,17 +2691,6 @@ fn finish_program(
     let discard_chooser =
         (complete_hand && scope.resolution == Resolution::Triggered).then(|| scope.controller());
     let mut resolution = std::mem::take(&mut scope.emitter).finish(kind);
-    if let Some(part) = scope.scheduled.as_deref()
-        && let NodeAbility::Triggered(child) = &part.ability
-        && vizier_content_magic::delayed_arrivals::owner_return(&child.body.program)
-        && vizier_content_magic::delayed_arrivals::capture(&resolution).is_none()
-    {
-        return Err(lowering.refuse(
-            "Program",
-            program,
-            NodeCapability::Engine("a receipt of an exile that no register holds"),
-        ));
-    }
     if let Some(target) = scope.conditional_keyword
         && !super::continuous::finish_keyword(&mut resolution, target)
     {

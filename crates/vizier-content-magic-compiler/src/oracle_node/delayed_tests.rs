@@ -72,7 +72,6 @@ fn captured_combat_history_operands_and_refusals() {
             "/args/body/instructions/0/args/operation/args/regeneration",
             serde_json::json!(false),
         ),
-        ("/args/expires", serde_json::Value::Null),
     ] {
         let mut changed = original.clone();
         *changed.pointer_mut(path).expect(path) = value;
@@ -81,6 +80,30 @@ fn captured_combat_history_operands_and_refusals() {
             "{path}"
         );
     }
+    // Without an end the trigger waits for the next end of combat of any turn
+    // (rule 603.7b).
+    let boundary = |operation: &ir::Operation| {
+        let scope = lower(operation).unwrap();
+        scope
+            .emitter
+            .finish(ProgramKind::Resolution)
+            .operations
+            .iter()
+            .find_map(|op| {
+                if let Operation::ConstScheduleBoundary { value, .. } = op {
+                    Some(*value)
+                } else {
+                    None
+                }
+            })
+            .expect("a boundary")
+    };
+    let mut lasting = original;
+    lasting["args"]["expires"] = serde_json::Value::Null;
+    assert_ne!(
+        boundary(&operation),
+        boundary(&serde_json::from_value(lasting).unwrap())
+    );
 }
 
 #[test]

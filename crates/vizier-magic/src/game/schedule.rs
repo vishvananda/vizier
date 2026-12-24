@@ -354,21 +354,19 @@ fn program_event_with_cancellation(
     let linked = linked_program(engine, ability)?;
     let event_kind = schedule_event_kind(boundary);
     let captures = &creator_captures(engine, ability, linked, captures)[..];
-    let mut typed_captures = if let [
-        capture @ ProgramCapture {
-            tag,
-            value: ProgramCaptureValue::ObjectSet(objects),
-        },
-    ] = captures
-        && (!is_library_selection(capture)
-            || retains_arrivals(engine, context.provenance_program, linked, *tag))
-    {
-        if cancellation.is_some() || boundary != ScheduleBoundaryKind::any(ScheduleStep::End) {
-            return Err(EngineFault::InvalidResolutionEffect);
+    // A schedule over a set of objects receives that set and no other capture.
+    let set = captures.iter().find_map(|capture| {
+        (capture.tag == vizier_rules::SCHEDULED_SET_CAPTURE).then_some(&capture.value)
+    });
+    let mut typed_captures = match set {
+        Some(ProgramCaptureValue::ObjectSet(objects)) => {
+            if cancellation.is_some() {
+                return Err(EngineFault::InvalidResolutionEffect);
+            }
+            arrivals::retained(engine, context.provenance_program, linked, objects)?
         }
-        arrivals::retained(engine, context.provenance_program, linked, *tag, objects)?
-    } else {
-        typed_captures(captures)?
+        Some(_) => return Err(EngineFault::InvalidResolutionEffect),
+        None => typed_captures(captures)?,
     };
     if cancellation.is_none() && reads_no_capture(engine, linked, &typed_captures) {
         typed_captures.clear();
@@ -706,19 +704,6 @@ fn creator_captures<'a>(
 fn is_library_selection(capture: &ProgramCapture) -> bool {
     capture.tag == vizier_rules::SELECTED_OBJECTS_CAPTURE
         && matches!(capture.value, ProgramCaptureValue::ObjectSet(_))
-}
-
-/// Whether the delayed payload `linked` returns the arrivals under `tag`.
-fn retains_arrivals(
-    engine: RulesQuery<'_>,
-    program: ProgramId,
-    linked: AbilityDefId,
-    tag: u16,
-) -> bool {
-    let catalog = engine.pack.catalog();
-    catalog.ability(linked).is_some_and(|child| {
-        vizier_content_magic::delayed_arrivals::producer(catalog, child) == Some((program, tag))
-    })
 }
 
 fn typed_captures(captures: &[ProgramCapture]) -> Result<Vec<TypedValue>, EngineFault> {

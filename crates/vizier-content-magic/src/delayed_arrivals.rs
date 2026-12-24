@@ -1,254 +1,84 @@
-//! A linked end-step or upkeep ability consumes the public arrivals from one committed move.
+//! A delayed ability over a set of objects that its creating program holds,
+//! such as the cards that an earlier move exiled (rules 603.7 and 603.7c).
+//!
+//! The creator captures the set and schedules the linked ability. The ability
+//! takes the set as its one object input, and its program first drops the
+//! objects that left the zone that they were in (rule 400.7). The work of each
+//! question is linear in the programs that it reads.
 use crate::{
     AbilityDefinition, AbilityKind, AbilityLinkRole, DefinitionCatalog, ProgramId,
     TriggerEventKind, TriggerStep, TriggerSubject,
 };
 use vizier_rules::{
-    ActionKind, IterationAuthority, MAXIMUM_BOUNDED_ITEMS as MAX, Operation, Program, ProgramKind,
-    ProposalKind, QueryKind, RegionKind, Register, ScheduleBoundaryKind, ScheduleStep,
-    SelectorKind, ValueType,
+    ActionKind, Operation, Program, ProgramKind, SCHEDULED_SET_CAPTURE, ScheduleBoundaryKind,
+    ValueType,
 };
 
-/// The one capture of a program that moves cards face up to exile and then
-/// schedules one later ability, which receives them.
-#[must_use]
-pub fn capture(program: &Program) -> Option<u16> {
-    registration(program).map(|(tag, _)| tag)
-}
-
-/// The schedule that receives the arrivals.
+/// The schedule of a program that captures a set for one later ability.
 #[must_use]
 pub fn schedule(program: &Program) -> Option<ScheduleBoundaryKind> {
-    registration(program).map(|(_, boundary)| boundary)
-}
-
-/// A move result is a set even for one target. Check the producer of the
-/// capture and which action consumes it, independently of target selection.
-/// Other instructions can stand before and after: the program declares no
-/// other capture, so the schedule receives these arrivals alone. The work is
-/// linear in the program.
-fn registration(program: &Program) -> Option<(u16, ScheduleBoundaryKind)> {
-    let [spec] = program.captures.as_slice() else {
-        return None;
-    };
-    let operations = program.operations.as_slice();
-    let schedules = |operation: &Operation| {
-        matches!(
-            operation,
-            Operation::ApplyAction {
-                kind: ActionKind::ScheduleProgram,
+    let mut captured = false;
+    let mut boundaries = Vec::new();
+    let mut scheduled = Vec::new();
+    let mut pending = vec![program.operations.as_slice()];
+    while let Some(operations) = pending.pop() {
+        for operation in operations {
+            if let Operation::Capture {
+                capture_tag: SCHEDULED_SET_CAPTURE,
                 ..
+            } = operation
+            {
+                captured = true;
             }
-        )
-    };
-    let at = operations.iter().position(schedules)?;
-    let (before, rest) = operations.split_at(at);
-    let [
-        Operation::ApplyAction {
-            inputs,
-            continuation_slot: None,
-            item_bound: 1,
-            ..
-        },
-        after @ ..,
-    ] = rest
-    else {
-        return None;
-    };
-    let [ability, when] = inputs.as_slice() else {
-        return None;
-    };
-    let value = before.iter().find_map(|operation| {
-        let Operation::ConstScheduleBoundary { out, value } = operation else {
-            return None;
-        };
-        (out == when).then_some(*value)
-    })?;
-    let moved = before.windows(2).find_map(|pair| {
-        let [
-            Operation::ProposeEventWithResult {
-                out,
-                kind: ProposalKind::ZoneMove,
+            if let Operation::ConstScheduleBoundary { out, value } = operation {
+                boundaries.push((*out, *value));
+            }
+            if let Operation::ApplyAction {
+                kind: ActionKind::ScheduleProgram,
                 inputs,
-            },
-            Operation::LoadCapture {
-                out: arrivals,
-                capture_tag,
-            },
-        ] = pair
-        else {
-            return None;
-        };
-        (vizier_rules::zone_move_arrivals_capture(*out) == Some(*spec)
-            && *capture_tag == spec.tag
-            && arrivals.value_type == ValueType::ObjectSet)
-            .then_some(inputs)
-    })?;
-    let [_, region, player, owned, tapped] = moved.as_slice() else {
+                ..
+            } = operation
+                && let [_, when] = inputs.as_slice()
+            {
+                scheduled.push(*when);
+            }
+            pending.extend(vizier_rules::register_flow::blocks(operation));
+        }
+    }
+    let [when] = scheduled.as_slice() else {
         return None;
     };
-    let no = |register: &Register| {
-        before.iter().any(|operation| {
-            matches!(operation, Operation::ConstBool { out, value: false } if out == register)
+    captured
+        .then(|| {
+            boundaries
+                .iter()
+                .find_map(|(out, value)| (out == when).then_some(*value))
         })
-    };
-    let exile = before.iter().any(|operation| {
-        matches!(
-            operation,
-            Operation::ResolveRegion { out, kind: RegionKind::Exile, owner: None } if out == region
-        )
-    });
-    (no(owned)
-        && no(tapped)
-        && exile
-        && program.parameters.contains(player)
-        && program.parameters.contains(ability)
-        && matches!(value.step, ScheduleStep::End | ScheduleStep::Upkeep)
-        && !after.iter().any(schedules))
-    .then_some((spec.tag, value))
+        .flatten()
 }
 
-/// A captured public group must be tested for continued exile membership
-/// before each card's owner is read (CR 400.7, 603.7c).
+/// Whether the parameters of a payload can be bound when the set is all that
+/// its creator gave it: one object set, and besides it only values that the
+/// ability itself states.
 #[must_use]
-pub fn owner_return(program: &Program) -> bool {
-    let [objects] = program.parameters.as_slice() else {
-        return false;
-    };
-    if countered_owner_return(program, *objects) {
-        return true;
+pub fn payload(program: &Program) -> bool {
+    let mut sets = 0_usize;
+    for parameter in &program.parameters {
+        if parameter.value_type == ValueType::ObjectSet {
+            sets += 1;
+        } else if !matches!(
+            parameter.value_type,
+            ValueType::Player | ValueType::Ability | ValueType::Definition
+        ) {
+            return false;
+        }
     }
-    let [
-        Operation::ResolveRegion {
-            out: exile,
-            kind: RegionKind::Exile,
-            owner: None,
-        },
-        Operation::Select {
-            out: present,
-            selector: SelectorKind::ObjectsInSetInRegion,
-            inputs,
-            maximum: MAX,
-        },
-        Operation::Simultaneous {
-            maximum: MAX,
-            operations,
-        },
-        Operation::Return,
-    ] = program.operations.as_slice()
-    else {
-        return false;
-    };
-    let [
-        Operation::ForEach {
-            collection,
-            item,
-            maximum: MAX,
-            authority: IterationAuthority::FiniteCollection,
-            operations,
-        },
-    ] = operations.as_slice()
-    else {
-        return false;
-    };
-    let [
-        Operation::AsTarget { out: target, input },
-        Operation::ResolveRegion {
-            out: field,
-            kind: RegionKind::Battlefield,
-            owner: None,
-        },
-        Operation::Query {
-            kind: QueryKind::Owner,
-            out: owner,
-            inputs: query,
-        },
-        state @ ..,
-        Operation::ProposeEvent {
-            kind: ProposalKind::ZoneMove,
-            inputs: movement,
-        },
-    ] = operations.as_slice()
-    else {
-        return false;
-    };
-    let [recipient, region, controller, extra @ ..] = movement.as_slice() else {
-        return false;
-    };
-    program.kind == ProgramKind::TriggerResolution
-        && program.captures.is_empty()
-        && objects.value_type == ValueType::ObjectSet
-        && inputs.as_slice() == [*objects, *exile]
-        && present == collection
-        && item == input
-        && query.as_slice() == [*target]
-        && target == recipient
-        && field == region
-        && owner == controller
-        && (state.is_empty() && extra.is_empty()
-            || matches!(state,[Operation::ConstBool{out,value:true}] if extra==[*out]))
+    sets == 1 && program.kind == ProgramKind::TriggerResolution && program.captures.is_empty()
 }
 
-/// The same return with entry counters: one action moves the cards that are
-/// still in exile, each under its owner's control.
-fn countered_owner_return(program: &Program, objects: Register) -> bool {
-    let [
-        Operation::ResolveRegion {
-            out: exile,
-            kind: RegionKind::Exile,
-            owner: None,
-        },
-        Operation::Select {
-            out: present,
-            selector: SelectorKind::ObjectsInSetInRegion,
-            inputs,
-            maximum: MAX,
-        },
-        constants @ ..,
-        Operation::ApplyAction {
-            kind: ActionKind::CounteredObjectRelocation,
-            inputs: action,
-            continuation_slot: None,
-            item_bound: MAX,
-        },
-        Operation::Return,
-    ] = program.operations.as_slice()
-    else {
-        return false;
-    };
-    let [set, owners, tapped, counter, amount] = action.as_slice() else {
-        return false;
-    };
-    let flag = |register: &Register| {
-        constants.iter().find_map(|operation| {
-            let Operation::ConstBool { out, value } = operation else {
-                return None;
-            };
-            (out == register).then_some(*value)
-        })
-    };
-    let number = |register: &Register| {
-        constants.iter().any(
-            |operation| matches!(operation, Operation::ConstInt { out, .. } if out == register),
-        )
-    };
-    program.kind == ProgramKind::TriggerResolution
-        && program.captures.is_empty()
-        && objects.value_type == ValueType::ObjectSet
-        && inputs.as_slice() == [objects, *exile]
-        && constants.len() == 4
-        && set == present
-        && flag(owners) == Some(true)
-        && flag(tapped).is_some()
-        && number(counter)
-        && number(amount)
-}
-
+/// The program that captures the set of the delayed ability `child`.
 #[must_use]
-pub fn producer(
-    catalog: &DefinitionCatalog,
-    child: &AbilityDefinition,
-) -> Option<(ProgramId, u16)> {
+pub fn producer(catalog: &DefinitionCatalog, child: &AbilityDefinition) -> Option<ProgramId> {
     let trigger = child.trigger.as_ref()?;
     let pair = child
         .link
@@ -259,7 +89,7 @@ pub fn producer(
         || !trigger.additional_events.is_empty()
         || !trigger.captures.is_empty()
         || !child.targets.is_empty()
-        || !owner_return(catalog.program(child.programs.resolution?)?)
+        || !payload(catalog.program(child.programs.resolution?)?)
     {
         return None;
     }
@@ -271,16 +101,21 @@ pub fn producer(
     {
         return None;
     }
-    let id = source.programs.resolution?;
-    let program = catalog.program(id)?;
-    let kind = match source.kind {
-        AbilityKind::Spell | AbilityKind::Activated => ProgramKind::Resolution,
-        AbilityKind::Triggered => ProgramKind::TriggerResolution,
-        AbilityKind::Static => return None,
-    };
-    if program.kind != kind {
-        return None;
-    }
-    let (tag, boundary) = registration(program)?;
-    (trigger.step == Some(TriggerStep::from(boundary.step))).then_some((id, tag))
+    // A mode of a modal ability runs its own program.
+    source
+        .programs
+        .resolution
+        .into_iter()
+        .chain(
+            source
+                .mode_choice
+                .iter()
+                .flat_map(|choice| choice.modes.iter().map(|mode| mode.program)),
+        )
+        .find(|id| {
+            catalog
+                .program(*id)
+                .and_then(schedule)
+                .is_some_and(|boundary| trigger.step == Some(TriggerStep::from(boundary.step)))
+        })
 }

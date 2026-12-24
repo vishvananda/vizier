@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.acts34.returned_creatures_are_exiled_at_the_next_upkeep";
+case = "The creatures that the spell returned are exiled at the caster's next upkeep, but not one that already died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34", "persistence:returned-creatures-are-exiled-at-the-next-upkeep"];
+covers = ["603.7a", "603.7c", "400.7"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { white: 2, red: 1, colorless: 2 };
+  card oracle "9d612686-2d7f-49a3-b9c4-1e99a30134f6" as $rally { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $dies;
+  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0 { owner = B; }
+  }
+}
+
+actions {
+  B pass priority;
+  A cast $rally choosing { variable x = 2; };
+  B pass priority;
+  A cast $shock targeting $dies;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

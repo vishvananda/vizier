@@ -10,7 +10,8 @@
 //!
 //! The place of the instruction does not matter. It can stand before or after
 //! other instructions and in an optional or conditional part. A mode has no
-//! linked ability of its own, so a mode cannot create the trigger.
+//! linked ability of its own: the modes of one ability share its linked
+//! payload, so only modes with equal payloads can create triggers.
 
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
@@ -164,11 +165,9 @@ fn missing_schedule(operation: &ir::Operation) -> &'static str {
 }
 
 /// The engine gap of a creator that cannot hold a linked payload.
-fn frame_gap(scope: &Scope, operation: &ir::Operation) -> Option<&'static str> {
-    // A spell mode can schedule the one body that captures nothing.
-    if scope.resolution == Resolution::Other
-        && !(scope.spell_mode && super::next_upkeep_draw(operation))
-    {
+fn frame_gap(scope: &Scope) -> Option<&'static str> {
+    // A mode of a spell or of a trigger is a resolution of its own ability.
+    if scope.resolution == Resolution::Other && !(scope.spell_mode || scope.triggered_mode) {
         Some("delayed trigger of a mode")
     } else if scope.scheduled.is_some() {
         Some("second linked payload")
@@ -207,7 +206,7 @@ pub(super) fn lower(
             NodeCapability::Engine(missing_schedule(operation)),
         ));
     };
-    if let Some(gap) = frame_gap(scope, operation) {
+    if let Some(gap) = frame_gap(scope) {
         return Err(lowering.refuse("Operation", operation, NodeCapability::Engine(gap)));
     }
     let end_step = boundary == ScheduleBoundaryKind::any(ScheduleStep::End);
@@ -481,7 +480,7 @@ fn pays_as_required(body: &[Operation]) -> bool {
 
 /// The delayed registration and continuous contributions name the same
 /// resolving ability, including its announced variables.
-fn register(scope: &mut Scope, boundary: ScheduleBoundaryKind) {
+pub(super) fn register(scope: &mut Scope, boundary: ScheduleBoundaryKind) {
     let linked = scope.ability();
     let timing = scope.emitter.register(ValueType::ScheduleBoundary);
     scope.emitter.push(Operation::ConstScheduleBoundary {

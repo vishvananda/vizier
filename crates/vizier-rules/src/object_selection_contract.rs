@@ -95,6 +95,11 @@ pub const fn performed_total_capture(tag: u16) -> bool {
 /// program also captures values for other effects. A scheduled program then
 /// receives this object and no other capture (rule 603.7c).
 pub const SCHEDULED_REFERENCE_CAPTURE: u16 = 65_480;
+
+/// The set of objects that a delayed trigger takes from its creator, such as
+/// the cards that an earlier move put into exile. The scheduled program
+/// receives these objects and no other capture (rule 603.7c).
+pub const SCHEDULED_SET_CAPTURE: u16 = 65_479;
 pub(crate) const fn contract() -> ActionContract {
     ActionContract {
         inputs: &[ValueType::Player, ValueType::ObjectSet, ValueType::Int],

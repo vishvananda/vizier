@@ -154,14 +154,8 @@ pub(super) fn valid(
                 .as_ref()
                 .is_some_and(|trigger| trigger.captures.is_empty());
     }
-    if ability
-        .programs
-        .resolution
-        .and_then(|id| catalog.program(id))
-        .is_some_and(vizier_content_magic::delayed_arrivals::owner_return)
-    {
-        return vizier_content_magic::delayed_arrivals::producer(catalog, ability).is_some()
-            && super::schedule::arrivals::valid(values);
+    if vizier_content_magic::delayed_arrivals::producer(catalog, ability).is_some() {
+        return super::schedule::arrivals::valid(values);
     }
     if selected_exile_return_payload(ability, catalog) {
         return values.len() <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
@@ -419,12 +413,25 @@ fn linked_scheduled_followup(ability: &AbilityDefinition, catalog: &DefinitionCa
                     && source
                         .link
                         .is_some_and(|source_link| source_link.group == link.group)
-                    && source
-                        .programs
-                        .resolution
-                        .and_then(|program| catalog.program(program))
-                        .is_some_and(|program| schedules_program(&program.operations))
+                    && resolves_a_schedule(source, catalog)
             })
+}
+
+/// Whether a program of `source` creates a delayed trigger. A mode of a modal
+/// ability runs its own program.
+fn resolves_a_schedule(source: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
+    source
+        .programs
+        .resolution
+        .into_iter()
+        .chain(
+            source
+                .mode_choice
+                .iter()
+                .flat_map(|choice| choice.modes.iter().map(|mode| mode.program)),
+        )
+        .filter_map(|program| catalog.program(program))
+        .any(|program| schedules_program(&program.operations))
 }
 
 fn schedules_program(operations: &[vizier_rules::Operation]) -> bool {

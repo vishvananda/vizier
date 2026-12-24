@@ -21,7 +21,7 @@ mod basic_effect;
 #[path = "triggers_evaluation.rs"]
 mod evaluation;
 pub(super) use evaluation::{
-    conditional_stack_effects, evaluate_stack_program, new_stack_evaluation,
+    awaits_modes, conditional_stack_effects, evaluate_stack_program, new_stack_evaluation,
     new_stack_evaluation_with_choices, resolution_condition_holds, resolves_without_attachment,
     resume_stack_evaluation, selected_resolution_program, stack_effects, stack_parameters,
 };

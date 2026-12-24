@@ -5,6 +5,7 @@ use super::super::group::{GroupKind, NodeGroup, NodePart};
 use super::super::{mechanic::Parameters, mechanic_cast};
 use super::{
     Frame, Lowered, Lowering, NodeAbility, NodeBody, NodeCapability, lower_frame, modal_body,
+    shared_schedule,
 };
 use oracle_ir_grammar::model::ir;
 
@@ -47,18 +48,21 @@ pub(super) fn lower(
         let body = lowering.field("ability", |lowering| spell(lowering, &mode.ability));
         Ok((cost?, body?))
     })?;
-    let (costs, bodies) = parts.into_iter().unzip();
+    let (costs, mut bodies): (Vec<_>, Vec<NodeBody>) = parts.into_iter().unzip();
     let (keyword, mechanic, maximum) = match choice {
         Choice::Spree => ("Spree", "modal.spree", count),
         Choice::Tiered => ("Tiered", "modal.tiered", 1),
     };
+    let delayed = shared_schedule(lowering, "Ability", ability, &mut bodies)?;
     let spell = modal_body(1, maximum, false, bodies, costs);
     Ok(NodeAbility::Group(Box::new(NodeGroup {
         kind: GroupKind::Mechanic,
         keyword,
         listed: false,
         declaration: None,
-        parts: vec![NodePart::new(NodeAbility::Spell(spell), mechanic, mechanic)],
+        parts: std::iter::once(NodePart::new(NodeAbility::Spell(spell), mechanic, mechanic))
+            .chain(delayed.map(|part| *part))
+            .collect(),
         catalog: None,
     })))
 }
@@ -78,7 +82,10 @@ fn spell(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeBody> {
         || spell.single_library_search
         || spell.revealed_hand_library
         || spell.optional_resolution
-        || spell.scheduled.is_some()
+        || spell
+            .scheduled
+            .as_deref()
+            .is_some_and(NodePart::is_created_watch)
     {
         return Err(lowering.refuse(
             "Ability",

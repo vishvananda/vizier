@@ -133,6 +133,9 @@ fn choice(engine: RulesQuery<'_>, stack_object: ObjectId) -> Option<Choice> {
     let (ability, program_id, choices, controller, source, parameters) = match &object.role {
         crate::state::ObjectRole::Spell(spell) => {
             let ability = engine.spell_ability(stack_object)?;
+            if super::triggers::awaits_modes(ability, &spell.choices) {
+                return None;
+            }
             let (program, _) = engine.pack.verified_program(spell.program)?;
             let parameters = super::resolve::spell_program_inputs(
                 program,
@@ -151,6 +154,9 @@ fn choice(engine: RulesQuery<'_>, stack_object: ObjectId) -> Option<Choice> {
         }
         crate::state::ObjectRole::StackAbility(stack) => {
             let ability = engine.pack.catalog().ability(stack.definition)?;
+            if super::triggers::awaits_modes(ability, &stack.choices) {
+                return None;
+            }
             let selected_program =
                 super::triggers::selected_resolution_program(ability, stack, &stack.choices);
             let (program, _) = engine.pack.verified_program(selected_program)?;

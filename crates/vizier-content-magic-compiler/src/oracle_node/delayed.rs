@@ -976,7 +976,7 @@ pub(super) fn lower(
         return combat_history_schedule(lowering, scope, operation, body);
     }
     if let Some(boundary) = general::boundary(operation)
-        && let Some(result) = arrivals::register(lowering, scope, body, boundary)
+        && let Some(result) = arrivals::register(lowering, scope, operation, body, boundary)
     {
         return result;
     }

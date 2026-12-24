@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.acts34.an_opponent_chooses_the_search_mode";
+case = "An opponent chooses the search mode and the caster takes one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34", "persistence:an-opponent-chooses-the-search-mode"];
+covers = ["700.2", "701.23b", "400.2"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  card oracle "67f68a0f-bd3d-47ba-ad99-95c1a2acd170" as $lat { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A cast $lat hold;
+  B choose for $lat choice 0 = 2;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $lat choice 0 = $a1;
+}

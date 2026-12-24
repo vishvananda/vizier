@@ -1,4 +1,5 @@
-//! Bind only face-up exile arrivals of the linked movement to this trigger.
+//! The objects of a set that a creating program captured for its delayed
+//! ability: those that are public as the ability is scheduled.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::{AbilityDefId, EngineFault, ObjectReference, ProgramId, RulesQuery, TypedValue};
 use crate::state::ZoneKind;
@@ -9,29 +10,30 @@ pub(super) fn retained(
     query: RulesQuery<'_>,
     program: ProgramId,
     linked: AbilityDefId,
-    tag: u16,
     objects: &[ObjectReference],
 ) -> Result<Vec<TypedValue>, EngineFault> {
     let catalog = query.pack.catalog();
     let child = catalog
         .ability(linked)
         .ok_or(EngineFault::AbilityDefinition)?;
-    if delayed_arrivals::producer(catalog, child) != Some((program, tag)) {
+    if delayed_arrivals::producer(catalog, child) != Some(program) {
         return Err(EngineFault::InvalidResolutionEffect);
     }
-    // A token that left the battlefield cannot return (CR 111.8).
-    // Its disappearance must not leave an orphan in the recipient root.
+    // A token that left the battlefield cannot return (CR 111.8), and a
+    // replacement can send a card to a private zone, which the trigger can
+    // neither show nor follow. Neither leaves an entry in the recipient root.
+    let battlefield = query.location(ZoneKind::Battlefield, None);
     let exile = query.location(ZoneKind::Exile, None);
     filter_arrivals(objects, |id| {
-        query
-            .object(id)
-            .map(|row| row.location == exile && !row.is_token())
+        query.object(id).map(|row| {
+            row.location == battlefield || row.location == exile && !row.is_token()
+        })
     })
 }
 
 fn filter_arrivals(
     objects: &[ObjectReference],
-    mut in_exile: impl FnMut(vizier_core::ObjectId) -> Option<bool>,
+    mut kept: impl FnMut(vizier_core::ObjectId) -> Option<bool>,
 ) -> Result<Vec<TypedValue>, EngineFault> {
     if objects.len() > usize::from(MAXIMUM_BOUNDED_ITEMS) {
         return Err(EngineFault::InvalidResolutionEffect);
@@ -40,15 +42,14 @@ fn filter_arrivals(
     let mut seen = std::collections::HashSet::with_capacity(objects.len());
     let mut captured = Vec::with_capacity(objects.len());
     for object in objects {
+        // An object that left before the schedule is not found later.
         let ObjectReference::Live(id) = object else {
-            return Err(EngineFault::InvalidResolutionEffect);
+            continue;
         };
         if !seen.insert(id) {
             return Err(EngineFault::InvalidResolutionEffect);
         }
-        // A replacement can send a card to a private zone. It cannot be
-        // disclosed in the delayed trigger or followed to a later exile.
-        if in_exile(*id).ok_or(EngineFault::InvalidResolutionEffect)? {
+        if kept(*id).ok_or(EngineFault::InvalidResolutionEffect)? {
             captured.push(TypedValue::Object(object.clone()));
         }
     }
@@ -112,7 +113,10 @@ fn exile_arrivals_reject_forged_references_and_allow_subsequent_departures() {
     let duplicate = vec![first.clone(), first.clone()];
     assert!(filter_arrivals(&duplicate, |_| Some(true)).is_err());
     assert!(filter_arrivals(&[first], |_| None).is_err());
-    assert!(filter_arrivals(std::slice::from_ref(&departed), |_| Some(true)).is_err());
+    assert!(
+        filter_arrivals(std::slice::from_ref(&departed), |_| Some(true))
+            .is_ok_and(|kept| kept.is_empty())
+    );
     assert!(valid(&Vec::<TypedValue>::new()));
     let captures: Vec<TypedValue> = duplicate.into_iter().map(TypedValue::Object).collect();
     assert!(!valid(&captures));
