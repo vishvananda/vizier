@@ -1,7 +1,7 @@
 //! Attack declarations are observed once per creature, including planeswalker defenders.
 use super::EngineFault;
 use crate::game::triggers::ObservedTrigger;
-use crate::state::{AttackerAssignment, ObjectReference, TypedValue};
+use crate::state::{AttackerAssignment, DefenderRef, ObjectReference, TypedValue};
 use vizier_content_magic::{AbilityDefinition, TriggerControllerScope};
 use vizier_core::{EventSeq, ObjectId, PlayerId};
 
@@ -22,11 +22,17 @@ pub(in crate::game) fn observe(
     Ok(attackers
         .iter()
         .filter(|attacker| {
-            assignments
-                .iter()
-                .find(|row| row.attacker == **attacker)
-                .map_or(default_defender, |row| row.defending_player)
-                == controller
+            let Some(row) = assignments.iter().find(|row| row.attacker == **attacker) else {
+                return default_defender == controller;
+            };
+            match row.declared_defender {
+                DefenderRef::Player(_) | DefenderRef::Planeswalker(_) => {
+                    row.defending_player == controller
+                }
+                // An attacker of a battle attacks neither a player nor a
+                // planeswalker (rule 508.1b).
+                DefenderRef::Battle(_) => false,
+            }
         })
         .map(|attacker| ObservedTrigger {
             address,
@@ -85,6 +91,31 @@ pub(in crate::game) mod tests {
                 .unwrap()
                 .is_empty()
         );
+        let assignment = |attacker, declared_defender: DefenderRef| AttackerAssignment {
+            attacker,
+            controller: PlayerId(1),
+            origin: crate::state::AttackOrigin::Declared,
+            current_defender: Some(declared_defender.clone()),
+            declared_defender,
+            defending_player: PlayerId(2),
+            declared_at: engine.state.next_event,
+            block_status: crate::state::BlockStatus::Unblocked,
+            band: None,
+            blockers_seen: std::collections::BTreeSet::new(),
+        };
+        let battle = DefenderRef::Battle(ObjectReference::Live(opponents[0]));
+        let planeswalker = DefenderRef::Planeswalker(ObjectReference::Live(opponents[0]));
+        for (defender, triggers) in [(battle, 0), (planeswalker, 1)] {
+            let observed = super::super::observe_declared_attackers(
+                &engine,
+                &attackers[..1],
+                PlayerId(2),
+                engine.state.next_event,
+                &[assignment(attackers[0], defender)],
+            )
+            .unwrap();
+            assert_eq!(observed.len(), triggers);
+        }
         driver.enter_attack_declaration(&mut engine);
         driver.commit(
             &mut engine,
