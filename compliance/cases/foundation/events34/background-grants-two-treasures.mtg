@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.events34.background_grants_two_treasures";
+case = "Guild Artisan makes Treasures only when no opponent has more life than the attacked player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-two-conditions"];
+covers = ["603.2", "603.4", "702.124k"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "aceac269-5100-428a-a4a3-bac57031e30b" as $artisan { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$bears -> B] at B;
+}
