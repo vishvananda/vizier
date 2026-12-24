@@ -159,21 +159,47 @@ fn hidden_card(scope: &Scope, operation: &ir::Operation) -> Option<Register> {
     .then_some(target)
 }
 
-/// Remember an announced card that a move took to a hand or a library. Its
-/// power and toughness are read as they last were (rule 608.2h). A card that
-/// moves to a public zone is found there instead (rule 400.7j).
-fn note_departure(scope: &mut Scope, operation: &ir::Operation) {
-    if let ir::Operation::Move {
-        objects: ir::ObjectSet::One(ir::ObjectRef::Target { slot, index }),
-        destination:
-            ir::MovementDestination::OwnersHand(_)
-            | ir::MovementDestination::Hand { .. }
-            | ir::MovementDestination::Library { .. },
+/// Remember an announced object whose power and toughness are read as they
+/// were before the move (rule 608.2h): it went to a hand, a library or exile.
+/// A permanent that returns to the battlefield is a new object, which "it"
+/// then names (rule 400.7j). The set of an "up to one" group departs with its
+/// member, so a number about it is read before the move.
+fn note_departure(scope: &mut Scope, operation: &ir::Operation, mark: Mark) {
+    let ir::Operation::Move {
+        objects,
+        destination,
         ..
     } = operation
-        && let Some(target) = scope.bindings.target(slot.0, *index)
+    else {
+        return;
+    };
+    let kept = matches!(
+        destination,
+        ir::MovementDestination::OwnersHand(_)
+            | ir::MovementDestination::Hand { .. }
+            | ir::MovementDestination::Library { .. }
+            | ir::MovementDestination::Exile { .. }
+    );
+    let (slot, index) = if let ir::ObjectSet::One(ir::ObjectRef::Target { slot, index }) = objects {
+        (slot.0, *index)
+    } else if let ir::ObjectSet::Targets(slot) = objects {
+        (slot.0, 0)
+    } else {
+        return;
+    };
+    let moved = if let Some(target) = scope.bindings.target(slot, index) {
+        target.register
+    } else if let Some(group) = scope.bindings.group(slot)
+        && group.maximum == 1
     {
-        scope.hidden_departures.insert(target.register.index);
+        let set = group.objects;
+        scope.emitter.mark_departure_since(set, mark);
+        set
+    } else {
+        return;
+    };
+    if kept {
+        scope.hidden_departures.insert(moved.index);
     }
 }
 
@@ -189,7 +215,7 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
         operation
     };
     move_results::remember(scope, result, operation);
-    note_departure(scope, operation);
+    note_departure(scope, operation, mark);
     // "Return that card to your hand": a later number about the chosen card
     // reads it as it was, also under the result of the choice.
     if let ir::Operation::Move {

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.acts34.the_toughness_of_the_exiled_card_is_the_life_gained";
+case = "Rotfeaster Maggot gains life equal to the toughness of the exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:acts34-the-toughness-of-the-exiled-card-is-the-life-gained", "choice"];
+covers = ["400.7", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 5 };
+  mana B = {};
+  card oracle "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05" as $m { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $m hold;
+  A pass priority; B pass priority;
+  A choose for $m choice 0 = $w;
+  checkpoint;
+  A pass priority; B pass priority;
+}

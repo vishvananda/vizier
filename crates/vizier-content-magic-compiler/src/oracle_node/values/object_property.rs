@@ -520,9 +520,13 @@ fn targeted(
         && group.maximum == 1
         && (group.permanent || scope.bindings.card_targets.contains(&group.targets))
     {
-        // A move inside a loop over the group leaves no departure mark on
-        // the set, so no earlier move is admitted.
-        if scope.emitter.departed_any() {
+        // The set is read before the move that took its member. Another
+        // earlier move leaves no record here.
+        let departed = scope.emitter.departed(group.objects);
+        let new_card = !group.permanent
+            && !matches!(read, Read::ManaValue)
+            && !scope.hidden_departures.contains(&group.objects.index);
+        if departed && new_card || !departed && scope.emitter.departed_any() {
             return Err(lowering.refuse("ObjectRef", object, moved));
         }
         return Ok(group.objects);

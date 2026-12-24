@@ -1255,6 +1255,14 @@ impl Emitter {
             .or_insert(self.operations.len() - self.prelude_end);
     }
 
+    /// Note that the instruction after `mark` moved the members of a set. A
+    /// move in an open block has no position in the body.
+    pub(super) fn mark_departure_since(&mut self, object: Register, mark: Mark) {
+        if self.blocks.is_empty() {
+            self.departures.entry(object.index).or_insert(mark.body);
+        }
+    }
+
     /// Whether an earlier instruction created a continuous effect, which can
     /// change who controls a permanent.
     pub(super) fn created_effect(&self) -> bool {

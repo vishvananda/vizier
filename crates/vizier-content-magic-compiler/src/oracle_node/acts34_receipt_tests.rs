@@ -57,3 +57,35 @@ fn a_move_with_no_record_stays_refused() {
         "{audits:?}"
     );
 }
+
+/// A number about an exiled object is read as the object last existed.
+#[test]
+fn a_number_of_a_moved_object_is_read_before_the_move() {
+    for (type_line, text) in [
+        (
+            "Creature",
+            "When this creature enters, exile up to one other target creature. That creature's \
+             controller gains life equal to its power.",
+        ),
+        (
+            "Creature",
+            "When this creature enters, exile target creature card from a graveyard. You gain \
+             life equal to that card's toughness.",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+}
+
+/// A card that returns to the battlefield is a new permanent, and "its" power
+/// names that one.
+#[test]
+fn a_power_after_a_return_to_the_battlefield_stays_refused() {
+    let text = "Return up to one target creature card from your graveyard to the battlefield. \
+                You lose life equal to its power.";
+    let audits = super::tests::audit("Sorcery", text);
+    assert!(
+        !audits.iter().all(super::AbilityAudit::admitted),
+        "{audits:?}"
+    );
+}

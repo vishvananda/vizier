@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.acts34.the_life_is_the_power_that_the_exiled_creature_had";
+case = "Solitude gives life equal to the power that the creature had on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:acts34-the-life-is-the-power-that-the-exiled-creature-had", "choice"];
+covers = ["400.7", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 5, green: 1 };
+  mana B = { green: 1 };
+  card oracle "dcb9c2a7-ae54-4ddc-a567-640bf4bf4366" as $s { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority; B pass priority;
+  A choose for $s choice 0 = $bear;
+  A pass priority;
+  B cast $gg targeting $bear hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

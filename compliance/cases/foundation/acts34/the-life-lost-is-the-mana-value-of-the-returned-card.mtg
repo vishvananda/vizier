@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.acts34.the_life_lost_is_the_mana_value_of_the_returned_card";
+case = "The Paladin of Queen Bay returns a Vampire and its controller loses its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:acts34-the-life-lost-is-the-mana-value-of-the-returned-card", "choice"];
+covers = ["400.7", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 5 };
+  mana B = {};
+  card oracle "60b18d94-8ae5-4508-b4db-18f92c2d39fd" as $p { owner = A; zone = hand; }
+  card oracle "feb244f8-bcb1-44cf-9940-2719221a7309" as $v { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $p hold;
+  A pass priority; B pass priority;
+  A choose for $p choice 0 = $v;
+  checkpoint;
+  A pass priority; B pass priority;
+}
