@@ -42,16 +42,7 @@ pub(super) fn lower(
     // A permission for a whole zone names no cards of an earlier
     // instruction, unless the zone is narrowed to such cards. It is a timed
     // player rule.
-    if effect.changes.is_empty()
-        || !effect.changes.iter().all(|change| {
-            matches!(
-                change,
-                ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. })
-                    if !matches!(cards, ir::ObjectSet::Zone { .. })
-                        || narrowed(cards).is_some()
-            )
-        })
-    {
+    if effect.changes.is_empty() || !effect.changes.iter().all(grantable) {
         return None;
     }
     Some(effect.changes.iter().try_for_each(|change| {
@@ -64,6 +55,37 @@ pub(super) fn lower(
         };
         grant(lowering, scope, effect, rule)
     }))
+}
+
+/// Whether this change is a permission for cards that an instruction names.
+fn grantable(change: &ir::Change) -> bool {
+    matches!(
+        change,
+        ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. })
+            if !matches!(cards, ir::ObjectSet::Zone { .. }) || narrowed(cards).is_some()
+    )
+}
+
+/// "You may play those cards this turn. You may play an additional land this
+/// turn": the permissions of an effect that states other changes too, and the
+/// other changes. They apply together, so the owner of each part lowers it.
+pub(super) fn split(effect: &Effect<'_>) -> Option<(Vec<ir::Change>, Vec<ir::Change>)> {
+    if !effect.changes.iter().any(grantable) || effect.changes.iter().all(grantable) {
+        return None;
+    }
+    let grants = effect
+        .changes
+        .iter()
+        .filter(|change| grantable(change))
+        .cloned()
+        .gather();
+    let rest = effect
+        .changes
+        .iter()
+        .filter(|change| !grantable(change))
+        .cloned()
+        .gather();
+    Some((grants, rest))
 }
 
 fn grant(
@@ -568,6 +590,9 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
         return Err("permission over a zone that a resolution cannot fix");
     }
     if let Some((result, set)) = super::paid::exiled(scope, cards) {
+        return Ok(Source::Arrived { result, set });
+    }
+    if let Some((result, set)) = super::scan::named(scope, cards) {
         return Ok(Source::Arrived { result, set });
     }
     let result = moved_by(cards).ok_or_else(|| play_terms::card_set_gap(cards))?;

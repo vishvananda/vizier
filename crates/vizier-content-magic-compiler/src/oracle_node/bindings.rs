@@ -681,6 +681,9 @@ pub struct Scope {
     /// The arrivals that the description of a library scan holds, keyed by
     /// the IR result of the scan.
     pub(super) scan_matches: BTreeMap<u32, Register>,
+    /// The scans that stop at one card, so that "that card" names all that
+    /// their description holds.
+    pub(super) scan_single: BTreeSet<u32>,
     /// The objects that a note or a counter selection named, keyed by its
     /// result. Only a later read of that result takes them; they are no
     /// pending choice.

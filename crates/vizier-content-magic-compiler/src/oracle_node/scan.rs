@@ -25,6 +25,23 @@ pub(super) fn matches(scope: &Scope, set: &ir::ObjectSet) -> Option<Register> {
     scope.scan_matches.get(&result.0).copied()
 }
 
+/// The cards that the description of an earlier scan holds, named as a set
+/// or as "that card". "That card" needs a scan that stops at one card. The
+/// result is the scan and the set of those cards.
+pub(super) fn named(scope: &Scope, set: &ir::ObjectSet) -> Option<(u32, Register)> {
+    let (set, one) = match set {
+        ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }) => (objects.as_ref(), true),
+        other => (other, false),
+    };
+    let ir::ObjectSet::ExileUntilMatches(result) = set else {
+        return None;
+    };
+    if one && !scope.scan_single.contains(&result.0) {
+        return None;
+    }
+    Some((result.0, matches(scope, set)?))
+}
+
 /// "The rest" of a scan, as a move takes it: the cards of the scan that are
 /// still in exile. A card that left is a new object (rule 400.7). A count of
 /// the scanned cards does not read this set.
@@ -149,7 +166,10 @@ pub(super) fn exile_until(
             several_graveyards: false,
         },
     );
-    if let ir::ExileLibraryStop::Matching { filter, .. } = stop {
+    if let ir::ExileLibraryStop::Matching { filter, count } = stop {
+        if matches!(count, ir::Expr::Constant(1)) {
+            scope.scan_single.insert(result);
+        }
         let test = objects::graveyard_filter(lowering, scope, filter)?;
         let held =
             objects::select_matching(lowering, scope, arrivals, MAXIMUM_BOUNDED_ITEMS, test)?;

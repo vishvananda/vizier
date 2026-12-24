@@ -1242,6 +1242,9 @@ mod disclosure_tests;
 mod explore_lki_tests;
 
 #[cfg(test)]
+mod grants34_tests;
+
+#[cfg(test)]
 mod grants3_tests;
 
 #[cfg(test)]

@@ -186,6 +186,19 @@ pub struct Effect<'a> {
     pub evaluation: &'a ir::EffectEvaluation,
 }
 
+impl<'a> Effect<'a> {
+    /// The same effect for some of its changes.
+    fn with_changes(&self, changes: &'a [ir::Change]) -> Self {
+        Self {
+            source: self.source,
+            affected: self.affected,
+            changes,
+            duration: self.duration,
+            evaluation: self.evaluation,
+        }
+    }
+}
+
 /// Whether the affected objects are the permanents of one announced group.
 /// Whether the subjects are identities that the effect fixes. A target group
 /// names them only when it targets permanents.
@@ -690,6 +703,10 @@ fn ordinary_effect(
     }
     if let Some(result) = super::play_grant::lower(lowering, scope, effect) {
         return result;
+    }
+    if let Some((grants, rest)) = super::play_grant::split(effect) {
+        ordinary_effect(lowering, scope, operation, &effect.with_changes(&grants))?;
+        return ordinary_effect(lowering, scope, operation, &effect.with_changes(&rest));
     }
     if let Some(result) = super::library_access::temporary_player_rule(lowering, scope, effect) {
         return result;
