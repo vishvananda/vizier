@@ -19,6 +19,38 @@ use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::player_facts;
 
+/// A test of an object that is one or more tests of its own: a choice that
+/// holds a nested condition, and the X of the source's cast (rule 107.3m).
+fn of_object(object: &ir::ObjectRef, filter: &ir::ObjectFilter) -> Option<ir::Condition> {
+    if let ir::ObjectFilter::AnyOf(parts) = filter
+        && parts
+            .iter()
+            .any(|part| matches!(part, ir::ObjectFilter::Condition(_)))
+    {
+        return Some(ir::Condition::AnyOf(
+            parts
+                .iter()
+                .map(|filter| ir::Condition::ObjectMatches {
+                    object: object.clone(),
+                    filter: filter.clone(),
+                })
+                .collect(),
+        ));
+    }
+    if let ir::ObjectFilter::Property {
+        property: ir::Property::SpellX,
+        test,
+    } = filter
+        && matches!(object, ir::ObjectRef::Source)
+    {
+        return Some(ir::Condition::Compare {
+            left: ir::Expr::CastX(object.clone()),
+            test: test.clone(),
+        });
+    }
+    None
+}
+
 /// The same condition in the form whose owner reads it, for every place.
 pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
     if let ir::Condition::MostCommonColor {
@@ -36,6 +68,9 @@ pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
     } = condition
     {
         return happened(player, event, window);
+    }
+    if let ir::Condition::ObjectMatches { object, filter } = condition {
+        return of_object(object, filter);
     }
     // "Your first, second or third turn": one comparison for each number.
     if let ir::Condition::Compare {

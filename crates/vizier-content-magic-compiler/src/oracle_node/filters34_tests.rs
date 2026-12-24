@@ -303,3 +303,19 @@ fn an_attack_trigger_reads_its_defending_player() {
         );
     }
 }
+
+/// Rule 400.7d: the card that enters still holds the record of its cast, so
+/// an entry condition can ask for its X and whether it escaped.
+#[test]
+fn an_entry_condition_reads_the_cast_of_the_entering_card() {
+    for text in [
+        "Entry Probe enters with X +1/+1 counters on it. If X is 5 or more, it enters with an additional X +1/+1 counters on it.",
+        "Entry Probe enters with six +1/+1 counters on it. It escapes with twelve +1/+1 counters on it instead.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Elf", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+}

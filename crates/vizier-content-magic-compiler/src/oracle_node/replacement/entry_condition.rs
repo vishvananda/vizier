@@ -152,11 +152,25 @@ pub(super) fn program(
     )
 }
 
-/// Whether the condition asks only if, or from where, the entering card was
-/// cast.
+/// Whether the condition asks only about the cast of the entering card: if
+/// and from where it was cast, what was paid and the value of X.
 pub(in crate::oracle_node) fn reads_cast_record(condition: &ir::Condition) -> bool {
     if let ir::Condition::Not(inner) = condition {
         return reads_cast_record(inner);
+    }
+    if let ir::Condition::AllOf(parts) | ir::Condition::AnyOf(parts) = condition {
+        return parts.iter().all(reads_cast_record);
+    }
+    if let ir::Condition::Compare {
+        left: ir::Expr::ManaSpent { object, .. },
+        test:
+            ir::NumberTest::Compare {
+                value: ir::Expr::Constant(_),
+                ..
+            },
+    } = condition
+    {
+        return matches!(object, ir::ObjectRef::Source);
     }
     let ir::Condition::ObjectMatches {
         object: ir::ObjectRef::Source,
@@ -165,13 +179,45 @@ pub(in crate::oracle_node) fn reads_cast_record(condition: &ir::Condition) -> bo
     else {
         return false;
     };
-    let mut filter = filter;
-    while let ir::ObjectFilter::Not(inner) = filter {
-        filter = inner;
+    cast_fact(filter)
+}
+
+/// A test that the record of the cast of a card answers. The candidate of a
+/// nested condition is that card.
+fn cast_fact(filter: &ir::ObjectFilter) -> bool {
+    if let ir::ObjectFilter::Not(inner) = filter {
+        return cast_fact(inner);
+    }
+    if let ir::ObjectFilter::AllOf(parts) | ir::ObjectFilter::AnyOf(parts) = filter {
+        return parts.iter().all(cast_fact);
+    }
+    if let ir::ObjectFilter::Condition(condition) = filter {
+        return matches!(
+            condition.as_ref(),
+            ir::Condition::Compare {
+                left: ir::Expr::ManaSpent {
+                    object: ir::ObjectRef::Candidate,
+                    ..
+                },
+                test: ir::NumberTest::Compare {
+                    value: ir::Expr::Constant(_),
+                    ..
+                },
+            }
+        );
     }
     matches!(
         filter,
-        ir::ObjectFilter::Cast { .. } | ir::ObjectFilter::KickedWith(_)
+        ir::ObjectFilter::Cast { .. }
+            | ir::ObjectFilter::KickedWith(_)
+            | ir::ObjectFilter::State(ir::ObjectState::Escaped)
+            | ir::ObjectFilter::Property {
+                property: ir::Property::SpellX,
+                test: ir::NumberTest::Compare {
+                    value: ir::Expr::Constant(_),
+                    ..
+                },
+            }
     )
 }
 

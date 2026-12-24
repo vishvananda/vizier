@@ -302,6 +302,8 @@ fn program(
     // With a role the engine gives the source as its current or last known
     // information, so every read of it has an answer (rule 608.2h).
     let retained = frame.live
+        // An entering card has not left the zone that it enters from.
+        || matches!(moment, Moment::Entering)
         || event_object.is_some()
         || event_player.is_some()
         || source.is_none_or(|source| reads_retained_source(&program.operations, source));
