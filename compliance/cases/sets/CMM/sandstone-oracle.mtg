@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.CMM.sandstone-oracle";
+case = "The first Oracle draws the difference of three, and the second draws nothing once the opponent holds fewer cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Sandstone Oracle"];
+covers = ["702.9a", "603.6a", "608.2c", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 14 };
+  mana B = { red: 5 };
+  card oracle "850e2dbd-b904-41b9-8ffe-0aa562837bde" as $card { owner = A; zone = hand; }
+  card oracle "850e2dbd-b904-41b9-8ffe-0aa562837bde" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d0; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B cast $s1 targeting A;
+  A pass priority;
+  B cast $s2 targeting A;
+  A pass priority;
+  B cast $line choosing { variable x = 1; };
+  A cast $second;
+  A choose for $second choice 0 = B;
+}

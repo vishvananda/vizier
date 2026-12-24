@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FIN.prompto-argentum";
+case = "Prompto attacks at once and makes one Treasure for a four mana noncreature spell, none for a three mana spell or a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Prompto Argentum"];
+covers = ["702.10b", "603.2", "603.4", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, blue: 1, colorless: 11 };
+  mana B = {};
+  card oracle "e13d7600-0924-42eb-9d65-aa18548624a7" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "91fd731c-e076-4f2d-9f22-872880c3cc3d" as $blast { owner = A; zone = hand; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $golem { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3; }
+}
+
+actions {
+  A cast $card;
+  A cast $div;
+  A cast $blast targeting B;
+  A cast $golem;
+  A attack [$card] at B;
+}

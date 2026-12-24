@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.TMT.the-cloning-of-shredder";
+case = "A legendary creature card is exiled and each of the three chapters makes a nonlegendary Mutant copy of it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "The Cloning of Shredder"];
+covers = ["714.2b", "714.3a", "714.3c", "707.2", "707.9b", "406.2", "607.2a", "714.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "bd768e8f-8f04-487e-85e9-2828d6fd8745" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $dog;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $dog;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $dog;
+}

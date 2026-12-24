@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MRD.pearl-shard-white";
+case = "Pearl Shard taps with one white mana to prevent two of the damage that a creature takes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Pearl Shard"];
+covers = ["602.2b", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "d08cb402-2138-4e8e-99f4-4a62855dc285" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $crab;
+  A pass priority;
+  B cast $bolt targeting $crab;
+}

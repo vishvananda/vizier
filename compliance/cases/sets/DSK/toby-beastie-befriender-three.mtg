@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSK.toby-beastie-befriender-three";
+case = "With three creature tokens of A, and two more of B, A's tokens do not fly and die to Tremor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Toby, Beastie Befriender"];
+covers = ["611.3a", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3, red: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "b4c27c89-fa50-4cf0-bf37-039732d16fef" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $raise hold;
+  A pass priority;
+  B cast $theirs;
+  A cast $tremor;
+}

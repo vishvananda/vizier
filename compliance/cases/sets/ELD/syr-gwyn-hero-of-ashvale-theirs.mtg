@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ELD.syr-gwyn-hero-of-ashvale-theirs";
+case = "The Equipment of the opponent has no equip Knight ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Syr Gwyn, Hero of Ashvale"];
+covers = ["702.6a", "602.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ca411184-3413-492c-ab87-08c9fa1d4806" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $bknight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $bsword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $bsword ability printed 3 targeting $bknight;
+}

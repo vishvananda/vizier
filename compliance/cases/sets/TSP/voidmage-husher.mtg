@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.TSP.voidmage-husher";
+case = "Voidmage Husher is flashed in to counter Seal of Fire, stays after the first spell when its controller declines and returns to hand after the second";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Voidmage Husher"];
+covers = ["702.8a", "603.6a", "701.6a", "113.3b", "603.5", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 3, red: 2 };
+  mana B = {};
+  card oracle "cdb1f944-a5ac-4683-a4eb-eebb82feea8d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  B activate $seal ability printed 1 targeting $mine hold;
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $created_ability_1;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $s1 hold targeting B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $s2 hold targeting B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+}

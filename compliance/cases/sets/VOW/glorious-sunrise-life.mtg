@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOW.glorious-sunrise-life";
+case = "The fourth mode gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Glorious Sunrise"];
+covers = ["700.2b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "844c1024-db80-4287-9770-3b10e53d0fc8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 4;
+  A pass priority;
+  B pass priority;
+}

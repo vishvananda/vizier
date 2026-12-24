@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STH.spirit-en-kor";
+case = "One of two damage from a Shock moves to another creature and the flying Spirit is not hit by Tremor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Spirit en-Kor"];
+covers = ["602.2b", "614.9", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "f066174a-a959-4365-920f-c04506d94a5a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $wall;
+  A pass priority;
+  B cast $shock targeting $card;
+  A cast $tremor;
+}

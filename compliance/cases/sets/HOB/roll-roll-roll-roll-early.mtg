@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOB.roll-roll-roll-roll-early";
+case = "Before the end step the exiled creature is still in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Roll-Roll-Roll-Roll"];
+covers = ["603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "aa913409-7a7a-4e74-82ff-7ff8195585ad" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lent { owner = B; controller = A; zone = battlefield; counters = {"+1/+1": 1}; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl { owner = A; controller = A; zone = battlefield; counters = {"charge": 1}; tapped = true; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $lent;
+  A pass priority; B pass priority;
+  A attack [] at B;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TDM.lotuslight-dancers-lifelink";
+case = "Combat damage of the Dancers gains you that much life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Lotuslight Dancers"];
+covers = ["702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "83c8f1ca-194e-4cb6-9d5f-029133c1edbc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

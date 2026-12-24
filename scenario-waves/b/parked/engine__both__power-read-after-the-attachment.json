@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/power-read-after-the-attachment",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/power-read-after-the-attachment",
+   "kind": "engine",
+   "card": "b2d597b4-f9ba-44b0-a947-0c2ecda2d308",
+   "name": "Amy Rose",
+   "case": "set.SLD.amy-rose",
+   "task": "B613",
+   "kit": "B17",
+   "catalog_hash": "cbbd92c5a7238a33d16b6677cb49a6eebded4c1d7feb3e72d157235c7506d57e",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Attach the Sword to Amy first, then X is her power at that time (608.2h): 4, so the other attacking 2/2 is 6/2. Amy becomes 4/4 but the other attacker does not get +4/+0; without an Equipment it gets +3/+0, so X appears to be read before the attachment applies.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='other', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=5); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='other', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=5); ",
+   "check_sha": "7a004a02eff49754",
+   "mtg_sha": "f7094d2a2a1002c8",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.SLD.amy-rose",
+  "mtg": "compliance = 5;\nid = \"set.SLD.amy-rose\";\ncase = \"Amy Rose attacks with haste, takes an Equipment, and another attacker gets +X/+0 for her new power\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SLD\", \"Amy Rose\"];\ncovers = [\"702.10b\", \"508.3a\", \"701.3a\", \"611.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, white: 1, colorless: 3 };\n  mana B = {};\n  card oracle \"b2d597b4-f9ba-44b0-a947-0c2ecda2d308\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a\" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $sword ability printed 2 targeting $idle;\n  A cast $card;\n  A attack [$card, $other] at B hold;\n  A choose for $card choice 0 = $sword;\n  A choose for $card choice 1 = $other;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$card.power = 4;\n$card.toughness = 4;\n$other.power = 6;\n$other.toughness = 2;\n$idle.power = 2;\nstack.objects = [];\n"
+ }
+}

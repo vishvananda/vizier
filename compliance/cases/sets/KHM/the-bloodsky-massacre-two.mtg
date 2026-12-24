@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.KHM.the-bloodsky-massacre-two";
+case = "Two creatures block the menace Demon Berserker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "The Bloodsky Massacre"];
+covers = ["702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, A, B]; }
+  mana A = { black: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fd9cd2b0-3f43-41a6-b963-c781d0f285e8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$b1 -> $created_token_1, $b2 -> $created_token_1];
+}

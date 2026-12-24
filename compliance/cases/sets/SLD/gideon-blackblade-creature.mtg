@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SLD.gideon-blackblade-creature";
+case = "Gideon is a 4/4 Human Soldier creature with indestructible and survives Murder on his controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Gideon Blackblade"];
+covers = ["613.1d", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "813c19f5-3580-488d-9eee-c7a563def532" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $m targeting $c;
+}

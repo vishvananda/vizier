@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.glamer-gifter-flying";
+case = "A creature without flying or reach cannot block Glamer Gifter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Glamer Gifter"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e67a820b-6249-478e-91db-9827e44aa60a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $card];
+}

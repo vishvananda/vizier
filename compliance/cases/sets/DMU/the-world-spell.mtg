@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.DMU.the-world-spell";
+case = "Read from chapter I, the Saga takes a creature twice and then puts two permanent cards from hand onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "The World Spell"];
+covers = ["702.155b", "714.3b", "714.2b", "714.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "f5186d3f-52b2-43ef-be11-d183ab765663" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $z1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2b; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f21; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f22; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f23; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f24; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f25; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1b; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f13; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f14; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f15; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $g1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $g2;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$g1, $g2];
+}

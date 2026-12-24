@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VIS.talruum-champion-blocks";
+case = "A first striker that Talruum Champion blocks loses first strike and dies before dealing damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Talruum Champion"];
+covers = ["509.3a", "702.7b", "613.1f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9352e742-9a22-4463-b41f-3117ff1540ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$knight] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $knight];
+}

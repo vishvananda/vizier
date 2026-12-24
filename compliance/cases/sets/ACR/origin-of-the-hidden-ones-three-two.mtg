@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ACR.origin-of-the-hidden-ones-three-two";
+case = "Two creatures may block the menace token of chapter III";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Origin of the Hidden Ones"];
+covers = ["702.111b", "508.4"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A, B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9c8f1abb-bd08-41e0-91ed-56ff25d7f9f2" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $killer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$killer] at B hold;
+  A pass priority; B pass priority;
+  B block [$crab -> $created_token_1, $giant -> $created_token_1];
+  A assign combat_damage from $created_token_1 = [$crab: 1, $giant: 0];
+}

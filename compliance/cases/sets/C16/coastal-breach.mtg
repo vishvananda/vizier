@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C16.coastal-breach";
+case = "Coastal Breach costs one less with one opponent and returns every nonland permanent to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Coastal Breach"];
+covers = ["702.125a", "400.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "e42b6bd7-8fdf-4452-85cc-9aed790ff682" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $mine_land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M20.ajani-strength-of-the-pride";
+case = "Ajani gains life for the creatures and planeswalkers of his controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Ajani, Strength of the Pride"];
+covers = ["606.4", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c3974ec7-7af0-4b65-baf6-4c1c4fe8a5c4" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $o { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a56c5ca5-70eb-4d5f-8116-2acbe5f5a3cb" as $j { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $eb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee9c57c6-41ef-4328-8417-e5a433eadf17" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A activate $c ability printed 1;
+}

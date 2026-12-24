@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.doc-ock-sinister-scientist-alone";
+case = "Without another Villain of your own the opponent can destroy Doc Ock, though the opponent has a Villain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Doc Ock, Sinister Scientist"];
+covers = ["702.11b", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "dbaa70e6-26de-4ce9-9543-e652cbe387c1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3c067370-1e3d-4262-b7d6-f2bb2656b1d8" as $vill { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card;
+}

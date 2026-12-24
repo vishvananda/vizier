@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/spell-cast-from-exile-as-the-creature-of-an-adventure",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/spell-cast-from-exile-as-the-creature-of-an-adventure",
+   "kind": "engine",
+   "card": "97a85a3e-258e-49b7-8ebe-7efee808da7a",
+   "name": "Nalfeshnee",
+   "case": "set.CLB.nalfeshnee-permanent",
+   "task": "B611",
+   "kit": "B17",
+   "catalog_hash": "b173111663c13e32354bde34fc4b0bc10509fe8ab956762ce8a88a41fa5e9a32",
+   "boundary": "both",
+   "rule": "707.10",
+   "note": "The creature of an Adventure cast from exile is cast from exile, so Nalfeshnee must copy it (a hasty token that is sacrificed at the end step). The engine stops at that cast with ENGINE FAULT: event_apply (player view: PlayerView export Graph(IncompleteKnowledge)). A plain creature cast from exile copies correctly (case nalfeshnee-bear).",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 6: Graph(IncompleteKnowledge); native stage: None; context: None",
+   "check_sha": "ade05bc76f506652",
+   "mtg_sha": "169745c6da259cb4",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CLB.nalfeshnee-permanent",
+  "mtg": "compliance = 5;\nid = \"set.CLB.nalfeshnee-permanent\";\ncase = \"Stomp from hand is not copied, the creature cast from exile makes a hasty token that is sacrificed at the end step\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CLB\", \"Nalfeshnee\"];\ncovers = [\"603.2\", \"707.10\", \"608.3f\", \"702.10b\", \"603.7b\", \"715.3d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 2, colorless: 3 };\n  mana B = {};\n  card oracle \"97a85a3e-258e-49b7-8ebe-7efee808da7a\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"d6d72f5f-8f5d-4180-b514-f22ff5482902\" as $giant { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l1; }\n}\n\nactions {\n  A cast $giant choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };\n  A cast $giant;\n  A attack [$created_token_1] at B;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\nB.life = 14;\n$giant.zone = battlefield;\n$created_token_1.zone = absent;\nstack.objects = [];\n"
+ }
+}

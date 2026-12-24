@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONE.gitaxian-anatomist-declined";
+case = "Gitaxian Anatomist does not proliferate when its controller declines to tap it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Gitaxian Anatomist"];
+covers = ["603.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "aa9bde06-098c-41b3-b816-49daacc02c50" as $no { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A cast $no;
+  A choose for $no choice 0 = false;
+}

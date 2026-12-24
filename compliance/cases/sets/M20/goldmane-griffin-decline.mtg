@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M20.goldmane-griffin-decline";
+case = "The search may be declined, and then nothing moves and the library is not shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Goldmane Griffin"];
+covers = ["603.5", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "e32573e8-91a8-438b-966f-1c6d098d54ae" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "15474e82-94b4-47e1-b91c-3deaf4dbffd6" as $aj; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

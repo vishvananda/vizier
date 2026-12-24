@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CN2.vertigo-spawn-attack-bear";
+case = "The other creature of the same player can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Vertigo Spawn"];
+covers = ["508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c1b8cfe9-e8fc-4321-94ce-86ab1f1ae2d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at B;
+}

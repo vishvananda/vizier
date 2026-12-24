@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.reenact-the-crime-decline";
+case = "The caster declines to cast the copy, and the card stays in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Reenact the Crime"];
+covers = ["608.2d", "406.2", "704.5e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, blue: 3, colorless: 1};
+  mana B = {};
+  card oracle "ebb88893-427f-496c-82a8-94d2bafb5e4c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $card targeting $shock;
+  A choose for $card choice 0 = [];
+}

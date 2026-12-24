@@ -1,0 +1,15 @@
+legal;
+B.life = 15;
+A.life = 20;
+$bear.zone = B.graveyard;
+$elf.zone = B.graveyard;
+$wurm.zone = battlefield;
+$wurm.damage = 3;
+B.cards_drawn = 3;
+A.cards_drawn = 0;
+$b1.zone = B.hand;
+$b3.zone = B.hand;
+$b4.zone = B.library;
+A.mana[0].amount = absent;
+$boom.zone = A.graveyard;
+stack.objects = [];

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.narset-of-the-ancient-way-creature";
+case = "Narset's mana cannot cast a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Narset of the Ancient Way"];
+covers = ["106.6", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b7ac6e89-941f-4ad9-a437-38ec38ec5263" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $s { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $i { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $c ability printed 1;
+  A choose for $c choice 0 = 1;
+  A cast $i;
+}

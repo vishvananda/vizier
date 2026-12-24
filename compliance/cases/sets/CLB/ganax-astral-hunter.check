@@ -1,0 +1,18 @@
+legal;
+turn.number = 3;
+$card.zone = battlefield;
+$card.damage = 0;
+$dev.zone = battlefield;
+$theirs.zone = battlefield;
+$theirs.controller = B;
+$mem.zone = A.graveyard;
+$bear.zone = A.graveyard;
+A.life = 16;
+B.life = 16;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.controller = A;
+$created_token_2.subtypes = ["Treasure"];
+$created_token_2.controller = A;
+$created_token_3.zone = absent;
+stack.objects = [];

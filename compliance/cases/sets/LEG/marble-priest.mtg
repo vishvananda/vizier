@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LEG.marble-priest";
+case = "Both Walls block Marble Priest and only the damage of the Bears, which is no Wall, reaches it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Marble Priest"];
+covers = ["509.1c", "615.1a", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "96bcabee-e84e-409f-8439-80f5308d73e9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3a7478d7-b33e-4227-8cc3-b30643624d56" as $plant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $wood { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [$plant -> $card, $wood -> $card, $bear -> $card];
+  A assign combat_damage from $card = [$bear: 2, $plant: 1, $wood: 0];
+}

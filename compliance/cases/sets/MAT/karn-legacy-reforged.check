@@ -1,0 +1,9 @@
+legal;
+$card.power = 5;
+$card.toughness = 5;
+$ring.zone = battlefield;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 2;
+$al2.zone = A.hand;
+stack.objects = [];
+turn.phase = postcombat_main;

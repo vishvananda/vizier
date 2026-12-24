@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AKH.cut";
+case = "Cut deals four damage to one creature, then Ribbons with X of three makes each opponent lose three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Cut // Ribbons"];
+covers = ["120.3e", "702.127a", "107.3a", "119.3"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 1, black: 2, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "98a5bf1a-1088-4339-9a9b-6ee5e4956cf1" as $card { owner = A; zone = hand; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $slug { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$slug]; };
+  A cast $card choosing { mode_group 1 = [mode 2]; variable x = 3; };
+}

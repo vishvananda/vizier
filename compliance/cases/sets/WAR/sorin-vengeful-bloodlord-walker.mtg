@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WAR.sorin-vengeful-bloodlord-walker";
+case = "Sorin's plus two deals one damage to a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Sorin, Vengeful Bloodlord"];
+covers = ["606.4", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cffb615c-2de0-4c65-9d0b-08a649ba0695" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $jace;
+}

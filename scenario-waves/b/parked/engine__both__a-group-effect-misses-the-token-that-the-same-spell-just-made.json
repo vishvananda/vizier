@@ -1,24 +1,7 @@
 {
  "key": "engine/both/a-group-effect-misses-the-token-that-the-same-spell-just-made",
- "cards": 2,
+ "cards": 1,
  "rows": [
-  {
-   "key": "engine/both/a-group-effect-misses-the-token-that-the-same-spell-just-made",
-   "kind": "engine",
-   "card": "ba0082fb-2d4c-489e-8140-93a6fa693fd0",
-   "name": "Lazotep Plating",
-   "case": "set.WAR.lazotep-plating-token",
-   "task": "B403",
-   "kit": "B11",
-   "catalog_hash": "ebb0abc53948ba4ef25fb5dd20aec3ba0ba670e354cb3d3d23364d5d7e6d4cc1",
-   "boundary": "both",
-   "rule": "611.2c",
-   "note": "The Zombie Army token made by amass in the same spell must gain hexproof (ruling 2019-05-03), so an opponent's Lightning Bolt cannot target it. The engine accepts the cast.",
-   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
-   "check_sha": "5ccf1eaf7169f6fb",
-   "mtg_sha": "4dfe1dc9badb7ca2",
-   "state": "open"
-  },
   {
    "key": "engine/both/a-group-effect-misses-the-token-that-the-same-spell-just-made",
    "kind": "engine",
@@ -38,8 +21,8 @@
   }
  ],
  "smallest": {
-  "case": "set.WAR.lazotep-plating-token",
-  "mtg": "compliance = 5;\nid = \"set.WAR.lazotep-plating-token\";\ncase = \"The opponent cannot target the amassed Army after Lazotep Plating\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:WAR\", \"Lazotep Plating\"];\ncovers = [\"702.11b\", \"601.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, black: 2, colorless: 2 };\n  mana B = { red: 2, colorless: 1 };\n  card oracle \"ba0082fb-2d4c-489e-8140-93a6fa693fd0\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a\" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $murder { owner = A; zone = hand; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $bolt { owner = B; zone = hand; }\n  card oracle \"84d32e68-72b9-432d-a023-7bc6a26b8ad0\" as $shatter { owner = B; zone = hand; }\n}\n\nactions {\n  A cast $card;\n  A pass priority;\n  B cast $bolt targeting $created_token_1;\n}\n",
-  "check": "illegal;\n"
+  "case": "set.LTR.assault-on-osgiliath",
+  "mtg": "compliance = 5;\nid = \"set.LTR.assault-on-osgiliath\";\ncase = \"Assault on Osgiliath amasses Orcs X and gives double strike and haste to its controller's Goblins and Orcs only\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:LTR\", \"Assault on Osgiliath\"];\ncovers = [\"701.47a\", \"702.4b\", \"702.10b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 3, colorless: 2 };\n  mana B = {};\n  card oracle \"d2aa50d2-d22d-495e-afc9-23a51c8c8f32\" as $card { owner = A; zone = hand; }\n  card oracle \"50608184-90d3-43d2-a221-deb186c78323\" as $gob { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"933a1811-7e1a-4173-b1c9-34b2c858ba68\" as $orc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"50608184-90d3-43d2-a221-deb186c78323\" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card choosing { variable x = 2; };\n  A attack [$created_token_1, $gob, $orc, $bear] at B hold;\n  A pass priority;\n  B pass priority;\n  B block [$their -> $bear];\n}\n",
+  "check": "legal;\n$created_token_1.counter[\"+1/+1\"] = 2;\n$created_token_1.subtypes = [\"Army\", \"Orc\"];\nB.life = 10;\n$bear.zone = A.graveyard;\n$their.zone = B.graveyard;\n"
  }
 }

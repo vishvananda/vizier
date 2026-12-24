@@ -5,23 +5,6 @@
   {
    "key": "engine/both/chosen-X-is-not-payable-for-this-spell",
    "kind": "engine",
-   "card": "f8536726-993b-4100-918c-e3c7177d4c65",
-   "name": "Spectral Denial",
-   "case": "set.TDM.spectral-denial",
-   "task": "B118",
-   "kit": "B06",
-   "catalog_hash": "0682249f737094f07e1228681a461f576f68532f3d0bd1cffab44169703046ac",
-   "boundary": "both",
-   "rule": "601.2f",
-   "note": "With two 4/4 creatures, X=2 costs only {U} (and X=3 costs {1}{U}), so one untapped Island (or two) must be enough. The engine refuses with 'chosen X is not payable for this spell'; it accepts X up to the number of Islands only, although it then charges the reduced cost.",
-   "observed": "native: expected legal; adapter returned category 1; chosen X is not payable for this spell\nplayer-view: expected legal; adapter returned category 1; chosen X is not payable for this spell",
-   "check_sha": "311e443acdab87f6",
-   "mtg_sha": "6cfcb6b2d1c70b55",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/chosen-X-is-not-payable-for-this-spell",
-   "kind": "engine",
    "card": "b6d61d96-a56a-4f4c-a196-05e03fe16ed2",
    "name": "Torch Breath",
    "case": "set.SNC.torch-breath-blue",
@@ -35,11 +18,28 @@
    "check_sha": "3ad904ab0a55ad6b",
    "mtg_sha": "dbc27ac1cfbf00be",
    "state": "open"
+  },
+  {
+   "key": "engine/both/chosen-X-is-not-payable-for-this-spell",
+   "kind": "engine",
+   "card": "d8ae8c38-501e-44ea-9faf-cf9d11ba6616",
+   "name": "The Scarlet Witch",
+   "case": "set.MSH.the-scarlet-witch-x",
+   "task": "B621",
+   "kit": "B17",
+   "catalog_hash": "ea02daefacb686f52feaf437c6c1f91fe2d19abf1f0079e2a48a2f59c83d5bb9",
+   "boundary": "both",
+   "rule": "601.2f",
+   "note": "Earthquake with X=3 has mana value 4 on the stack (202.3e), so a Witch with power 3 reduces {3}{R} to {R}. The engine refuses X=3 with one red mana: chosen X is not payable for this spell.",
+   "observed": "native: expected legal; adapter returned category 1; chosen X is not payable for this spell\nplayer-view: expected legal; adapter returned category 1; chosen X is not payable for this spell",
+   "check_sha": "9a6ea2699b8be2db",
+   "mtg_sha": "9492e2dd82ebdddf",
+   "state": "open"
   }
  ],
  "smallest": {
-  "case": "set.TDM.spectral-denial",
-  "mtg": "compliance = 5;\nid = \"set.TDM.spectral-denial\";\ncase = \"Spectral Denial costs one less for each of its caster's creatures with power four or more, and counters unless X is paid\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TDM\", \"Spectral Denial\"];\ncovers = [\"601.2f\", \"107.3a\", \"118.12a\"];\n\nstate {\n  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = {};\n  mana B = { red: 2, colorless: 7 };\n  card oracle \"f8536726-993b-4100-918c-e3c7177d4c65\" as $c1 { owner = A; zone = hand; }\n  card oracle \"f8536726-993b-4100-918c-e3c7177d4c65\" as $c2 { owner = A; zone = hand; }\n  card oracle \"69166587-3db4-4eb0-b153-b75021be9a36\" as $bone1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"69166587-3db4-4eb0-b153-b75021be9a36\" as $bone2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $hill { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"69166587-3db4-4eb0-b153-b75021be9a36\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $bolt1 { owner = B; zone = hand; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $bolt2 { owner = B; zone = hand; }\n}\n\nactions {\n  B cast $bolt1 targeting A hold;\n  B pass priority;\n  A cast $c1 choosing { variable x = 4; target_group 1 = [$bolt1]; };\n  B payment auto;\n  B pass priority;\n  A pass priority;\n  B cast $bolt2 targeting A hold;\n  B pass priority;\n  A cast $c2 choosing { variable x = 2; target_group 1 = [$bolt2]; };\n  B payment cancel;\n}\n",
-  "check": "legal;\n$c1.zone = A.graveyard;\n$c2.zone = A.graveyard;\n$bolt1.zone = B.graveyard;\n$bolt2.zone = B.graveyard;\nA.life = 17;\nB.mana[0].amount = 3;\n$i1.tapped = true;\n$i2.tapped = true;\n$i3.tapped = true;\n$i4.tapped = true;\nstack.objects = [];\n"
+  "case": "set.SNC.torch-breath-blue",
+  "mtg": "compliance = 5;\nid = \"set.SNC.torch-breath-blue\";\ncase = \"Torch Breath with X three and two mana is castable only on a blue permanent\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SNC\", \"Torch Breath\"];\ncovers = [\"601.2f\", \"601.2h\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, colorless: 1 };\n  mana B = {};\n  card oracle \"b6d61d96-a56a-4f4c-a196-05e03fe16ed2\" as $t1 { owner = A; zone = hand; }\n  card oracle \"a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba\" as $thop { owner = A; zone = hand; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"2764741c-1f3e-459a-a487-54cbac2c84a6\" as $anc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $thop;\n  A cast $t1 choosing { target_group 1 = [$crab]; variable x = 3; };\n}\n",
+  "check": "legal;\n$crab.damage = 3;\n$t1.zone = A.graveyard;\nA.mana[0].amount = absent;\n"
  }
 }

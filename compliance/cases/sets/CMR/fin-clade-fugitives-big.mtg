@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMR.fin-clade-fugitives-big";
+case = "A creature with power 2 cannot block Fin-Clade Fugitives and a creature with power 3 can";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Fin-Clade Fugitives"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dad2965a-ceb4-42ac-bb62-de7eea500011" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

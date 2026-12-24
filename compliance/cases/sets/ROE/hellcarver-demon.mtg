@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ROE.hellcarver-demon";
+case = "Combat damage from the Demon sacrifices and discards everything else of its controller, exiles six cards and casts two of them for free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Hellcarver Demon"];
+covers = ["702.9a", "510.1b", "701.21a", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "90514aa5-84b6-4be7-b6d0-b05529c97140" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $seventh; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $unused; card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $ground; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $spell;
+  A choose for $spell choice 0 = B;
+  A choose for $card choice 0 = $ground;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

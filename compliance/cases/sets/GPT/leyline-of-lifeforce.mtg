@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.GPT.leyline-of-lifeforce";
+case = "The Leyline starts on the battlefield, creature spells of both players survive Counterspell and an artifact spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Leyline of Lifeforce"];
+covers = ["103.6", "701.6a", "113.3d"];
+
+state {
+  turn { number = 1; active = A; phase = beginning; step = untap; upcoming = [B, A]; }
+  priority { available = false; }
+  mana A = {};
+  mana B = {};
+  card oracle "997478aa-b790-4269-a626-abf0cb30fea0" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $stop { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c1 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c2 { owner = B; zone = hand; }
+  card oracle "1f2d1de6-42e0-4f45-b43d-ce4980146469" as $archer { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $j1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $j2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $j3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $j4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A keep opening_hand;
+  B keep opening_hand;
+  A choose for $card choice 0 = ordered [1];
+  A pass priority; B pass priority;
+  A cast $bears hold;
+  A pass priority;
+  B cast $c1 targeting $bears;
+  A cast $ring hold;
+  A pass priority;
+  B cast $c2 targeting $ring;
+  A pass priority;
+  B cast $archer hold;
+  B pass priority;
+  A cast $stop targeting $archer;
+}

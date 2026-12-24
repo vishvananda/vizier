@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DST.turn-the-tables-attacker";
+case = "Turn the Tables can target the attacking creature, which takes its own combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Turn the Tables"];
+covers = ["115.1a", "601.2c", "614.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bd5ad7c3-4477-4278-9875-d2ffbb0e8089" as $card { owner = A; zone = hand; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B attack [$target] at A hold;
+  B pass priority;
+  A cast $card targeting $target;
+}

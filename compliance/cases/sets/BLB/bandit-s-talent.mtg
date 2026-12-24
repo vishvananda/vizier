@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BLB.bandit-s-talent";
+case = "An opponent who does not discard a nonland card discards two cards and you discard nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Bandit's Talent"];
+covers = ["603.6a", "701.9a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "bcbe879a-4609-4493-bd7d-47c26d27e83c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = false;
+  B choose for $card choice 0 = [$h1, $h2];
+}

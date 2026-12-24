@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.TDC.thunderbreak-regent";
+case = "A spell and an ability of the opponent on a Dragon of A each cost the opponent 3 life, and other targets and controllers do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Thunderbreak Regent"];
+covers = ["702.9b", "603.2", "115.1", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = { red: 3 };
+  card oracle "bb04f927-0348-4a14-9e74-381f18083f6a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $tremor;
+  A cast $growth targeting $card;
+  A pass priority;
+  B cast $s1 targeting $scion;
+  A pass priority;
+  B activate $tim ability printed 1 targeting $card;
+  A pass priority;
+  B cast $s2 targeting $bear;
+  A pass priority;
+  B cast $s3 targeting $theirs;
+}

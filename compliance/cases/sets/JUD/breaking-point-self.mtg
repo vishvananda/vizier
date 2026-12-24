@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.JUD.breaking-point-self";
+case = "The caster may take the six damage and then no creature is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Breaking Point"];
+covers = ["608.2c", "120.3a", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "a648b9ed-810a-41db-af40-3b5b4658db90" as $card { owner = A; zone = hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $skel ability printed 1;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

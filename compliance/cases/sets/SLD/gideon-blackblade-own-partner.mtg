@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SLD.gideon-blackblade-own-partner";
+case = "Gideon targets another creature of his controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Gideon Blackblade"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "813c19f5-3580-488d-9eee-c7a563def532" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $c ability printed 3 targeting $b;
+  A choose for $c choice 0 = 1;
+  A attack [$b] at B;
+}

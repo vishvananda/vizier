@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.40K.szarekh-the-silent-king-creature";
+case = "Szarekh may take a milled artifact creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Szarekh, the Silent King"];
+covers = ["508.1m", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9a63f950-2e8a-4617-896c-1d0af538dbc7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fourth; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $c1;
+}

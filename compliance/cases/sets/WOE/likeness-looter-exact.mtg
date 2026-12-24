@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WOE.likeness-looter-exact";
+case = "X of 2 copies a mana value 2 creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Likeness Looter"];
+covers = ["602.2b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "e04560ea-f2bd-4cb7-8f65-3aa0dd58fbdf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbears { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { variable x = 2; target_group 1 = [$gbears]; };
+}

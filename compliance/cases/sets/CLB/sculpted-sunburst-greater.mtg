@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.sculpted-sunburst-greater";
+case = "An opponent with only a creature of greater power keeps none and it is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Sculpted Sunburst"];
+covers = ["608.2c", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "aee0388f-544e-4c28-a34f-29cc0a97d424" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mine;
+}

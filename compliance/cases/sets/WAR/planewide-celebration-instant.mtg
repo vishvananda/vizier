@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WAR.planewide-celebration-instant";
+case = "An instant card is no permanent card and cannot be returned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Planewide Celebration"];
+covers = ["700.2d", "701.34a", "111.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "af23d348-adc9-451e-af08-bf9b1986c591" as $first { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $back { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $stays { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 2, mode 4, mode 4, mode 4]; target_group 1 = [$stays]; };
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MAT.narset-enlightened-exile-three";
+case = "A sorcery with mana value equal to the power of Narset is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Narset, Enlightened Exile"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d92725de-ead0-4a6c-83db-55ec3acc7184" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $three { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $three;
+}

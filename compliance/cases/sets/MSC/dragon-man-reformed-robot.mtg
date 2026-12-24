@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.dragon-man-reformed-robot";
+case = "The flying power is the greatest mana value among own noncreature permanents and graveyard cards only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Dragon Man, Reformed Robot"];
+covers = ["604.3", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c03ca2e6-fcce-4018-952f-1c451ab92cfd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $schooner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $deadc { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $deads { owner = A; zone = graveyard; }
+  card oracle "c2c1e44c-2a19-466f-a6d5-4cb71a940b86" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "eecb3047-a563-441a-9175-200421981ac3" as $theirg { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B;
+}

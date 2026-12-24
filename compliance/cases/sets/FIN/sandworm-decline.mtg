@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.sandworm-decline";
+case = "The controller of the destroyed land may decline the search, and nothing is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Sandworm"];
+covers = ["603.5", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "e92185f8-579c-4645-9cb8-ef5deb9eebc8" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $target;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = false;
+}

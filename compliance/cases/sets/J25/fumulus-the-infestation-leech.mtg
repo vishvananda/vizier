@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.J25.fumulus-the-infestation-leech";
+case = "A Leech, a Slug and a Worm of its controller each drain one life when they attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Fumulus, the Infestation"];
+covers = ["603.2", "508.1m", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c75f8365-71f1-415f-8bbc-9bacb8ddba0b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "228f0afa-146b-4564-a380-71595cdf1ef4" as $le { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $sl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5d8c4172-eb14-47a4-993a-6d68906a26c5" as $wo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$le, $sl, $wo] at B hold;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

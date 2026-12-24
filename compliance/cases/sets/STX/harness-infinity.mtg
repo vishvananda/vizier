@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.harness-infinity";
+case = "The caster swaps hand and graveyard and the spell is exiled, and the opponent keeps both zones";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Harness Infinity"];
+covers = ["701.12a", "608.2c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, green: 3, colorless: 1 };
+  mana B = {};
+  card oracle "efd31076-2bbe-4c65-9166-19ec0e832b57" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $h2 { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $g1 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bh { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $bg { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.APC.life";
+case = "Life makes the lands of its controller 1/1 creatures and Death returns a creature card while its controller loses life equal to its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Life // Death"];
+covers = ["709.3", "613.1d", "613.4b", "119.3", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d476f4b3-db63-4756-ab76-4b35f63c2825" as $life { owner = A; zone = hand; }
+  card oracle "d476f4b3-db63-4756-ab76-4b35f63c2825" as $death { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $life choosing { mode_group 1 = [mode 1]; };
+  A cast $death choosing { mode_group 1 = [mode 2]; target_group 1 = [$wurm]; };
+  A attack [$mine] at B;
+}

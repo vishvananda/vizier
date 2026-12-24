@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/counter-an-ability-and-its-controller-loses-life",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/counter-an-ability-and-its-controller-loses-life",
+   "kind": "engine",
+   "card": "ddff34d8-715b-4d6a-8ced-7ff5c4c911bc",
+   "name": "Deny the Witch",
+   "case": "set.40K.deny-the-witch-activated",
+   "task": "B588",
+   "kit": "B17",
+   "catalog_hash": "a10282b9405e56d8558c431815edd4376f1f4413a897ff2a7341c9a8a94eb674",
+   "boundary": "both",
+   "rule": "113.7a",
+   "note": "Deny the Witch targets an activated ability (Seal of Fire) on the stack. By 701.6a and 113.7a the ability is countered and its controller loses 2 life for the two creatures of the caster. The engine stops with program_evaluation when the spell is cast targeting the ability.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "19e2d3e44e31d6b9",
+   "mtg_sha": "e211c410a738fc1d",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/counter-an-ability-and-its-controller-loses-life",
+   "kind": "engine",
+   "card": "ddff34d8-715b-4d6a-8ced-7ff5c4c911bc",
+   "name": "Deny the Witch",
+   "case": "set.40K.deny-the-witch-triggered",
+   "task": "B588",
+   "kit": "B17",
+   "catalog_hash": "a10282b9405e56d8558c431815edd4376f1f4413a897ff2a7341c9a8a94eb674",
+   "boundary": "both",
+   "rule": "113.7a",
+   "note": "Deny the Witch targets a triggered ability (Koala-Sheep enters) on the stack. By 701.6a the ability is countered and its controller loses 2 life. The engine stops with program_evaluation when the spell is cast targeting the ability.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "30f90df4da9a1a9a",
+   "mtg_sha": "38b0ac1922ce6758",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.40K.deny-the-witch-activated",
+  "mtg": "compliance = 5;\nid = \"set.40K.deny-the-witch-activated\";\ncase = \"Deny the Witch counters an activated ability and its controller loses 2 life\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:40K\", \"Deny the Witch\"];\ncovers = [\"701.6a\", \"113.3b\", \"119.3\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 1, blue: 1, black: 1, colorless: 1 };\n  mana B = {};\n  card oracle \"ddff34d8-715b-4d6a-8ced-7ff5c4c911bc\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"348a345e-4639-41ca-b015-a5d43459eb64\" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A pass priority;\n  B activate $seal ability printed 1 targeting A hold;\n  B pass priority;\n  A cast $card targeting $created_ability_1;\n}\n",
+  "check": "legal;\nA.life = 20;\nB.life = 18;\n$seal.zone = B.graveyard;\n$card.zone = A.graveyard;\nstack.objects = [];\n"
+ }
+}

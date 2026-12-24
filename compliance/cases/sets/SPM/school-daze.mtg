@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SPM.school-daze";
+case = "School Daze counters a spell and draws one card, and a second copy draws three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "School Daze"];
+covers = ["700.2", "701.6a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 6 };
+  mana B = { red: 1 };
+  card oracle "af2275ea-1085-4145-aa6b-36924d53d88a" as $card { owner = A; zone = hand; }
+  card oracle "af2275ea-1085-4145-aa6b-36924d53d88a" as $second { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+      card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6;
+      card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5;
+      card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4;
+      card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3;
+      card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2;
+      card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l1;
+    }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$bolt]; };
+  A pass priority;
+  B pass priority;
+  A cast $second choosing { mode_group 1 = [mode 1]; };
+}

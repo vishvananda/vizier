@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FIN.battle-menu";
+case = "The four modes make a 2/2 Knight, give plus zero plus four, destroy a creature with power four and gain four life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Battle Menu"];
+covers = ["700.2", "111.4", "611.2a", "701.8a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, colorless: 4 };
+  mana B = {};
+  card oracle "8af57b80-bbc6-47ce-83f6-34ae8e2f5bd5" as $c1 { owner = A; zone = hand; }
+  card oracle "8af57b80-bbc6-47ce-83f6-34ae8e2f5bd5" as $c2 { owner = A; zone = hand; }
+  card oracle "8af57b80-bbc6-47ce-83f6-34ae8e2f5bd5" as $c3 { owner = A; zone = hand; }
+  card oracle "8af57b80-bbc6-47ce-83f6-34ae8e2f5bd5" as $c4 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; };
+  A cast $c2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+  A cast $c3 choosing { mode_group 1 = [mode 3]; target_group 1 = [$four]; };
+  A cast $c4 choosing { mode_group 1 = [mode 4]; };
+}

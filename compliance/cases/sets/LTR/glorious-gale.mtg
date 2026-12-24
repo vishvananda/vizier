@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTR.glorious-gale";
+case = "Countering a legendary creature spell makes the Ring tempt the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Glorious Gale"];
+covers = ["701.6a", "701.54a", "701.54c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend { owner = B; zone = hand; }
+  card oracle "858265c2-6415-4938-a6ec-734d53046100" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $legend hold;
+  B pass priority;
+  A cast $card targeting $legend;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLB.inspiring-leader";
+case = "Creature tokens of the commander controller get +2/+2, tokens of the opponent and nontoken creatures do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Inspiring Leader"];
+covers = ["611.3a", "613.4c", "903.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "d46dcc75-55ff-4226-a392-a49755d269d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $foe { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nontoken { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $mine { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $theirs;
+  A cast $tremor;
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.C13.spellbreaker-behemoth";
+case = "Behemoth and a power five creature spell of its controller survive Counterspell, while a power four one and a power seven one of the opponent are countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Spellbreaker Behemoth"];
+covers = ["701.6a", "113.6", "208.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 4, colorless: 9, blue: 2 };
+  mana B = { blue: 6, white: 3, colorless: 4 };
+  card oracle "cba07472-7212-4411-a9f9-38a48870ad69" as $card { owner = A; zone = hand; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $five { owner = A; zone = hand; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $four { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $stop { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c1 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c2 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c3 { owner = B; zone = hand; }
+  card oracle "4f4a5966-3713-45c7-acc2-9ddb4ff73eab" as $big { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B cast $c1 targeting $card;
+  A cast $five hold;
+  A pass priority;
+  B cast $c2 targeting $five;
+  A cast $four hold;
+  A pass priority;
+  B cast $c3 targeting $four;
+  A pass priority;
+  B cast $big hold;
+  B pass priority;
+  A cast $stop targeting $big;
+}

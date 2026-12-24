@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.RTR.thrill-kill-assassin";
+case = "Unleash lets the controller choose whether the creature enters with a +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Thrill-Kill Assassin"];
+covers = ["702.98a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f13f5705-e3e0-4e1e-a5b3-61e04e23a374" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

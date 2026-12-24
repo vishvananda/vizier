@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ELD.fae-of-wishes-flying";
+case = "Fae of Wishes cast from hand takes no damage from Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Fae of Wishes // Granted"];
+covers = ["702.9a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "c0abbed2-d213-47ef-8d6c-4a21efb9a55f" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A cast $fault choosing { variable x = 1; };
+}

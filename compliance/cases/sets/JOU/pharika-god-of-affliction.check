@@ -1,0 +1,15 @@
+legal;
+$card.zone = battlefield;
+$card.card_types = ["Enchantment", "Creature"];
+$murder.zone = B.graveyard;
+$agrave.zone = exile;
+$bgrave.zone = exile;
+B.life = 15;
+$crab.zone = A.graveyard;
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [black, green];
+$created_token_1.card_types = ["Enchantment", "Creature"];
+$created_token_1.subtypes = ["Snake"];
+battlefield.objects = [$card, $w1, $w2, $llan, $created_token_1];

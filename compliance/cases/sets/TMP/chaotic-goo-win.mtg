@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TMP.chaotic-goo-win";
+case = "The Goo enters with three counters and a won flip in its upkeep adds a fourth one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Chaotic Goo"];
+covers = ["614.1c", "503.1a", "705.2", "122.1"];
+seed = 2;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d1005625-0a78-4f8e-bf51-80458fc0e9d6" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

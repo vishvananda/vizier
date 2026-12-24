@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EXO.volrath-s-dungeon-not-their-turn";
+case = "Another player cannot activate the life ability outside their own turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Volrath's Dungeon"];
+covers = ["602.5b", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a8b968ea-76f3-4ee7-9d53-d251d8a9faf6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $card ability printed 1;
+}

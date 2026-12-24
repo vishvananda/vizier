@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTR.frodo-determined-hero-six";
+case = "An Equipment with mana value six is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Frodo, Determined Hero"];
+covers = ["115.1", "603.3d", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ae50be07-c8bc-45db-b47d-701c5d9ee633" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a66c35fc-d5db-4cfd-9b85-d70b001d83d3" as $lance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $blade { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aaf4a72b-9606-4d8c-a286-fbce4aa08f97" as $axe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $axe;
+}

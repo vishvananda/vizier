@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STX.double-major";
+case = "The copy of a legendary creature spell becomes a nonlegendary token and both creatures stay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Double Major"];
+covers = ["707.10f", "707.9b", "704.5j", "608.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, blue: 1 };
+  mana B = {};
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isamaru { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $isamaru hold;
+  A cast $card targeting $isamaru;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

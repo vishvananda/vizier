@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KLD.revolutionary-rebuff-memnite-legal";
+case = "An artifact spell cannot be targeted: the legal choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Revolutionary Rebuff"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bad { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $good { owner = B; zone = hand; }
+  card oracle "879c8663-5058-4998-9a59-f2e9ea8914dc" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $good hold;
+  B pass priority;
+  A cast $card targeting $good hold;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIN.stiltzkin-moogle-merchant";
+case = "Stiltzkin gives another permanent to the opponent and its controller draws exactly one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Stiltzkin, Moogle Merchant"];
+covers = ["602.2b", "613.1b", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "958c2a27-9fb1-42b4-a0ef-296584763a98" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $spare; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [B]; target_group 2 = [$bear]; };
+}

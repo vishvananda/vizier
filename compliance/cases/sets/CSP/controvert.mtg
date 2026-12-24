@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CSP.controvert";
+case = "Controvert counters a spell and returns from the graveyard when the caster's creature dies and the recover cost is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Controvert"];
+covers = ["701.6a", "702.59a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 4, colorless: 4 };
+  mana B = { green: 1, colorless: 1, red: 1 };
+  card oracle "f7ad79e3-d128-4aee-8542-99fd3527f9d3" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card targeting $spell;
+  B cast $shock targeting $mine hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A payment auto;
+}

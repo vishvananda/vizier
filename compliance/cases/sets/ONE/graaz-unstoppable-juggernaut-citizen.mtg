@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.graaz-unstoppable-juggernaut-citizen";
+case = "A creature that became a Citizen is no Juggernaut and need not attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Reaping Willow"];
+covers = ["205.1a", "508.1d", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "aebfdcc0-c5b9-4737-8498-764a5021b087" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e6637f9f-8293-43a5-a134-93799a016ecb" as $secret { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $secret choosing { mode_group 1 = [mode 1]; target_group 1 = [$bear]; };
+  A attack [$card, $other] at B;
+}

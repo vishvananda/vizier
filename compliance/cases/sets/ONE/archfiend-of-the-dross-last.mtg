@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.archfiend-of-the-dross-last";
+case = "Removing the last oil counter in upkeep loses the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Archfiend of the Dross"];
+covers = ["104.3e", "122.1"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "9188031e-1c24-4981-a3d2-461a2bf917b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

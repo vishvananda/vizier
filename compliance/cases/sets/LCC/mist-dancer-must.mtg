@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCC.mist-dancer-must";
+case = "The encore token must attack the opponent if able, so declaring no attackers is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Mist Dancer"];
+covers = ["702.141a", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "bf76ba01-e06f-4451-a4b4-cf548b43eafc" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [] at B;
+}

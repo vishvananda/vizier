@@ -1,0 +1,16 @@
+legal;
+$card.damage = 0;
+$card.counter["oil"] = absent;
+A.life = 19;
+B.life = 19;
+A.cards_drawn = 2;
+$d1.zone = A.hand;
+$junk.zone = A.graveyard;
+$d2.zone = A.graveyard;
+$plot.zone = A.hand;
+$deep.zone = A.library;
+$crab.damage = 4;
+$crab.zone = battlefield;
+$jace.counter["loyalty"] = 2;
+$mem.zone = battlefield;
+stack.objects = [];

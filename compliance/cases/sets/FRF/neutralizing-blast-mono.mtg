@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRF.neutralizing-blast-mono";
+case = "A spell of one color cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Neutralizing Blast"];
+covers = ["115.1a", "601.2c", "105.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bad { owner = B; zone = hand; }
+  card oracle "12a9a9a4-6b8c-48a1-833f-457a7ece8e7e" as $good { owner = B; zone = hand; }
+  card oracle "e42ca67d-c9c3-499a-a7b7-63dc2dafdeab" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $bad hold;
+  B pass priority;
+  A cast $card targeting $bad;
+}

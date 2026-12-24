@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOC.rugged-prairie-second";
+case = "Rugged Prairie is paid with red and its two white mana pay for two white spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Rugged Prairie"];
+covers = ["106.1b", "107.4e", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "8e7641e1-e814-4d5a-9cb3-71ad2f4ceee8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $first { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $next { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 3]; };
+  A cast $first;
+  A cast $next;
+}

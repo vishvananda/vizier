@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C17.hungry-lynx-token";
+case = "The end step gives the opponent a black 1/1 Rat creature token with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Hungry Lynx"];
+covers = ["111.2", "513.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a5fdc358-25de-4a5b-b965-53a01df6019c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

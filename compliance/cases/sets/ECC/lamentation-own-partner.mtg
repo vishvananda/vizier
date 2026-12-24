@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECC.lamentation-own-partner";
+case = "The enters ability destroys a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Lamentation"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "88e43e62-8bce-41b3-ac2d-47043fcc7077" as $card { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $turtle;
+  A pass priority; B pass priority;
+}

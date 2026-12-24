@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/counter-luck",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/counter-luck",
+   "kind": "engine",
+   "card": "8bd33b5c-0777-41ef-9e17-fb30ce69ec25",
+   "name": "Chance Encounter",
+   "case": "set.MH2.chance-encounter-flip",
+   "task": "B608",
+   "kit": "B17",
+   "catalog_hash": "4faa360884d53f2efe4faa738f41ed4b31b2a9e74984abf3935f7e093505c37f",
+   "boundary": "both",
+   "rule": "705.2",
+   "note": "A wins the flip of Tavern Swindler (life 23 shows the win), so by 705.2 Chance Encounter must get one luck counter; no counter is added. The same with a won Game of Chaos flip. With ten counters in the state the upkeep win works.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='luck'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='luck'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "7b56af50893f9fc6",
+   "mtg_sha": "a3fcec4c578b26db",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MH2.chance-encounter-flip",
+  "mtg": "compliance = 5;\nid = \"set.MH2.chance-encounter-flip\";\ncase = \"A won coin flip puts one luck counter on Chance Encounter\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MH2\", \"Chance Encounter\"];\nseed = 2;\ncovers = [\"705.2\", \"603.2\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"8bd33b5c-0777-41ef-9e17-fb30ce69ec25\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"luck\": 2}; }\n  card oracle \"81674138-08d0-4126-9e6d-27f6e7dd2403\" as $swindler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $alib0; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $alib1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $alib2; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $blib0; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $blib1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $blib2; }\n}\n\nactions {\n  A activate $swindler ability printed 1;\n}\n",
+  "check": "legal;\nA.life = 23;\n$card.counter[\"luck\"] = 3;\n"
+ }
+}

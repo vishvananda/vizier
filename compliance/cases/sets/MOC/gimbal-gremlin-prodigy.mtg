@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.MOC.gimbal-gremlin-prodigy";
+case = "The artifact creature tramples over a blocker while Gimbal does not, and at A's end step a Treasure and the Gremlin give the Gremlin two counters although B has a Clue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Gimbal, Gremlin Prodigy"];
+covers = ["702.19b", "603.2", "111.4", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "e7441404-71ff-449e-812b-18cd52eabb98" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $con { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+  card oracle "eeae4161-9f35-45df-8b3c-c55e37f49cd1" as $deduce { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3; }
+}
+
+actions {
+  A cast $inn hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $deduce;
+  A attack [$con, $card] at B hold;
+  A pass priority; B pass priority;
+  B block [$m1 -> $con, $m2 -> $card];
+  A assign combat_damage from $con = [$m1: 1, B: 1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$theirs] at A hold;
+  B pass priority; A pass priority;
+  A block [$inn -> $theirs];
+}

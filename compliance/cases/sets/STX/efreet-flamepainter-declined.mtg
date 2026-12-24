@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.STX.efreet-flamepainter-declined";
+case = "Declining both casts leaves the card in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Efreet Flamepainter"];
+covers = ["603.5", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fb5e8b8c-bad2-45bb-abb4-2ed454525749" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $shock;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $div;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+}

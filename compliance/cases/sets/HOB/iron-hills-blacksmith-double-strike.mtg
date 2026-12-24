@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.HOB.iron-hills-blacksmith-double-strike";
+case = "An unblocked Blacksmith deals its damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Iron Hills Blacksmith"];
+covers = ["702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9febdfa8-8af2-4aba-b2e6-cb2baad7e02b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

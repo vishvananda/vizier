@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIC.fire-lit-thicket-mixed";
+case = "Fire-Lit Thicket is paid with red and adds one red and one green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Fire-Lit Thicket"];
+covers = ["106.1b", "107.4e", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "d99a1d9a-7721-4331-bf22-1c6ee0bd825a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $first { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $next { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 2]; };
+  A cast $first;
+  A cast $next;
+}

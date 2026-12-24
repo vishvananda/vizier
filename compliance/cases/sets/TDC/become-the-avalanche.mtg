@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TDC.become-the-avalanche";
+case = "Become the Avalanche draws for its two creatures with power four or more, then pumps each of its creatures by its hand size";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Become the Avalanche"];
+covers = ["121.2", "608.2h", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "e5fcbbaf-9431-4fa8-ac11-12ace1f2054c" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $held { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $four { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $three { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $theirs { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1;
+  }
+}
+
+actions {
+  A cast $card;
+}

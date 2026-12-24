@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.VOW.skull-skaab-token";
+case = "Exploiting the Zombie token creates no further Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Skull Skaab"];
+covers = ["702.110b", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c73839bf-7500-4fd4-aa2b-e2e2e157784d" as $card { owner = A; zone = hand; }
+  card oracle "9839f80b-d28b-49c7-a31a-40c245af2edc" as $drowner { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a1; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a2; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a3; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a4; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a5; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a6; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $drowner;
+  A choose for $drowner choice 0 = $created_token_1;
+  A pass priority;
+  B pass priority;
+  A choose for $drowner choice 0 = $a6;
+  A choose for $drowner choice 0 = $a5;
+  A choose for $drowner choice 0 = $a4;
+}

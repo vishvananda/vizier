@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GPT.quicken";
+case = "Quicken lets its controller cast one sorcery in the turn of the opponent and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Quicken"];
+covers = ["307.1", "601.3b", "608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "cf188dd3-1927-481b-b8c0-93b1222dbf53" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div1 { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l5; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l4; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l1; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B pass priority;
+  A cast $div1;
+}

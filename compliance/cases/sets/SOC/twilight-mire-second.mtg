@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOC.twilight-mire-second";
+case = "Twilight Mire is paid with black and its two green mana pay for two green spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Twilight Mire"];
+covers = ["106.1b", "107.4e", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "db623754-e078-4030-ba07-818803c348a8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $first { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $next { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 3]; };
+  A cast $first;
+  A cast $next;
+}

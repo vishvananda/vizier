@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M3C.mana-reflection";
+case = "Tapping a permanent of A for mana gives twice the mana; a sacrifice ability and the permanent of B do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Mana Reflection"];
+covers = ["106.12", "106.12b", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3a8a044-283d-443e-bc40-c2f826d70c22" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bforest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $forest ability printed 1;
+  A activate $sol ability printed 1;
+  A pass priority;
+  B activate $bforest ability printed 1;
+}

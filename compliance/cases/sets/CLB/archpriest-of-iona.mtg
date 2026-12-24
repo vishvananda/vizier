@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CLB.archpriest-of-iona";
+case = "With a full party the Archpriest has power four and at combat gives Grizzly Bears +1/+1 and flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Archpriest of Iona"];
+covers = ["604.3", "603.4", "700.8", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a8730922-3f47-4c07-bdd5-4a0f557a3d3d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18fe834f-4417-4df8-a49c-98e9bf2f87d2" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $wizard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast $tremor;
+}

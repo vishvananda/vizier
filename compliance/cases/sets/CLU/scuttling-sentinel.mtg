@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CLU.scuttling-sentinel";
+case = "Scuttling Sentinel is flashed in against Murder and its target gets a counter, becomes a blue Crab Bear and has hexproof so that Murder does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Scuttling Sentinel"];
+covers = ["702.8a", "603.6a", "122.1", "105.3", "205.1b", "702.11b", "608.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "a9f1802b-f2a0-4902-acc2-e21c14960e4c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $murder hold targeting $mine;
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $mine;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

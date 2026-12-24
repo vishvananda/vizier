@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M15.xathrid-slyblade-hexproof";
+case = "An opponent cannot target Xathrid Slyblade while it has hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Xathrid Slyblade"];
+covers = ["702.11b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "931c0cd3-06fb-42da-86f2-476d08a238f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card;
+}

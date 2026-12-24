@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.IKO.parcelbeast-decline";
+case = "Parcelbeast puts a land card into the hand when its controller does not put it onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Parcelbeast"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "de83b309-ac31-4a57-95e6-ccd3659e6c1f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = false;
+}

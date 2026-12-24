@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ECL.trystan-s-command-elf";
+case = "An Elf you control can be copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Trystan's Command"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "ecc4e230-a546-4cb4-987c-87300060bbe2" as $card { owner = A; zone = hand; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 3]; target_group 1 = [$elf]; target_group 2 = [$foe]; };
+}

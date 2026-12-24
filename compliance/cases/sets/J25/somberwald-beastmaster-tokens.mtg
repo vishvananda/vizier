@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.J25.somberwald-beastmaster-tokens";
+case = "The entering Beastmaster creates a 2/2 Wolf, a 3/3 Beast and a 4/4 Beast, all green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Somberwald Beastmaster"];
+covers = ["603.6a", "111.4", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "df35bf19-4cbf-4624-925d-ceca6bff596e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

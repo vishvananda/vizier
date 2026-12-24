@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FDN.flashfreeze";
+case = "A green creature spell and a red instant spell are each countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Flashfreeze"];
+covers = ["701.6a", "202.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { green: 1, colorless: 1, red: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "eaf98e03-729b-4145-b2af-c910c415c15d" as $f1 { owner = A; zone = hand; }
+  card oracle "eaf98e03-729b-4145-b2af-c910c415c15d" as $f2 { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $f1 targeting $bear;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $f2 targeting $shock;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WOE.virtue-of-knowledge-theirs";
+case = "Vantress Visions cannot copy an ability of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Virtue of Knowledge // Vantress Visions"];
+covers = ["601.2c", "115.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f0bbcabf-29e7-4c7e-893f-86b64d3620a9" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mine ability printed 1 targeting B hold;
+  A pass priority;
+  B activate $theirs ability printed 1 targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$created_ability_2]; };
+}

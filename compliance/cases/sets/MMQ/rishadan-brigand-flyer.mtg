@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MMQ.rishadan-brigand-flyer";
+case = "The Brigand blocks a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Rishadan Brigand"];
+covers = ["509.1b", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ae2db472-c699-4c39-aa35-c359ac42df4e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $gryff { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$gryff] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $gryff];
+}

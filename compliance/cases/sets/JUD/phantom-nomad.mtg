@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JUD.phantom-nomad";
+case = "It enters with two counters, and damage is prevented and removes exactly one of them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Phantom Nomad"];
+covers = ["614.1c", "615.1a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "bf65a7a7-a590-41eb-9844-184e5d63e32a" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $bolt targeting $card;
+}

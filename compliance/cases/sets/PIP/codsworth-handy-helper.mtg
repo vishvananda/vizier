@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PIP.codsworth-handy-helper";
+case = "Only the commander of the Codsworth player has ward two: an unpaid Shock is countered, a paid one resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Codsworth, Handy Helper"];
+covers = ["702.21a", "903.3", "608.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { red: 3, colorless: 2 };
+  card oracle "f496ff42-3644-494a-9f21-27f781ee880b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $s1 targeting $cmd;
+  B payment cancel;
+  B cast $s2 targeting $cmd;
+  B cast $s3 targeting $crab;
+  B pass priority;
+  A cast $s4 targeting $foe;
+}

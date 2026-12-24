@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ISD.manor-gargoyle-attacks";
+case = "After the activation the Gargoyle attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Manor Gargoyle"];
+covers = ["702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "edb6c7ea-b4e1-4cb7-b5a9-8c5644a2aad9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$card] at B;
+}

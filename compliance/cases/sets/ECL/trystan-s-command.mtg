@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ECL.trystan-s-command";
+case = "Three copies use all four modes: copy an Elf, return permanent cards, destroy a creature and an enchantment, pump and untap one player's creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Trystan's Command"];
+covers = ["700.2a", "700.2d", "601.2c", "707.2", "701.8a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, green: 3, colorless: 12 };
+  mana B = {};
+  card oracle "ecc4e230-a546-4cb4-987c-87300060bbe2" as $card { owner = A; zone = hand; }
+  card oracle "ecc4e230-a546-4cb4-987c-87300060bbe2" as $second { owner = A; zone = hand; }
+  card oracle "ecc4e230-a546-4cb4-987c-87300060bbe2" as $third { owner = A; zone = hand; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = A; zone = graveyard; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $g3 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $g4 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$elf]; target_group 2 = [$g1, $g2]; };
+  A cast $second choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [$foe]; target_group 2 = [A]; };
+  A cast $third choosing { mode_group 1 = [mode 2, mode 3]; target_group 1 = [$g3]; target_group 2 = [$anthem]; };
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C16.akroan-horse-defender";
+case = "The opponent cannot attack with Akroan Horse because it has defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Akroan Horse"];
+covers = ["702.3b", "508.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8d0213d7-9e25-49d2-93fa-1d346cb2e869" as $card { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$card] at A;
+}

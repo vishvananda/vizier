@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIC.sunken-ruins-second";
+case = "Sunken Ruins is paid with blue and its two black mana pay for two black spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Sunken Ruins"];
+covers = ["106.1b", "107.4e", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "e6415ffb-8b7a-41c3-bedf-0d4112b7b795" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $first { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $next { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 3]; };
+  A cast $first;
+  A cast $next;
+}

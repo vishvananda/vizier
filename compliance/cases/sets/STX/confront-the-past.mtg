@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.STX.confront-the-past";
+case = "The first mode returns a planeswalker card of mana value X or less, here X three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Confront the Past"];
+covers = ["700.2a", "107.3a", "202.3", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a92c1ffe-88b0-467c-883c-6ca3564a39e3" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$jace]; variable x = 3; };
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MAT.the-kenriths-royal-funeral";
+case = "Exiling two legendary creature cards draws and loses five, and then a legendary spell costs two less while another spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "The Kenriths' Royal Funeral"];
+covers = ["603.3d", "608.2h", "121.2", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 3, red: 1, green: 1 };
+  mana B = {};
+  card oracle "b4b0a4b7-b36f-4c96-b07b-a86c1efd333e" as $card { owner = A; zone = hand; }
+  card oracle "da268892-b190-4eee-9a2b-b0b9bb763033" as $sj { owner = A; zone = graveyard; }
+  card oracle "aa630f3d-9443-46fe-a54f-8b3c9fcb872e" as $fax { owner = A; zone = graveyard; }
+  card oracle "ee565d5c-7a3a-481c-91aa-b982cf384220" as $liv { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$sj, $fax];
+  A pass priority; B pass priority;
+  A cast $liv;
+  A cast $bear;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WHO.nardole-resourceful-cyborg-noncreature";
+case = "The mana of Nardole pays for a noncreature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Nardole, Resourceful Cyborg"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "81c515b7-9174-4b34-ad07-4144e3dbaaac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1, "charge": 1}; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $y; }
+}
+
+actions {
+  A cast $reach;
+}

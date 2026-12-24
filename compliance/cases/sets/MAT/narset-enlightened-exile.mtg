@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MAT.narset-enlightened-exile";
+case = "Narset gives only creatures of its player prowess, and its attack exiles a mana value two instant from the graveyard of the opponent and casts a copy free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Narset, Enlightened Exile"];
+covers = ["702.108a", "508.1m", "707.12", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d92725de-ead0-4a6c-83db-55ec3acc7184" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $alarm;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $created_copy_1;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MH3.sink-into-stupor";
+case = "Soporific Springs enters untapped for 3 life or tapped without it and taps for blue and Sink into Stupor returns a permanent and a spell of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Sink into Stupor // Soporific Springs"];
+covers = ["712.12", "614.1c", "119.4", "605.3a", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bcc6eece-75ea-494c-b33a-d4477d504e0b" as $paid { owner = A; zone = hand; }
+  card oracle "bcc6eece-75ea-494c-b33a-d4477d504e0b" as $declined { owner = A; zone = hand; }
+  card oracle "bcc6eece-75ea-494c-b33a-d4477d504e0b" as $sink { owner = A; zone = hand; }
+  card oracle "bcc6eece-75ea-494c-b33a-d4477d504e0b" as $sinktwo { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A play $paid face back;
+  A choose for $paid choice 0 = 2;
+  A play $declined face back;
+  A choose for $declined choice 0 = 1;
+  A cast $sink targeting $wurm;
+  A pass priority;
+  B cast $shock targeting $bear hold;
+  B pass priority;
+  A cast $sinktwo targeting $shock;
+}

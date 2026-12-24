@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.battle-menu-power-four";
+case = "A creature with power four is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Battle Menu"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "8af57b80-bbc6-47ce-83f6-34ae8e2f5bd5" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; zone = hand; }
+}
+
+actions {
+  A play $f;
+  A cast $card choosing { mode_group 1 = [mode 3]; target_group 1 = [$four]; };
+}

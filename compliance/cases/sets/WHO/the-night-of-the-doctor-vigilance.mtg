@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.the-night-of-the-doctor-vigilance";
+case = "Chapter two returns a legendary creature card with a vigilance counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Night of the Doctor"];
+covers = ["714.2b", "122.1b", "714.4"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a9c1fa95-34a8-42ef-af2f-1394df23cad8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $z { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $z;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 2;
+}

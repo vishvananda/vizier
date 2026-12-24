@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CHK.thoughtbind-five";
+case = "Thoughtbind cannot target an Earthquake with mana value 5 on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Thoughtbind"];
+covers = ["202.3e", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { red: 1, colorless: 4 };
+  card oracle "f31bb2b4-061c-4ba6-9f91-374f40fe6b05" as $card { owner = A; zone = hand; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $quake hold choosing { variable x = 4; };
+  B pass priority;
+  A cast $card targeting $quake;
+}

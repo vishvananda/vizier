@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PIP.codsworth-handy-helper-equipment";
+case = "Codsworth taps to attach an unattached Equipment to a creature of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Codsworth, Handy Helper"];
+covers = ["602.5d", "701.3a", "301.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f496ff42-3644-494a-9f21-27f781ee880b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { target_group 1 = [$sword]; target_group 2 = [$bear]; };
+}

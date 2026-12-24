@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ODY.pilgrim-of-virtue-source";
+case = "The sacrificed Pilgrim prevents the damage of the chosen black spell and not that of another black source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Pilgrim of Virtue"];
+covers = ["602.2b", "609.7b", "615.8", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 3, colorless: 7 };
+  card oracle "e2f73743-95e7-4f03-9b98-5ab5ebc4b724" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $enf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "82e52a09-ce6f-417d-8460-8806df63f0bf" as $helix { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $helix targeting A hold;
+  B activate $enf ability printed 2 hold;
+  B pass priority;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $helix;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

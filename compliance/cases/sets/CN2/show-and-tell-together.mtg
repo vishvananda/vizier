@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CN2.show-and-tell-together";
+case = "The chosen cards enter at the same time, so a Soul Warden of the second player sees the creature of the first one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Show and Tell"];
+covers = ["101.4", "603.6a", "608.2e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b83a3ba0-249e-4c39-bbf0-cb005413f7d2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cre { owner = A; zone = hand; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$cre];
+  B choose for $card choice 0 = [$warden];
+  A pass priority;
+  B pass priority;
+}

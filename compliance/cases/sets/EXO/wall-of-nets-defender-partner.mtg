@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EXO.wall-of-nets-defender-partner";
+case = "The creature without defender next to Wall of Nets can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Wall of Nets"];
+covers = ["702.3b", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd112962-b297-403c-bede-c8b587f379b3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at B;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DGM.maze-rusher";
+case = "It and a multicolored creature of its controller both attack in the turn they are cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Maze Rusher"];
+covers = ["702.10b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5, green: 1, blue: 1 };
+  mana B = {};
+  card oracle "f6ef6ac6-bf1f-41ed-bd3f-a3806a76a336" as $card { owner = A; zone = hand; }
+  card oracle "dd0da475-55d0-462e-bfac-6eeb5d39a099" as $folk { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $folk;
+  A attack [$card, $folk] at B;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.40K.drach-nyen";
+case = "Drach'Nyen exiles a 3 power creature, the equipped Bears get +3/+0 and menace and are blocked by two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Drach'Nyen"];
+covers = ["603.6a", "702.111b", "702.6a", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6, black: 1, red: 1 };
+  mana B = {};
+  card oracle "aaf4a72b-9606-4d8c-a286-fbce4aa08f97" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$giant];
+  A pass priority; B pass priority;
+  A activate $card ability printed 3 targeting $bears;
+  A attack [$bears] at B hold;
+  A pass priority; B pass priority;
+  B block [$crab -> $bears, $orni -> $bears];
+  A assign combat_damage from $bears = [$crab: 5, $orni: 0];
+}

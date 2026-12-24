@@ -1,0 +1,13 @@
+legal;
+$card.zone = A.graveyard;
+$big.zone = A.graveyard;
+$small.zone = battlefield;
+$b_dino.zone = battlefield;
+$b_dino.controller = A;
+$b_dino.tapped = false;
+$b_dino.damage = 2;
+$a_bear.zone = A.library;
+$shock.zone = B.graveyard;
+A.library.identity_epoch = 1;
+turn.active_player = B;
+stack.objects = [];

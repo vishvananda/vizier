@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.RAV.firemane-angel";
+case = "On your upkeep the Angel on the battlefield and the one in the graveyard each gain one life, the one in hand does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Firemane Angel"];
+covers = ["603.4", "113.6m", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "837e4452-3002-41e3-890b-3d54b469e7b9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837e4452-3002-41e3-890b-3d54b469e7b9" as $grave { owner = A; zone = graveyard; }
+  card oracle "837e4452-3002-41e3-890b-3d54b469e7b9" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a1; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a2; }
+  zone B.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b1; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b2; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $grave choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

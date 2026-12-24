@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BOK.kaijin-of-the-vanishing-touch";
+case = "The blocked attacker deals its damage and returns to its owner hand at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Kaijin of the Vanishing Touch"];
+covers = ["509.3a", "603.7a", "511.2", "400.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd8bab2c-b04f-43a2-9786-df5f7411bf16" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $bear];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

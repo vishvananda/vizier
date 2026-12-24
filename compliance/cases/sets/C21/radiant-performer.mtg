@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.C21.radiant-performer";
+case = "A returned Performer copies nothing, and one flashed in from hand copies Shock for every other permanent and player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Radiant Performer"];
+covers = ["702.8a", "603.4", "707.10", "115.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "ad16f918-5603-437b-b143-49c69ceae17d" as $card { owner = A; zone = hand; }
+  card oracle "ad16f918-5603-437b-b143-49c69ceae17d" as $back { owner = A; zone = graveyard; }
+  card oracle "496ab82e-24a9-4a74-ba4b-992c7309b44a" as $whisper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting $victim hold;
+  A activate $whisper ability printed 1 hold choosing { target_group 1 = [$back]; sacrifice = $m1; sacrifice = $m2; };
+  A pass priority; B pass priority;
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $shock;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [A, B, $back, $card, $other, $big, $whisper];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

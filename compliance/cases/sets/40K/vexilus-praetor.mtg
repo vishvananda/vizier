@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.40K.vexilus-praetor";
+case = "Flash in the other turn, vigilance on attack, and only the controller's commander survives a damage spell by protection from everything";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Vexilus Praetor"];
+covers = ["702.8a", "702.20b", "702.16b", "702.16e", "903.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "e3a65df1-ba3a-4635-a321-8cab9a1f0740" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmdr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B cast $line choosing { variable x = 2; };
+  B choose for $theirs choice 0 = [];
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

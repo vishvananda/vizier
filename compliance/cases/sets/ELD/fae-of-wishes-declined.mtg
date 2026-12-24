@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ELD.fae-of-wishes-declined";
+case = "Granted may be declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Fae of Wishes // Granted"];
+covers = ["608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  player A { outside_game = [oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d"]; }
+  card oracle "c0abbed2-d213-47ef-8d6c-4a21efb9a55f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = false;
+}

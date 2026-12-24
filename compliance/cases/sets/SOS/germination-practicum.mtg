@@ -1,0 +1,56 @@
+compliance = 5;
+id = "set.SOS.germination-practicum";
+case = "Germination Practicum puts two counters on each creature of its caster, is exiled, and its copy does it again in the next first main phase of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Germination Practicum"];
+covers = ["122.1a", "702.192a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "c8d22139-7b25-4bb1-b0d9-d4c622401edf" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+      card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+      card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+      card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    }
+  zone B.library bottom_to_top {
+      card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3;
+      card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2;
+      card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1;
+    }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $created_copy_1;
+  A pass priority;
+  B pass priority;
+}

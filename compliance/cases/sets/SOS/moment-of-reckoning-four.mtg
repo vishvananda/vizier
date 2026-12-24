@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.moment-of-reckoning-four";
+case = "Four destroy modes destroy exactly four of the five creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Moment of Reckoning"];
+covers = ["700.2", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "8e9576c1-b0c2-4be5-9005-35b51164f78e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; zone = hand; }
+}
+
+actions {
+  A play $f;
+  A cast $card choosing { mode_group 1 = [mode 1, mode 1, mode 1, mode 1]; target_group 1 = [$b1]; target_group 2 = [$b2]; target_group 3 = [$b3]; target_group 4 = [$b4]; };
+}

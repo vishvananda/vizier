@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMR.kamahl-s-will";
+case = "With a commander both modes are chosen: two lands become hasty vigilant indestructible 1/1 Elementals and join the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Kamahl's Will"];
+covers = ["700.2d", "903.3", "205.1b", "702.12b", "702.20b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "a32860dd-e8df-4a3c-bdc2-948dcd07cf9a" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fresh { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A play $fresh;
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$fresh, $old]; target_group 2 = [$crab]; };
+  A pass priority;
+  B cast $shock targeting $fresh;
+  A attack [$fresh] at B;
+}

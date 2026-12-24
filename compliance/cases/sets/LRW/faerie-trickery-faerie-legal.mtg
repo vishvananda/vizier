@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LRW.faerie-trickery-faerie-legal";
+case = "A Faerie spell cannot be targeted: the legal choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Faerie Trickery"];
+covers = ["115.1a", "601.2c", "205.3m"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $bad { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $good { owner = B; zone = hand; }
+  card oracle "bbe370ba-412b-4052-89d9-2d0ae4928118" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $good hold;
+  B pass priority;
+  A cast $card targeting $good;
+}

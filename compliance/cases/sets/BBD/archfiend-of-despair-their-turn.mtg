@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BBD.archfiend-of-despair-their-turn";
+case = "Archfiend of Despair doubles the loss of the opponent also in the end step of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Archfiend of Despair"];
+covers = ["513.1a", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "9c36760b-57c5-488b-afc9-ef141942c6ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock choosing { target_group 1 = [B]; };
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.WOE.virtue-of-knowledge";
+case = "Vantress Visions copies an activated ability with a new target and Virtue of Knowledge then makes an entering creature trigger its controller twice but not the opponent or a death trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Virtue of Knowledge // Vantress Visions"];
+covers = ["715.3d", "707.10", "707.10c", "603.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5, red: 1 };
+  mana B = {};
+  card oracle "f0bbcabf-29e7-4c7e-893f-86b64d3620a9" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorcerer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "310f141c-7f37-4729-aed6-dd9c09db448d" as $artist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $theirwarden { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $sorcerer ability printed 1 targeting B hold;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$created_ability_1]; };
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $card;
+  A cast $memnite;
+  A choose for $warden choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $shock targeting $memnite;
+  A choose for $artist choice 0 = B;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SHM.manamorphose";
+case = "Manamorphose adds two mana of two different colors and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Manamorphose"];
+covers = ["106.1a", "106.4", "608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "89c83a6d-f6c8-4984-a888-0db62dfb93b1" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = 4;
+}

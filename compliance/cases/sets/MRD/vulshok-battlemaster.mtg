@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MRD.vulshok-battlemaster";
+case = "The entering Battlemaster takes every Equipment, also one of another creature and one of the opponent, and attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Vulshok Battlemaster"];
+covers = ["603.6a", "701.3a", "702.6a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "cf01312d-305a-4587-8f54-03ee471bdf8c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $machete { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $split { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $host;
+  A cast $card;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/copy-of-an-activated-ability-with-a-target-ability",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/copy-of-an-activated-ability-with-a-target-ability",
+   "kind": "engine",
+   "card": "a8011dce-17fb-46e1-8297-81a4acccbd05",
+   "name": "Mister Fantastic",
+   "case": "set.MSC.mister-fantastic",
+   "task": "B625",
+   "kit": "B17",
+   "catalog_hash": "879e819bead41dbde085b97220c5c4eee574bc3f3462c1520d2f2876e22c242f",
+   "boundary": "both",
+   "rule": "602.2b",
+   "note": "By 602.2b and 707.10 A may activate the third ability ({R}{G}{W}{U}, T) targeting a triggered ability A controls, and it is copied twice, so after a noncreature spell the combat draw trigger draws three cards. Instead the activation itself ends in ENGINE FAULT event_apply on both boundaries. The same happens in the main phase with declared mana and an enters trigger.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "3b4677f997f3c93d",
+   "mtg_sha": "72cb49fe3d768641",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MSC.mister-fantastic",
+  "mtg": "compliance = 5;\nid = \"set.MSC.mister-fantastic\";\ncase = \"After a noncreature spell the combat trigger draws, and two copies of it draw two more\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MSC\", \"Mister Fantastic\"];\ncovers = [\"603.4\", \"707.10\", \"707.10c\", \"602.2b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"a8011dce-17fb-46e1-8297-81a4acccbd05\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"c81ca8ff-92f3-481e-82f7-0673b6c74ea0\" as $mists { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba\" as $c1; card oracle \"a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba\" as $c2; card oracle \"a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba\" as $c3; card oracle \"a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba\" as $c4; card oracle \"a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba\" as $c5; }\n}\n\nactions {\n  A cast $mists;\n  A pass priority;\n  B pass priority;\n  A activate $card ability printed 3 targeting $created_ability_1;\n}\n",
+  "check": "legal;\nA.cards_drawn = 4;\nA.library.objects = [$c1];\n$card.tapped = true;\n$m.tapped = true;\n$f.tapped = true;\n$p.tapped = true;\nstack.objects = [];\n"
+ }
+}

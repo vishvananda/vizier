@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLE.bolt-bend-big";
+case = "With a creature of power four Bolt Bend is cast for one red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Bolt Bend"];
+covers = ["118.7", "601.2f", "115.7a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "c20a96f7-aa5a-4c15-b8b1-806685c99b27" as $card { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card targeting $shock hold;
+}

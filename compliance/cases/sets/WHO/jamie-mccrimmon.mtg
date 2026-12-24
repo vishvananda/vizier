@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.WHO.jamie-mccrimmon";
+case = "An artifact of mana value 3 and a legendary creature of mana value 1 give Jamie +4/+4 in all, a Bears spell gives nothing, and Jamie tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Jamie McCrimmon"];
+covers = ["603.2", "202.3", "702.19b", "700.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "c9f074cb-6dcb-4c25-8332-9b15e4881d33" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $ship;
+  A cast $dog;
+  A cast $bear;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $card];
+  A assign combat_damage from $card = [$blk: 2, B: 4];
+}

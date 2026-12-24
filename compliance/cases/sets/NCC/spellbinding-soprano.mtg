@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.NCC.spellbinding-soprano";
+case = "After it attacks an instant and a sorcery cost one less, while a creature spell costs its full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Spellbinding Soprano"];
+covers = ["603.2", "601.2f", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dffd5f0f-3a7b-47ed-864e-06c752bdcefc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9a50418c-3cdc-4e3e-b02c-6da646093120" as $lead { owner = A; zone = hand; }
+  card oracle "4ffa7cc8-4774-430d-b898-5bd26366e124" as $shoulder { owner = A; zone = hand; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $auto { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $x1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $x2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A attack [$card] at B;
+  A cast $lead choosing { target_group 1 = [$card]; };
+  A cast $shoulder choosing { target_group 1 = [$card]; };
+  A cast $auto;
+}

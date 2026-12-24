@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.CLB.bonecrusher-giant";
+case = "Stomp deals damage that cannot be prevented all turn and the Giant cast from exile punishes the controller of each spell that targets it but not an ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Bonecrusher Giant // Stomp"];
+covers = ["715.3d", "615.12", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 1, colorless: 3 };
+  mana B = { white: 1, red: 1 };
+  card oracle "d6d72f5f-8f5d-4180-b514-f22ff5482902" as $card { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorcerer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A pass priority;
+  B cast $salve hold choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A cast $mine targeting B;
+  A cast $card;
+  A cast $growth targeting $card;
+  A pass priority;
+  B cast $theirs targeting $card;
+  A pass priority;
+  B activate $sorcerer ability printed 1 targeting $card;
+}

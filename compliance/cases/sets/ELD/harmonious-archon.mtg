@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ELD.harmonious-archon";
+case = "Other creatures of both players, and the two new Human tokens, have base power and toughness 3/3 while the flying Archon keeps 4/5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Harmonious Archon"];
+covers = ["613.4b", "613.4c", "603.6a", "111.4", "702.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "ed8392b8-71e9-4874-a5bd-3c9fa5605780" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $fault choosing { variable x = 1; };
+}

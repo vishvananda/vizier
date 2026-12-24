@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.GRN.gruesome-menagerie-gap";
+case = "With no creature card of mana value two Gruesome Menagerie returns only one of two one-drops and the three-drop";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Gruesome Menagerie"];
+covers = ["608.2c", "608.2d", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "f95fda8c-0737-447f-9212-1c459062b9e7" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $one { owner = A; zone = graveyard; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $other { owner = A; zone = graveyard; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $three { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$one, $three];
+}

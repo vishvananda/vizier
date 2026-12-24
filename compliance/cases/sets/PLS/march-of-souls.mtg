@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PLS.march-of-souls";
+case = "Each player gets one flying Spirit for each own creature destroyed, a regeneration shield does not help, and an indestructible creature counts for nobody";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "March of Souls"];
+covers = ["111.2", "701.8a", "701.19c", "702.9b", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2, colorless: 5 };
+  mana B = { black: 1 };
+  card oracle "bca7101b-e74b-42af-ac63-1b3defb4137d" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skel { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirbear { owner = B; zone = battlefield; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B activate $skel ability printed 1 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $fault choosing { variable x = 1; };
+}

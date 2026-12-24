@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.nahiri-the-harbinger";
+case = "Nahiri discards a card and then draws one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Nahiri, the Harbinger"];
+covers = ["606.4", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d492eb9a-1f3b-4bf2-9a5d-0f4a4433f33f" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $old { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A activate $c ability printed 1;
+  A choose for $c choice 0 = true;
+  A choose for $c choice 0 = $old;
+}

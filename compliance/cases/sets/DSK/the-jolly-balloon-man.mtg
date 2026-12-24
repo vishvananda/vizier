@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSK.the-jolly-balloon-man";
+case = "A new Balloon Man taps to make a hasty flying red 1 by 1 Balloon copy that attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "The Jolly Balloon Man"];
+covers = ["702.10b", "707.2", "707.9b", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "82ea519f-0e14-43d3-bf46-a1c5352e9600" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 targeting $bear;
+  A cast $tremor;
+  A attack [$created_token_1] at B;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M20.yanling-s-harbinger-graveyard";
+case = "Searching only the graveyard takes Mu Yanling, Celestial Wind from there and does not shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Yanling's Harbinger"];
+covers = ["603.6a", "701.23a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "c4bf4397-22e5-458d-b9d1-3f3a0a27e9e5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep; card oracle "34e1477a-c0fb-4364-bb93-04a85c0c2517" as $plain; }
+  card oracle "5f39accf-62fd-407a-a147-781210569d33" as $wind { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $wind;
+}

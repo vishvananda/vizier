@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CN2.vertigo-spawn-vigilance";
+case = "An attacker with vigilance is tapped when it is blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Vertigo Spawn"];
+covers = ["509.3a", "701.26a", "702.20b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c1b8cfe9-e8fc-4321-94ce-86ab1f1ae2d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0172cad-8b93-4d1a-b442-5eced3212b17" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0172cad-8b93-4d1a-b442-5eced3212b17" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  B attack [$bear, $other] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $bear];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ONE.basilica-shepherd";
+case = "The Shepherd enters and creates two colorless Mites whose combat damage gives poison";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Basilica Shepherd"];
+covers = ["603.6a", "111.4", "702.164c", "702.164b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "929c67aa-49ff-4401-85e8-76990fe1a369" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1, $created_token_2] at B;
+}

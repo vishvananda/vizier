@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BRO.tomakul-scrapsmith-none";
+case = "With no artifact card among the milled cards, the older card in the graveyard stays there and the counter is put";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Tomakul Scrapsmith"];
+covers = ["608.2c", "701.17a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 }; mana B = {};
+  card oracle "d1559911-6621-4fd6-8b3e-16e82baf849e" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m3; }
+}
+
+actions {
+  A cast $card;
+}

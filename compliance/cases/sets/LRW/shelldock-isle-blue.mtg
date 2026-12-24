@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LRW.shelldock-isle-blue";
+case = "Shelldock Isle taps for one blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Shelldock Isle"];
+covers = ["106.1b", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f748b2fb-6c2a-400a-8e96-fa4e4a1dfe80" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

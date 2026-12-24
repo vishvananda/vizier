@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCI.molten-collapse-value-one";
+case = "A noncreature permanent with mana value one is destroyed by the second mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Molten Collapse"];
+covers = ["202.3", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  card oracle "f0d1636e-6f80-44fe-869a-1749ab249815" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $cl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 choosing { target_group 1 = [B]; };
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$ring]; };
+}

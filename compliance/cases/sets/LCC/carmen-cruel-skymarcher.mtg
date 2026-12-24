@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LCC.carmen-cruel-skymarcher";
+case = "A sacrifice by each player gives Carmen a counter and its controller 1 life, and the 4 power attacker returns a creature card with mana value 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Carmen, Cruel Skymarcher"];
+covers = ["603.2", "701.21a", "508.1m", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "84c24e62-26bd-4ca4-b6b9-d31e2065f13b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $aseal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $bseal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $horde { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $aseal ability printed 1 targeting B;
+  A pass priority;
+  B activate $bseal ability printed 1 targeting A;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [$horde];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

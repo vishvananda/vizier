@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MIR.haunting-apparition";
+case = "Power is one plus the two green creature cards of B; Fault Line misses the flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Haunting Apparition"];
+covers = ["614.12a", "604.3", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2, red: 2 };
+  mana B = {};
+  card oracle "ced9130c-2865-49df-abdd-84069aa1b180" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+  card oracle "0ee14128-3bec-4b65-8ee4-619337d4ed45" as $g2 { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $red { owner = B; zone = graveyard; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $aura { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A cast $fault choosing { variable x = 1; };
+}

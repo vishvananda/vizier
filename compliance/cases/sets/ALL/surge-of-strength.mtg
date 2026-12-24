@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ALL.surge-of-strength";
+case = "Surge of Strength is paid with a red card and with a green card, adds the mana value to power only and gives trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Surge of Strength"];
+covers = ["601.2b", "701.9a", "202.3", "613.4c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2 };
+  mana B = {};
+  card oracle "bd3e55cf-ffca-402c-91ea-2420035a9dd1" as $one { owner = A; zone = hand; }
+  card oracle "bd3e55cf-ffca-402c-91ea-2420035a9dd1" as $two { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red_card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green_card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one targeting $crab choosing { discard = $red_card; };
+  A cast $two targeting $scion choosing { discard = $green_card; };
+  A attack [$crab] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $crab];
+  A assign combat_damage from $crab = [$blocker: 2, B: 3];
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.WHO.nardole-resourceful-cyborg";
+case = "Nardole adds one blue mana for each counter of any kind on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Nardole, Resourceful Cyborg"];
+covers = ["605.1a", "106.1", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "81c515b7-9174-4b34-ad07-4144e3dbaaac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1, "charge": 1}; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,6 +1,6 @@
 {
  "key": "engine/both/transform-on-a-modal-double-faced-card-changes-nothing",
- "cards": 2,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/transform-on-a-modal-double-faced-card-changes-nothing",
@@ -34,6 +34,23 @@
    "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Photon, Living Light'); observed TypedValue(kind='string', value='Monica Rambeau'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=5); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=5); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='mine', key='+1/+1'); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='orn', key='+1/+1'); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=10); observed TypedValue(kind='integer', value=11); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Photon, Living Light'); observed TypedValue(kind='string', value='Monica Rambeau'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=5); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=5); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='mine', key='+1/+1'); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='orn', key='+1/+1'); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=10); observed TypedValue(kind='integer', value=11); ",
    "check_sha": "76b99a09a0b4b548",
    "mtg_sha": "eaa18d56c6053320",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/transform-on-a-modal-double-faced-card-changes-nothing",
+   "kind": "engine",
+   "card": "be48c721-bdc6-4f2c-96d6-82d934b31615",
+   "name": "Miles Morales // Ultimate Spider-Man",
+   "case": "set.SPM.miles-morales-transform",
+   "task": "B618",
+   "kit": "B17",
+   "catalog_hash": "9b4a0bb6cc883c24d38ec9dfda4138c7a493fd2be71d59ded945db4f7335c008",
+   "boundary": "both",
+   "rule": "701.27a",
+   "note": "Miles Morales {3}{R}{G}{W} transform: the ability is paid and resolves but the modal double-faced permanent does not transform to Ultimate Spider-Man (ruling 2025-09-19 allows it, the back face is a creature). The name stays Miles Morales.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Ultimate Spider-Man'); observed TypedValue(kind='string', value='Miles Morales'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value='Ultimate Spider-Man'); observed TypedValue(kind='string', value='Miles Morales'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "63e694541cd5ffa6",
+   "mtg_sha": "b6d4e33390d2b400",
    "state": "open"
   }
  ],

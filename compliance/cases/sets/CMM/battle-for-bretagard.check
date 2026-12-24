@@ -1,0 +1,10 @@
+legal;
+$card.zone = A.graveyard;
+battlefield.objects = [$p1, $p2, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $created_token_5, $created_token_6];
+$created_token_1.controller = B;
+$created_token_3.controller = B;
+$created_token_2.controller = A;
+$created_token_4.controller = A;
+$created_token_5.controller = A;
+$created_token_6.controller = A;
+turn.number = 4;

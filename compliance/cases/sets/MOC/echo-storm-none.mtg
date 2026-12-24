@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MOC.echo-storm-none";
+case = "Without a cast of a commander from the command zone Echo Storm is not copied and makes one token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Echo Storm"];
+covers = ["707.2", "903.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "92442ca0-e49d-4fab-8d3a-83405c1b1437" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $jar;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.tiger-tribe-hunter-decline";
+case = "A declines the sacrifice, so the other creature stays and no damage is dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Tiger-Tribe Hunter"];
+covers = ["603.12", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d5b4e9fd-3df6-4d1d-8135-d7c8615b05a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $giant] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

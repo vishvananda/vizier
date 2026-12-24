@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M21.teferi-master-of-time-phase";
+case = "Teferi phases out a creature of the opponent, which Tremor then does not damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Teferi, Master of Time"];
+covers = ["606.4", "702.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e802fb53-7cf5-46bc-8a0b-f99cf5c20f74" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tr { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $c ability printed 3 targeting $w;
+  A cast $tr;
+}

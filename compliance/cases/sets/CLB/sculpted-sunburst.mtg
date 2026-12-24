@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CLB.sculpted-sunburst";
+case = "Sculpted Sunburst exiles nothing with no creature to choose, and later keeps only the chosen creature of each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Sculpted Sunburst"];
+covers = ["608.2c", "608.2d", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, colorless: 7, green: 1 };
+  mana B = {};
+  card oracle "aee0388f-544e-4c28-a34f-29cc0a97d424" as $card { owner = A; zone = hand; }
+  card oracle "aee0388f-544e-4c28-a34f-29cc0a97d424" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $same { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $mine;
+  A cast $card2;
+  A choose for $card2 choice 0 = $mine;
+  B choose for $card2 choice 0 = $same;
+}

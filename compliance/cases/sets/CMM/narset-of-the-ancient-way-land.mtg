@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMM.narset-of-the-ancient-way-land";
+case = "Narset discards a land card and nothing is damaged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Narset of the Ancient Way"];
+covers = ["606.4", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b7ac6e89-941f-4ad9-a437-38ec38ec5263" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A activate $c ability printed 2;
+  A choose for $c choice 0 = true;
+  A choose for $c choice 0 = $l;
+}

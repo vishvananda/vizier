@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.CLB.your-temple-is-under-attack";
+case = "One copy keeps only the creatures of its caster alive through lethal damage, another makes both players draw two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Your Temple Is Under Attack"];
+covers = ["702.12b", "700.2", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 1, colorless: 9 };
+  mana B = {};
+  card oracle "f48f69c0-cca8-4f44-84cc-71e7cbbb9208" as $card { owner = A; zone = hand; }
+  card oracle "f48f69c0-cca8-4f44-84cc-71e7cbbb9208" as $second { owner = A; zone = hand; }
+  card oracle "c87db803-3490-41bc-af7a-78f99bcd77c8" as $fire { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+      card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+      card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+      card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    }
+  zone B.library bottom_to_top {
+      card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3;
+      card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2;
+      card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1;
+    }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $fire choosing { mode_group 1 = [mode 3]; };
+}

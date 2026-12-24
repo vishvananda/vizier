@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.40K.the-swarmlord-first";
+case = "The first cast from the command zone gives The Swarmlord two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "The Swarmlord"];
+covers = ["903.8", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ead75ea4-025f-443a-824f-26fef9e424db" as $card { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A cast $card;
+}

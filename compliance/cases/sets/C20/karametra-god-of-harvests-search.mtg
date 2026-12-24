@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C20.karametra-god-of-harvests-search";
+case = "Each creature spell lets you fetch a Forest or a Plains tapped and a noncreature spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Karametra, God of Harvests"];
+covers = ["603.2", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "984e763c-5a83-4231-8ec4-1be76846479a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $bear;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $forest;
+  A pass priority; B pass priority;
+  A cast $lions;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $plains;
+  A pass priority; B pass priority;
+}

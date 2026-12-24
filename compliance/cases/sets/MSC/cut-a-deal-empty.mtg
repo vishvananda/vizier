@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.cut-a-deal-empty";
+case = "An opponent with an empty library draws nothing and is not counted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Cut a Deal"];
+covers = ["608.2c", "121.4", "704.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "8b5cffd5-5db3-4151-9275-d91387554412" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; }
+}
+
+actions {
+  A cast $card;
+}

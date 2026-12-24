@@ -1,0 +1,9 @@
+legal;
+$target.zone = B.graveyard;
+$mine.zone = battlefield;
+$forest.zone = battlefield;
+$forest.tapped = true;
+$forest.controller = B;
+$bear.zone = B.library;
+B.library.identity_epoch = 1;
+B.life = 15;

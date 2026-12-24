@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.null-elemental-blast-gold";
+case = "A permanent of two colors is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Null Elemental Blast"];
+covers = ["601.2c", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "ec7699e3-ce56-46e4-9e4d-5ed2bd5fca83" as $card { owner = A; zone = hand; }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $gold { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mono { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$gold]; };
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CHK.reciprocate";
+case = "Reciprocate exiles the creature that dealt combat damage to its caster this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Reciprocate"];
+covers = ["510.1c", "601.2c", "406.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ebdd29c0-2c33-4410-a05c-80ced58c7b81" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $dealer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$dealer, $idle] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$mine -> $idle];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $card targeting $dealer;
+}

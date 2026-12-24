@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MMQ.peat-bog-enters";
+case = "Peat Bog enters tapped with two depletion counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Peat Bog"];
+covers = ["614.1c", "614.1d", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a176924c-78fc-4151-b2b5-1547b1114a40" as $card { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+}

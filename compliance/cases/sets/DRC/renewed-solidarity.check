@@ -1,0 +1,11 @@
+legal;
+$hero.power = 2;
+$hero.toughness = 2;
+$bhero.power = 1;
+$bhero.toughness = 2;
+battlefield.objects = [$card, $hero, $bhero, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $created_token_5, $created_token_6, $created_token_7];
+stack.objects = [];
+$created_token_1.power = 2;
+$created_token_1.subtypes = ["Soldier"];
+$created_token_3.power = 1;
+$created_token_3.subtypes = ["Saproling"];

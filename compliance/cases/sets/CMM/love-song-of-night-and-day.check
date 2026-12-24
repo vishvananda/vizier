@@ -1,0 +1,13 @@
+legal;
+$saga.zone = A.graveyard;
+A.cards_drawn = 1;
+A.life = 20;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Bird"];
+$created_token_1.counter["+1/+1"] = 1;
+$mine.counter["+1/+1"] = 1;
+$bear.counter["+1/+1"] = absent;
+$foe.counter["+1/+1"] = absent;
+stack.objects = [];

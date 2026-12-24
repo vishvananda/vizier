@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLB.renari-merchant-of-marvels";
+case = "Renari lets its controller cast an artifact and a Dragon in the turn of the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Renari, Merchant of Marvels"];
+covers = ["702.8a", "601.3b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "99204279-2a50-4dd6-84ec-f84ba31554cf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $dragon { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $jar;
+  B pass priority;
+  A cast $dragon;
+}

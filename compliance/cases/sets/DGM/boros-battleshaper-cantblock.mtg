@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DGM.boros-battleshaper-cantblock";
+case = "The creature that cannot block is refused as a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Boros Battleshaper"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cf5bf1ef-e40b-4fb5-8148-d4ca7a307501" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $must { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$must];
+  A choose for $card choice 1 = [$cant];
+  A pass priority; B pass priority;
+  A attack [$mine] at B hold;
+  A pass priority; B pass priority;
+  B block [$must -> $mine, $cant -> $mine];
+}

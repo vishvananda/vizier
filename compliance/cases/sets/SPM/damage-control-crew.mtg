@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.SPM.damage-control-crew";
+case = "Damage Control Crew returns a card with mana value four, and other copies exile an artifact and an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Damage Control Crew"];
+covers = ["603.6a", "700.2", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 9 };
+  mana B = {};
+  card oracle "c0f9e604-a8bf-4c7d-8480-487e8076e1d8" as $card { owner = A; zone = hand; }
+  card oracle "c0f9e604-a8bf-4c7d-8480-487e8076e1d8" as $second { owner = A; zone = hand; }
+  card oracle "c0f9e604-a8bf-4c7d-8480-487e8076e1d8" as $third { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $big { owner = A; zone = graveyard; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $small { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $stays { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $big;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = 2;
+  A choose for $second choice 0 = $ring;
+  A pass priority;
+  B pass priority;
+  A cast $third;
+  A choose for $third choice 0 = 2;
+  A choose for $third choice 0 = $anthem;
+  A pass priority;
+  B pass priority;
+}

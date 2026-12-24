@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ACR.templar-knight-four";
+case = "With only four attacking Knights the cost cannot be paid by a fifth that does not attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Templar Knight"];
+covers = ["602.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f9453fe2-fadf-4cd4-8d2c-0eaa0e2d78d6" as $k1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f9453fe2-fadf-4cd4-8d2c-0eaa0e2d78d6" as $k2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f9453fe2-fadf-4cd4-8d2c-0eaa0e2d78d6" as $k3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f9453fe2-fadf-4cd4-8d2c-0eaa0e2d78d6" as $k4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f9453fe2-fadf-4cd4-8d2c-0eaa0e2d78d6" as $k5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa; card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $short; card oracle "3c756eda-4fc1-4766-99be-32d8c9f35262" as $sword; }
+}
+
+actions {
+  A attack [$k1, $k2, $k3, $k4] at B hold;
+  A activate $k1 ability printed 2 choosing { sacrifice = $k1; sacrifice = $k2; sacrifice = $k3; sacrifice = $k4; sacrifice = $k5; };
+}

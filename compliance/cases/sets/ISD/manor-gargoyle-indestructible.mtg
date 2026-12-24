@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ISD.manor-gargoyle-indestructible";
+case = "Murder does not destroy the Gargoyle while it has defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Manor Gargoyle"];
+covers = ["702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "edb6c7ea-b4e1-4cb7-b5a9-8c5644a2aad9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card;
+}

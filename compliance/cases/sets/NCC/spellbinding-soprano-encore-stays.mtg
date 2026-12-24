@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NCC.spellbinding-soprano-encore-stays";
+case = "The encore copy has to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Spellbinding Soprano"];
+covers = ["702.141a", "702.10b", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "dffd5f0f-3a7b-47ed-864e-06c752bdcefc" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B;
+}

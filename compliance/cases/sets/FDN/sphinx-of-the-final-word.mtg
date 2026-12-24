@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.FDN.sphinx-of-the-final-word";
+case = "Counterspell cannot counter Sphinx of the Final Word, nor the sorcery and the instant of its controller, while an opposing instant is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Sphinx of the Final Word"];
+covers = ["101.2", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 5, colorless: 7, red: 1 };
+  mana B = { blue: 6, red: 1 };
+  card oracle "d4246e4d-390d-4925-a5a8-89cd096a237c" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c1 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c2 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $c3 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $d2; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B cast $c1 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $div hold;
+  A pass priority;
+  B cast $c2 targeting $div hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $c3 targeting $shock hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bshock targeting A hold;
+  B pass priority;
+  A cast $mine targeting $bshock;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LCC.xenagos-god-of-revels";
+case = "At the beginning of your combat a freshly cast creature gains haste and gets plus X plus X for its power and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Xenagos, God of Revels"];
+covers = ["507.1", "603.2", "702.10b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "cb15a8dd-57fe-466f-847e-66476b690a1f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $elf { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $elf;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $elf;
+  A pass priority; B pass priority;
+  A attack [$elf] at B;
+}

@@ -1,0 +1,17 @@
+legal;
+$back.zone = A.hand;
+$stays.zone = A.graveyard;
+$mine.counter["+1/+1"] = 2;
+A.life = 32;
+$created_token_1.name = "Citizen Token";
+$created_token_1.colors = [white, blue, black, red, green];
+$created_token_1.subtypes = ["Citizen"];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_2.power = 2;
+$created_token_3.power = 2;
+$created_token_4.zone = absent;
+$first.zone = A.graveyard;
+$second.zone = A.graveyard;
+stack.objects = [];

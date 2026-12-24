@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FIC.red-xiii-proud-warrior-equipment";
+case = "Red XIII's enters trigger returns an Equipment card from its controller's graveyard to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Red XIII, Proud Warrior"];
+covers = ["603.6a", "115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "9d302e2a-d852-4878-ac9d-d51d9924144b" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $back { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $back;
+  A pass priority;
+  B pass priority;
+}

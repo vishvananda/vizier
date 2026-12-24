@@ -1,0 +1,18 @@
+legal;
+$card.tapped = true;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$deep.zone = A.library;
+$junk.zone = A.graveyard;
+$elf.zone = B.graveyard;
+$card.zone = battlefield;
+$card.damage = 0;
+$card.name = "Grizzly Bears";
+$card.power = 2;
+$card.toughness = 2;
+$card.subtypes = ["Bear"];
+$gbears.zone = A.graveyard;
+$ggiant.zone = A.graveyard;
+A.life = 18;
+B.life = 18;
+stack.objects = [];

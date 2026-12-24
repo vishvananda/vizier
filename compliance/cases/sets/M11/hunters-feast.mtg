@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M11.hunters-feast";
+case = "One Feast gains six life for both players and one only for the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Hunters' Feast"];
+covers = ["115.1a", "601.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "df206fb3-2d98-439e-9f1a-161bdbdc47b2" as $one { owner = A; zone = hand; }
+  card oracle "df206fb3-2d98-439e-9f1a-161bdbdc47b2" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $one choosing { target_group 1 = [A, B]; };
+  A cast $two choosing { target_group 1 = [B]; };
+}

@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/graveyard-ability-works-on-the-battlefield",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/graveyard-ability-works-on-the-battlefield",
+   "kind": "engine",
+   "card": "8571bd94-66c0-4cca-b10f-2c34062d008e",
+   "name": "Interceptor, Shadow's Hound",
+   "case": "set.FIC.interceptor-shadow-s-hound-on-battlefield",
+   "task": "B604",
+   "kit": "B17",
+   "catalog_hash": "ea9227755a6885486867efa0f4842adcefb6e9fcdcb39faa6b1b5622b5de103f",
+   "boundary": "both",
+   "rule": "113.6m",
+   "note": "The ability that returns Interceptor from the graveyard functions only in the graveyard. With Interceptor on the battlefield attacking, the engine still puts the trigger on the stack and asks for the payment of {2}{B}. By rule the stack stays empty. AST has zones [Graveyard].",
+   "observed": "native: FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); \nplayer-view: FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); ",
+   "check_sha": "03d948b48969eea9",
+   "mtg_sha": "7e7ab52c79340ff9",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/graveyard-ability-works-on-the-battlefield",
+   "kind": "engine",
+   "card": "ec97bb0e-0dc8-4b9b-8762-2f1649cc9044",
+   "name": "Syrix, Carrier of the Flame",
+   "case": "set.NCC.syrix-carrier-of-the-flame-on-battlefield",
+   "task": "B614",
+   "kit": "B17",
+   "catalog_hash": "cd97c4d08c7ae4fc80953d95f501338c731369c9af576dc1bb083e3c0e79ca94",
+   "boundary": "both",
+   "rule": "113.6m",
+   "note": "The third ability moves this card from the graveyard, so it functions only there. When another Phoenix of its controller dies while Syrix is on the battlefield, nothing must go on the stack; the engine puts the Syrix trigger on the stack (with Shivan Phoenix it also asks for a trigger order).",
+   "observed": "native: FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); \nplayer-view: FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); ",
+   "check_sha": "ffc379bc6a94456a",
+   "mtg_sha": "545143ba824697b0",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FIC.interceptor-shadow-s-hound-on-battlefield",
+  "mtg": "compliance = 5;\nid = \"set.FIC.interceptor-shadow-s-hound-on-battlefield\";\ncase = \"Interceptor on the battlefield has no graveyard trigger when it attacks\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FIC\", \"Interceptor, Shadow's Hound\"];\ncovers = [\"113.6m\", \"603.2\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"8571bd94-66c0-4cca-b10f-2c34062d008e\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A attack [$card] at B hold;\n}\n",
+  "check": "legal;\nstack.objects = [];\n$card.tapped = true;\n$s1.tapped = false;\n"
+ }
+}

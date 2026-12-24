@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.tegan-jovanka";
+case = "An attacking artifact creature gets plus one plus one and survives lethal damage while Tegan stays at home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Tegan Jovanka"];
+covers = ["603.2", "702.12b", "510.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ac46f435-5b25-4b46-b89f-175bca81b9ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $auto { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a1cbac1-ee22-44cf-a37f-a58055f5c9bc" as $naga { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$auto] at B hold;
+  A choose for $card choice 0 = $auto;
+  A pass priority; B pass priority;
+  B block [$naga -> $auto];
+}

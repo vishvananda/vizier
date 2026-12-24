@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SPM.shadow-of-the-goblin-empty-hand";
+case = "With an empty hand nothing is discarded or drawn, and a land played from the graveyard deals one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Shadow of the Goblin"];
+covers = ["103.8a", "603.2b", "305.1", "120.3a"];
+
+state {
+  turn { number = 1; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f343b6f9-41c3-419b-a57c-a7b08603ef5c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "33c722cf-b4bf-431f-aefd-ee96241a7fbf" as $crucible { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $land;
+  A pass priority;
+  B pass priority;
+}

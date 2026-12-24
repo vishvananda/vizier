@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PIP.crimson-caravaneer-trample";
+case = "After the first hit kills the blocker, the second hit tramples over to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Crimson Caravaneer"];
+covers = ["702.19e", "702.4c", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ab3360e5-6a60-4806-bbc2-b7b26c119856" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$memnite -> $card];
+}

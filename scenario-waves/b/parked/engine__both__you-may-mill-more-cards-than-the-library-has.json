@@ -18,6 +18,23 @@
    "check_sha": "6f3347110a432dc1",
    "mtg_sha": "d96c57e905bc1a8f",
    "state": "open"
+  },
+  {
+   "key": "engine/both/you-may-mill-more-cards-than-the-library-has",
+   "kind": "engine",
+   "card": "e5aa32b6-2eaf-4b48-81cc-cd3db976513d",
+   "name": "Mineshaft Spider",
+   "case": "set.LCI.mineshaft-spider-one-card-yes",
+   "task": "R008",
+   "kit": "B17",
+   "catalog_hash": "1e5d6899ce264d0e755f9cff52632e18cc6687dbc41fcec91959af41e44323e4",
+   "boundary": "both",
+   "rule": "701.17b",
+   "note": "With one card in the library the player cannot choose to mill two, so answering yes must be refused. The engine accepts the answer.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "33a71a1da8cb9ea4",
+   "state": "open"
   }
  ],
  "smallest": {

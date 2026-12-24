@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CLB.renari-merchant-of-marvels-artifact";
+case = "Renari gives flash timing to an artifact spell and not to a creature that is neither Dragon nor artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Renari, Merchant of Marvels"];
+covers = ["302.1", "702.8a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "99204279-2a50-4dd6-84ec-f84ba31554cf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $spell;
+}

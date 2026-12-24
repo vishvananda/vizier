@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MMQ.peat-bog";
+case = "Peat Bog taps for two black mana, loses a counter, and is sacrificed only when none is left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Peat Bog"];
+covers = ["605.1a", "605.3b", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a176924c-78fc-4151-b2b5-1547b1114a40" as $full { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"depletion": 2}; }
+  card oracle "a176924c-78fc-4151-b2b5-1547b1114a40" as $last { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"depletion": 1}; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $spell1 { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell1;
+  A cast $spell2;
+}

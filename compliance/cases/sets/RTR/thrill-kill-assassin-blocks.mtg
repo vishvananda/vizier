@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RTR.thrill-kill-assassin-blocks";
+case = "An unleashed creature cannot block and one without a counter blocks and destroys by deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Thrill-Kill Assassin"];
+covers = ["702.98a", "702.2b", "509.1b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f13f5705-e3e0-4e1e-a5b3-61e04e23a374" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$giant] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $giant];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M20.sorin-imperious-bloodlord-hand";
+case = "Sorin puts a Vampire creature card from the hand onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Sorin, Imperious Bloodlord"];
+covers = ["606.4", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fee680c6-afe2-4321-9d8a-8f81a612a53b" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $v { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $c ability printed 3;
+  A choose for $c choice 0 = true;
+  A choose for $c choice 0 = $v;
+}

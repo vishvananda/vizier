@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.march-of-the-world-ooze-token";
+case = "The Elephant made by the March is a green 3/3 once the March is destroyed, and the spell of its own player makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "March of the World Ooze"];
+covers = ["111.3", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a04696c4-4138-47e2-8da4-81d61748519f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = B; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $wipe { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $first targeting A;
+  A cast $wipe targeting $card;
+}

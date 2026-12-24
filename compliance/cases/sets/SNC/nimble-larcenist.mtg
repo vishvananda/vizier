@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.SNC.nimble-larcenist";
+case = "Three Larcenists exile an artifact, an instant and a sorcery, a fourth takes nothing from a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Nimble Larcenist"];
+covers = ["603.6a", "701.20a", "406.2", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, blue: 4, black: 4, red: 1 };
+  mana B = {};
+  card oracle "abd839ab-8b08-4bc0-900a-3a161c62b06c" as $card { owner = A; zone = hand; }
+  card oracle "abd839ab-8b08-4bc0-900a-3a161c62b06c" as $c2 { owner = A; zone = hand; }
+  card oracle "abd839ab-8b08-4bc0-900a-3a161c62b06c" as $c3 { owner = A; zone = hand; }
+  card oracle "abd839ab-8b08-4bc0-900a-3a161c62b06c" as $c4 { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $mytremor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d91ea728-2d69-42cb-bb5d-e2b058f0d7b1" as $ency { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $sorc { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $ency;
+  A cast $c2;
+  A choose for $c2 choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $c2 choice 0 = $shock;
+  A cast $c3;
+  A choose for $c3 choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $c3 choice 0 = $sorc;
+  A cast $c4;
+  A choose for $c4 choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $mytremor;
+}

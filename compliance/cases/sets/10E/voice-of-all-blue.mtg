@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.10E.voice-of-all-blue";
+case = "With blue chosen a red Shock kills Voice of All";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Voice of All"];
+covers = ["614.12a", "702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B cast $shock targeting $card;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMD.vish-kal-blood-arbiter-full";
+case = "Vish Kal removes all four counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Vish Kal, Blood Arbiter"];
+covers = ["602.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ba3bfe0c-2bd6-469c-802c-440b7caf7fb5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f2d1de6-42e0-4f45-b43d-ce4980146469" as $archer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0965cd1-18fa-4ccc-8c5f-1414c6567d67" as $wolf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $archer; };
+  A activate $card ability printed 3 choosing { target_group 1 = [$wolf]; variable x = 4; };
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/activated-ability-of-a-removed-ability",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/activated-ability-of-a-removed-ability",
+   "kind": "engine",
+   "card": "82e5642a-0803-432c-85d3-091fca75c82f",
+   "name": "Spark Rupture",
+   "case": "set.MAT.spark-rupture-no-ability",
+   "task": "B601",
+   "kit": "B17",
+   "catalog_hash": "369653a2bb03886b23c29965d8114f1316bc0eaa4d1a7dd9869d2402412a6af0",
+   "boundary": "both",
+   "rule": "613.6",
+   "note": "Spark Rupture removes all abilities of a planeswalker (613.1f, and 613.6 keeps the set chosen in layer 4), so activating Jace's +2 must be refused. The engine accepts the activation, both with the enchantment in the state and when it is cast in the script, while type and power/toughness are applied.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "eae2a78791f5f97a",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MAT.spark-rupture-no-ability",
+  "mtg": "compliance = 5;\nid = \"set.MAT.spark-rupture-no-ability\";\ncase = \"A planeswalker under Spark Rupture has lost its loyalty abilities\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MAT\", \"Spark Rupture\"];\ncovers = [\"613.1f\", \"606.3\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"82e5642a-0803-432c-85d3-091fca75c82f\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"cc2b6e58-2d6f-495e-95f3-9496105c4cba\" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"loyalty\": 5}; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l2; }\n}\n\nactions {\n  A activate $jace ability printed 1;\n}\n",
+  "check": "illegal;\n"
+ }
+}

@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.EXO.skyshroud-war-beast";
+case = "War Beast counts the three nonbasic lands of B and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Skyshroud War Beast"];
+covers = ["614.12a", "604.3", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c6ad434b-6e34-439b-8046-f0047c06e371" as $card { owner = A; zone = hand; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $own { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $n1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $n2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $n3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $basic { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+  A assign combat_damage from $card = [$bear: 2, B: 1];
+}

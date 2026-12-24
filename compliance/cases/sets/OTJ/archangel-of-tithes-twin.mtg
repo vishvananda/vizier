@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.archangel-of-tithes-twin";
+case = "With one tapped and one untapped Archangel B pays only one mana for its attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Archangel of Tithes"];
+covers = ["508.1h", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ff5caed4-0276-476d-8fae-edae2536df7f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "ff5caed4-0276-476d-8fae-edae2536df7f" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B attack [$b1] at A;
+}

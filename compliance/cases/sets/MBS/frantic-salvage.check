@@ -1,0 +1,9 @@
+legal;
+A.cards_drawn = 1;
+$jar.zone = A.hand;
+$ring.zone = A.library;
+$sword.zone = A.graveyard;
+$dead.zone = A.graveyard;
+A.library.objects = [$below, $ring];
+$card.zone = A.graveyard;
+stack.objects = [];

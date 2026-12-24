@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMR.kamahl-s-will-nocommander";
+case = "A commander of the opponent does not let you choose both modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Kamahl's Will"];
+covers = ["700.2d", "903.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a32860dd-e8df-4a3c-bdc2-948dcd07cf9a" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $boss { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$old]; target_group 2 = [$crab]; };
+}

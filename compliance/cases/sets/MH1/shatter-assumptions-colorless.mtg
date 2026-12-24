@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH1.shatter-assumptions-colorless";
+case = "The first mode leaves multicolored and monocolored cards and colorless lands in the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Shatter Assumptions"];
+covers = ["700.2a", "701.9a", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "c1372f18-9b33-40e8-bfe2-dc4ca3b3ef55" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = B; zone = hand; }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $gold { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mono { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

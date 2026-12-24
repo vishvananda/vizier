@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDM.shiko-paragon-of-the-way";
+case = "Shiko exiles a creature card of mana value 3 from your graveyard and casts a copy of it free, which becomes a token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Shiko, Paragon of the Way"];
+covers = ["603.6a", "707.12", "608.3f", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d3bdd3f2-9e38-436a-93a3-f87d9f4d4f86" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $drake;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+}

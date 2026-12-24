@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TSP.phantom-wurm";
+case = "It enters with four counters, and each damage is prevented and removes exactly one of them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Phantom Wurm"];
+covers = ["614.1c", "615.1a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = { red: 1 };
+  card oracle "a866fb67-6614-45e6-928e-b4b59d95335f" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $bolt targeting $card;
+}

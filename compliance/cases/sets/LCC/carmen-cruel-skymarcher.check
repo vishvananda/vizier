@@ -1,0 +1,11 @@
+legal;
+$card.counter["+1/+1"] = 2;
+$card.power = 4;
+$card.toughness = 4;
+A.life = 20;
+B.life = 14;
+$horde.zone = battlefield;
+$horde.controller = A;
+$aseal.zone = A.graveyard;
+$bseal.zone = B.graveyard;
+stack.objects = [];

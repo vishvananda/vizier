@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PCY.abolish-forest";
+case = "A Forest card cannot be discarded for Abolish";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Abolish"];
+covers = ["118.9", "601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "d6d7faa8-ecc9-408b-9c46-a0f62c74f567" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wood { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $ring choosing { mode_group 1 = [mode 2]; discard = $wood; };
+}

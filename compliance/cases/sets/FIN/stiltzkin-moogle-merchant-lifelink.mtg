@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.stiltzkin-moogle-merchant-lifelink";
+case = "Stiltzkin attacks and its controller gains the one damage as life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Stiltzkin, Moogle Merchant"];
+covers = ["702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "958c2a27-9fb1-42b4-a0ef-296584763a98" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

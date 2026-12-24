@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.PIP.the-nipton-lottery";
+case = "The Nipton Lottery takes a tapped creature that untaps and attacks with haste, destroys the others, and returns it after the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "The Nipton Lottery"];
+seed = 28;
+covers = ["613.1b", "702.10b", "701.8a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8af798a9-2198-4f39-aa6d-5420a0f1203c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $prize { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A attack [$prize] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

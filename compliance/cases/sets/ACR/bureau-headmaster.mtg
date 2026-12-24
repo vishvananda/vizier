@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ACR.bureau-headmaster";
+case = "The Equipment spell costs one less, its equip costs one less, and a creature spell costs full";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Bureau Headmaster"];
+covers = ["601.2f", "602.2b", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, green: 1 };
+  mana B = {};
+  card oracle "c022b5df-1d85-44c0-94a1-d01b345b845b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $machete { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $machete;
+  A activate $machete ability printed 2 targeting $card;
+  A cast $bear;
+}

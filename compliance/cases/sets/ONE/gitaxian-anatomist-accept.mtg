@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONE.gitaxian-anatomist-accept";
+case = "Gitaxian Anatomist taps and proliferates when its controller accepts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Gitaxian Anatomist"];
+covers = ["603.6a", "608.2c", "701.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "aa9bde06-098c-41b3-b816-49daacc02c50" as $yes { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A cast $yes;
+  A choose for $yes choice 0 = true;
+  A choose for $yes choice 0 = [$b];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.2X2.force-of-negation-red-card";
+case = "A card that is not blue cannot be exiled for the cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Force of Negation"];
+covers = ["118.9", "601.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $blue { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+  card oracle "ac2173f9-f223-440a-9231-fd98762bdc6f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$shock]; exile = $red; };
+}

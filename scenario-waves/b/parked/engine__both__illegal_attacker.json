@@ -1,24 +1,7 @@
 {
  "key": "engine/both/illegal_attacker",
- "cards": 2,
+ "cards": 1,
  "rows": [
-  {
-   "key": "engine/both/illegal_attacker",
-   "kind": "engine",
-   "card": "eaabd151-2160-4bff-82c0-3fa88659be98",
-   "name": "Anger",
-   "case": "set.SOC.anger-graveyard",
-   "task": "B058",
-   "kit": "B05",
-   "catalog_hash": "e0d611ac38f86f9b9e90e7598c0902517b285a92b92cc4c3ca113e764b8fcb58",
-   "boundary": "both",
-   "rule": "113.6b",
-   "note": "Anger is in A's graveyard and A controls a Mountain, so a Bear cast this turn has haste and can attack (A takes it to B life 18). The attack is refused as illegal_attacker; the graveyard static ability grants nothing (also when Anger died in play, and for player B).",
-   "observed": "native: expected legal; adapter returned category 1; illegal_attacker\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(DeclareAttackers { attacker_defenders: [], attackers: [EntityId { slot: 6, generation: 3 }], defender: PlayerId(2), bands: [] })",
-   "check_sha": "abddcb5a5bef874a",
-   "mtg_sha": "5fe6eb1d78db29f1",
-   "state": "open"
-  },
   {
    "key": "engine/both/illegal_attacker",
    "kind": "engine",
@@ -38,8 +21,8 @@
   }
  ],
  "smallest": {
-  "case": "set.SOC.anger-graveyard",
-  "mtg": "compliance = 5;\nid = \"set.SOC.anger-graveyard\";\ncase = \"With Anger in the graveyard and a Mountain, a creature cast this turn attacks\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SOC\", \"Anger\"];\ncovers = [\"702.10b\", \"113.6b\", \"611.3a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 1, colorless: 1 };\n  mana B = {};\n  card oracle \"eaabd151-2160-4bff-82c0-3fa88659be98\" as $card { owner = A; zone = graveyard; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"32c10a3e-85b0-49af-9b23-81d0b7e407df\" as $new { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $new;\n  A attack [$new] at B;\n}\n",
-  "check": "legal;\nB.life = 18;\n$new.tapped = true;\n$card.zone = A.graveyard;\n"
+  "case": "set.NCC.rekindling-phoenix",
+  "mtg": "compliance = 5;\nid = \"set.NCC.rekindling-phoenix\";\ncase = \"Rekindling Phoenix dies, leaves a red Elemental token, and returns with haste at the next upkeep\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:NCC\", \"Rekindling Phoenix\"];\ncovers = [\"603.6c\", \"111.4\", \"603.3d\", \"702.10b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 2, colorless: 1 };\n  mana B = {};\n  card oracle \"f34be4b8-126d-4b5c-8ebb-23b5e5370012\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $kill { owner = A; zone = hand; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top {\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a1;\n  }\n  zone B.library bottom_to_top {\n    card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $b1;\n  }\n}\n\nactions {\n  A cast $kill targeting $card;\n  A attack [] at B;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B attack [] at A;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A attack [$card] at B;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\nB.life = 16;\n$kill.zone = A.graveyard;\nbattlefield.objects = [$card, $m1];\nstack.objects = [];\n"
  }
 }

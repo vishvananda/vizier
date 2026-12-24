@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WOE.hearth-elemental-paid";
+case = "Hearth Elemental is cast for two generic and one red with three counted cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Hearth Elemental // Stoke Genius"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f01cf0c5-0ac6-4ad3-8642-dd21c8e8563e" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inst { owner = A; zone = graveyard; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $sorc { owner = A; zone = graveyard; }
+  card oracle "f01cf0c5-0ac6-4ad3-8642-dd21c8e8563e" as $adv { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crea { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FDN.scorching-dragonfire-walker";
+case = "Scorching Dragonfire exiles a planeswalker that its three damage leaves without loyalty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Scorching Dragonfire"];
+covers = ["120.3c", "614.1a", "704.5i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { counters = {"loyalty": 3}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d14f313c-fea6-49c4-8197-5b74ee584a6b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $jace;
+}

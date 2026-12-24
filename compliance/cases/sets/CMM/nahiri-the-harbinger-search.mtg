@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.nahiri-the-harbinger-search";
+case = "Nahiri puts a creature from the library onto the battlefield, it attacks, and returns to the hand at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Nahiri, the Harbinger"];
+covers = ["606.4", "701.23a", "603.7a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d492eb9a-1f3b-4bf2-9a5d-0f4a4433f33f" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $x; }
+}
+
+actions {
+  A activate $c ability printed 3;
+  A choose for $c choice 0 = $w;
+  A attack [$w] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ODY.pilgrim-of-justice-source";
+case = "The sacrificed Pilgrim prevents the damage of the chosen red spell and not that of another red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Pilgrim of Justice"];
+covers = ["602.2b", "609.7b", "615.8", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "959b672e-d4e4-49a1-874a-5148f040fadd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting A hold;
+  B cast $s2 targeting A hold;
+  B pass priority;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $s1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

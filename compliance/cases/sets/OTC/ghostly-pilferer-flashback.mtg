@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OTC.ghostly-pilferer-flashback";
+case = "An opponent's spell cast from hand draws nothing, its flashback cast from the graveyard draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Ghostly Pilferer"];
+covers = ["603.2", "601.2a", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 2, colorless: 3 };
+  card oracle "fe168bf1-f626-460c-890b-1ce758af01fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $think { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a1; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a2; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a3; }
+  zone B.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b1; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b2; }
+}
+
+actions {
+  A pass priority;
+  B cast $think;
+  A pass priority;
+  B cast $think;
+}

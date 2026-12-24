@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MIR.frenetic-efreet";
+case = "A won flip phases one Efreet out and a lost flip sacrifices the other one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Frenetic Efreet"];
+seed = 51;
+covers = ["705.2", "702.26a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "c21d3360-8be0-477e-a592-7e64a76570d3" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c21d3360-8be0-477e-a592-7e64a76570d3" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c21d3360-8be0-477e-a592-7e64a76570d3" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $first ability printed 2;
+  A activate $second ability printed 2;
+  A cast $tremor;
+}

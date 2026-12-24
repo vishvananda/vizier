@@ -1,0 +1,11 @@
+legal;
+$victim.zone = B.graveyard;
+$basic.zone = battlefield;
+$basic.controller = B;
+$basic.tapped = false;
+$nonbasic.zone = B.library;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 0;
+$amine.zone = A.library;
+$card.zone = A.graveyard;
+stack.objects = [];

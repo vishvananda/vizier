@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ECL.gathering-stone-bottom";
+case = "A card of the chosen type that you do not reveal may be put into your graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Gathering Stone"];
+covers = ["603.5", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "9f6d6e90-7462-46e5-bf2f-725b4badc394" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Bear;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = true;
+}

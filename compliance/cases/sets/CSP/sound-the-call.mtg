@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CSP.sound-the-call";
+case = "The Wolf counts itself and a Sound the Call in each graveyard, but no other card and no copy in a hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Sound the Call"];
+covers = ["111.2", "608.2n", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8f0ab2fb-297a-4824-8d2c-0120eec09e5e" as $card { owner = A; zone = hand; }
+  card oracle "8f0ab2fb-297a-4824-8d2c-0120eec09e5e" as $mine { owner = A; zone = graveyard; }
+  card oracle "8f0ab2fb-297a-4824-8d2c-0120eec09e5e" as $theirs { owner = B; zone = graveyard; }
+  card oracle "8f0ab2fb-297a-4824-8d2c-0120eec09e5e" as $held { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

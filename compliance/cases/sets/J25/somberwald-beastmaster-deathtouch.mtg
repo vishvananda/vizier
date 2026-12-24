@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.J25.somberwald-beastmaster-deathtouch";
+case = "A creature token of the Beastmaster player destroys a 5/5 with deathtouch, while the nontoken Beastmaster and the token of the opponent have none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Somberwald Beastmaster"];
+covers = ["702.2b", "704.5h", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 6 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "df35bf19-4cbf-4624-925d-ceca6bff596e" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $alarm;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$lady, $wurm, $created_token_5] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_2 -> $lady, $card -> $wurm, $bear -> $created_token_5];
+}

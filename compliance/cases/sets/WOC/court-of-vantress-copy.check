@@ -1,0 +1,8 @@
+legal;
+$card.zone = battlefield;
+$card.name = "Bonesplitter";
+$card.card_types = ["Artifact"];
+$card.controller = A;
+$bone.controller = B;
+battlefield.objects = [$card, $anthem, $bone];
+stack.objects = [];

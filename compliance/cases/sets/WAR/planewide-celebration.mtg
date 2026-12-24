@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WAR.planewide-celebration";
+case = "All four modes once, then the life mode and the token mode twice each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Planewide Celebration"];
+covers = ["700.2d", "701.34a", "111.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 10 };
+  mana B = {};
+  card oracle "af23d348-adc9-451e-af08-bf9b1986c591" as $first { owner = A; zone = hand; }
+  card oracle "af23d348-adc9-451e-af08-bf9b1986c591" as $second { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $back { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $stays { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $first hold choosing { mode_group 1 = [mode 1, mode 2, mode 3, mode 4]; target_group 1 = [$back]; };
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = [$mine];
+  A cast $second choosing { mode_group 1 = [mode 1, mode 1, mode 4, mode 4]; };
+}

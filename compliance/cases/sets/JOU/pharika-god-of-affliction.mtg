@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.JOU.pharika-god-of-affliction";
+case = "With devotion seven Pharika attacks and survives Murder, and the owners of the exiled cards get deathtouch Snakes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Pharika, God of Affliction"];
+covers = ["702.12b", "700.5", "205.1b", "602.2b", "702.2b", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "b7d05d00-1e69-4d11-bff0-c1ca2026aad6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $llan { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $agrave { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bgrave { owner = B; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $agrave;
+  A activate $card ability printed 3 targeting $bgrave;
+  A pass priority;
+  B cast $murder targeting $card;
+  A attack [$card, $crab] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$created_token_2 -> $crab];
+}

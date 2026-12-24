@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.AFR.cleric-class";
+case = "The Class adds 1 to each life gain, counts gains with a counter at level 2 and returns a creature at level 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Cleric Class"];
+covers = ["614.1a", "716.2a", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, colorless: 7 };
+  mana B = { white: 1 };
+  card oracle "f0ead7f5-5c82-40fd-8e89-3e3c5d31fbad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $h1 { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $h2 { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $bs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $h1 choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A activate $card ability printed 2;
+  A cast $h2 choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A choose for $card choice 0 = $bears;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $bs choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A activate $card ability printed 4;
+  A choose for $card choice 0 = $giant;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $giant;
+  A pass priority; B pass priority;
+}

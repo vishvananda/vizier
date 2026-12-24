@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/cost-chosen-among-several-creatures-with-counters",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/cost-chosen-among-several-creatures-with-counters",
+   "kind": "engine",
+   "card": "ba48a1a6-a53f-4e7e-881a-472637a3a007",
+   "name": "Hexavus",
+   "case": "set.BRC.hexavus-choice",
+   "task": "B597",
+   "kit": "B17",
+   "catalog_hash": "0abb8bfd2fe6dab8253fbfb7ceb1f65bae651cc0765ecabc90ee611a49e027c3",
+   "boundary": "both",
+   "rule": "602.2b",
+   "note": "Ability 4 may take a counter from any other creature of the controller, chosen while paying. With two such creatures that have counters the engine must allow the activation and remove one from the chosen one; instead naming it is refused (chosen object cannot pay the additional cost), and without a name the activation is refused with cannot_pay. With only one such creature it works unnamed.",
+   "observed": "native: expected legal; adapter returned category 1; chosen object cannot pay the additional cost\nplayer-view: expected legal; adapter returned category 1; chosen object cannot pay the additional cost",
+   "check_sha": "fbd6f2cc5811b453",
+   "mtg_sha": "8f26cafd86a32981",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.BRC.hexavus-choice",
+  "mtg": "compliance = 5;\nid = \"set.BRC.hexavus-choice\";\ncase = \"With two other creatures that have counters A chooses which one pays\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:BRC\", \"Hexavus\"];\ncovers = [\"602.2b\", \"601.2b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 1 };\n  mana B = {};\n  card oracle \"ba48a1a6-a53f-4e7e-881a-472637a3a007\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 6}; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 1}; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $donor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 2}; }\n}\n\nactions {\n  A activate $card ability printed 4 choosing { sacrifice = $donor; };\n}\n",
+  "check": "legal;\n$card.counter[\"+1/+1\"] = 7;\n$donor.counter[\"+1/+1\"] = 1;\n$bear.counter[\"+1/+1\"] = 1;\n"
+ }
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OGW.unity-of-purpose-old";
+case = "Unity of Purpose with no target untaps a creature that already has a +1/+1 counter and no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Unity of Purpose"];
+covers = ["701.41a", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9fbcae6e-5523-47a3-b0ff-ab7a8bb72822" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; controller = A; zone = battlefield; tapped = true; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; tapped = true; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = []; };
+}

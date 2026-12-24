@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.WOE.hearth-elemental";
+case = "Stoke Genius discards the hand and draws two cards and Hearth Elemental cast from exile costs less for each instant, sorcery and Adventure card in the graveyard of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Hearth Elemental // Stoke Genius"];
+covers = ["715.3d", "601.2f", "701.9a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f01cf0c5-0ac6-4ad3-8642-dd21c8e8563e" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $held { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bhand { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inst { owner = A; zone = graveyard; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $sorc { owner = A; zone = graveyard; }
+  card oracle "f01cf0c5-0ac6-4ad3-8642-dd21c8e8563e" as $adv { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crea { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $first; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A cast $card;
+}

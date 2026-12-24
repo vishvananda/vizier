@@ -1,0 +1,79 @@
+{
+ "key": "engine/both/upkeep-or-end-step-trigger-of-a-created-token",
+ "cards": 4,
+ "rows": [
+  {
+   "key": "engine/both/upkeep-or-end-step-trigger-of-a-created-token",
+   "kind": "engine",
+   "card": "984f92dd-cb9b-4421-a8e6-75bfe566be10",
+   "name": "Rite of the Raging Storm",
+   "case": "set.MKC.rite-of-the-raging-storm-end-step",
+   "task": "B600",
+   "kit": "B17",
+   "catalog_hash": "e5372f3b8a40420438468c9343c0015f148fe439704ca37cf79619d1b561c1e7",
+   "boundary": "both",
+   "rule": "603.2b",
+   "note": "The Lightning Rager token has 'At the beginning of the end step, sacrifice this token', so at the end step of the turn it must trigger and the token is sacrificed. The end step begins with an empty stack and no pending trigger (scn trace) and the token stays on the battlefield, on the turn of either player.",
+   "observed": "native: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='card'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='card'), TypedValue(kind='object', value='created_token_1')), False)); FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); FactReference(family=<FactFamily.TURN: 'turn'>, kind=<FactKind.TURN_ACTIVE_PLAYER: 'TURN_FACT_KIND_ACTIVE_PLAYER'>, subject=None, key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='player', value='A'); observed TypedValue(kind='player', value='B'); \nplayer-view: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='card'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='card'), TypedValue(kind='object', value='created_token_1')), False)); FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); FactReference(family=<FactFamily.TURN: 'turn'>, kind=<FactKind.TURN_ACTIVE_PLAYER: 'TURN_FACT_KIND_ACTIVE_PLAYER'>, subject=None, key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='player', value='A'); observed TypedValue(kind='player', value='B'); ",
+   "check_sha": "616ef8938320e9b5",
+   "mtg_sha": "9dc97023f4db5796",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/upkeep-or-end-step-trigger-of-a-created-token",
+   "kind": "engine",
+   "card": "85eafa00-51df-4070-9b2d-247457ba3364",
+   "name": "Relic Robber",
+   "case": "set.ZNR.relic-robber-upkeep",
+   "task": "R008",
+   "kit": "B17",
+   "catalog_hash": "4958981baa771da6681b5b6db6d53d7fb829c747cabfddc7638c5d0b3b444cfb",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "The token's ability 'At the beginning of your upkeep, this token deals 1 damage to you' must trigger in B's upkeep (B to 17 after the 2 combat damage and 1 damage). The engine puts nothing on the stack in that upkeep and B stays at 18.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=17); observed TypedValue(kind='integer', value=18); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=17); observed TypedValue(kind='integer', value=18); ",
+   "check_sha": "622f3271e13ca6ed",
+   "mtg_sha": "37a10e03210fd598",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/upkeep-or-end-step-trigger-of-a-created-token",
+   "kind": "engine",
+   "card": "8d57dadb-c689-4691-b331-aba15daf46ff",
+   "name": "Delina, Wild Mage",
+   "case": "set.AFR.delina-wild-mage",
+   "task": "B603",
+   "kit": "B17",
+   "catalog_hash": "211c02fa600b2914d54436f7c916a373872e17ba7b008438b576592f5c689928",
+   "boundary": "both",
+   "rule": "511.2",
+   "note": "The copy token has 'At end of combat, exile this token', so it must trigger in the end of combat step and be exiled. The engine puts nothing on the stack there and the token stays. PlayerView export also fails after the token is created (IncompleteKnowledge, revision 8).",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='created_token_1', key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 8: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
+   "check_sha": "0505e92b8f68f6bf",
+   "mtg_sha": "591929e8e656a9c2",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/upkeep-or-end-step-trigger-of-a-created-token",
+   "kind": "engine",
+   "card": "a3b2e0a2-f4ad-457b-ae70-7732bc3479ff",
+   "name": "Rite of Belzenlok",
+   "case": "set.DOM.rite-of-belzenlok-sacrifice",
+   "task": "R008",
+   "kit": "B17",
+   "catalog_hash": "468384aa31695960afb525a301bfa6b799cd6b6f97680cb85aa587229e84bd06",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "At A's upkeep the Demon token's ability must trigger and A sacrifices the only other creature (no choice, so no choose line). The engine puts nothing on the stack and the creature stays.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='food', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='food', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "8cd3b492974d9532",
+   "mtg_sha": "2f9c7072ad5e2dda",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MKC.rite-of-the-raging-storm-end-step",
+  "mtg": "compliance = 5;\nid = \"set.MKC.rite-of-the-raging-storm-end-step\";\ncase = \"The Lightning Rager is sacrificed at the beginning of the end step of the turn in which it was made\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MKC\", \"Rite of the Raging Storm\"];\ncovers = [\"513.1\", \"603.2b\", \"701.21a\"];\n\nstate {\n  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"984f92dd-cb9b-4421-a8e6-75bfe566be10\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba\" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2; }\n}\n\nactions {\n  B attack [] at A;\n  B pass priority; A pass priority;\n  B pass priority; A pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A attack [$created_token_1] at B hold;\n  A pass priority; B pass priority;\n  B block [$wall -> $created_token_1];\n  A pass priority; B pass priority;\n  A assign combat_damage from $created_token_1 = [$wall: 2, B: 3];\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\nB.life = 17;\n$wall.zone = B.graveyard;\n$card.zone = battlefield;\nbattlefield.objects = [$card];\nstack.objects = [];\nturn.active_player = A;\n"
+ }
+}

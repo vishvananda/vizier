@@ -1,0 +1,8 @@
+legal;
+$g.zone = A.graveyard;
+$spare.zone = battlefield;
+$card.zone = battlefield;
+B.life = 17;
+battlefield.objects = [$card, $spare, $created_token_1, $created_token_2, $created_token_3];
+$created_token_3.subtypes = ["Treasure"];
+stack.objects = [];

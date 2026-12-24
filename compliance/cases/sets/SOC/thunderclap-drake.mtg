@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.SOC.thunderclap-drake";
+case = "After two casts of the commander the next instant Shock is copied twice, a creature spell before it is not copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Thunderclap Drake"];
+covers = ["601.2f", "603.7a", "707.10", "903.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 3, black: 2, blue: 1, colorless: 13 };
+  mana B = {};
+  card oracle "88d0a394-79e2-42ac-9a37-1a7b78231941" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $cmd { owner = A; zone = command; commander = A; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $cmd;
+  A cast $murder targeting $cmd;
+  A choose for $cmd choice 0 = [$cmd];
+  A cast $cmd;
+  A activate $card ability printed 3;
+  A cast $bear;
+  A cast $shock targeting B;
+  A choose for $created_ability_1 choice 0 = B;
+  A choose for $created_ability_1 choice 1 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

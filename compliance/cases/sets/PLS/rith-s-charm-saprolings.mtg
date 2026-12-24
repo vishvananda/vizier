@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.PLS.rith-s-charm-saprolings";
+case = "The second mode creates three 1/1 green Saprolings";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Rith's Charm"];
+covers = ["700.2a", "111.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1 };
+  mana B = {};
+  card oracle "9dbccdc5-61f7-4a7d-bbbc-5cab393e24f7" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

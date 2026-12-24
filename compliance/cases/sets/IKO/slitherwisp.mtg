@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.IKO.slitherwisp";
+case = "Only its controller casting another spell with flash makes Slitherwisp draw a card and drain one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Slitherwisp"];
+covers = ["702.8a", "603.2", "121.1", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, black: 2, red: 1 };
+  mana B = { white: 1 };
+  card oracle "ccc4f21f-cf8c-40bb-a6d6-1f624320c5b2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ccc4f21f-cf8c-40bb-a6d6-1f624320c5b2" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d0; }
+}
+
+actions {
+  B cast $theirs;
+  B pass priority;
+  A cast $second;
+  B pass priority;
+  A cast $shock targeting B;
+}

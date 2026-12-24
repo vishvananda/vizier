@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MOC.echo-storm-target";
+case = "A copy of Echo Storm may take a new target artifact and makes a token that is a copy of it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Echo Storm"];
+covers = ["707.10c", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "92442ca0-e49d-4fab-8d3a-83405c1b1437" as $card { owner = A; zone = hand; }
+  card oracle "af566158-23b2-4f91-8d59-a58342a9f576" as $adric { owner = A; zone = command; commander = A; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $trans { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $adric;
+  A cast $shock targeting $adric;
+  A choose for $adric choice 0 = [$adric];
+  A cast $adric;
+  A cast $card targeting $jar;
+  A choose for $created_ability_1 choice 0 = $trans;
+  A choose for $created_ability_1 choice 1 = $trans;
+  A pass priority;
+  B pass priority;
+}

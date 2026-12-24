@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.40K.deathleaper-terror-weapon-haste";
+case = "Deathleaper attacks on the turn it is cast and deals combat damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Deathleaper, Terror Weapon"];
+covers = ["702.10b", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8e22495d-a921-4c91-ada3-79098851e5d4" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

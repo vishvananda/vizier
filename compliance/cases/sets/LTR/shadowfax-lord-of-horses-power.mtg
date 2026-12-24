@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTR.shadowfax-lord-of-horses-power";
+case = "A creature card with equal power and one with more toughness than power are not put onto the battlefield because neither has lesser power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Shadowfax, Lord of Horses"];
+covers = ["603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "aa630f3d-9443-46fe-a54f-8b3c9fcb872e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa630f3d-9443-46fe-a54f-8b3c9fcb872e" as $twin { owner = A; zone = hand; }
+  card oracle "95f20067-4471-4bfa-952d-dbbfbb2c2178" as $mare { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  B block [];
+}

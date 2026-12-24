@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M20.yanling-s-harbinger";
+case = "The enters search takes Mu Yanling, Celestial Wind from the library and shuffles, and Tremor misses the flying Bird";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Yanling's Harbinger"];
+covers = ["702.9b", "603.6a", "701.23a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "c4bf4397-22e5-458d-b9d1-3f3a0a27e9e5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep; card oracle "34e1477a-c0fb-4364-bb93-04a85c0c2517" as $plain; card oracle "5f39accf-62fd-407a-a147-781210569d33" as $wind; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $wind;
+  A cast $tremor;
+}

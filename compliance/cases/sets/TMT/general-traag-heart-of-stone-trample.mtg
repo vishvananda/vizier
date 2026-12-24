@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TMT.general-traag-heart-of-stone-trample";
+case = "A blocked General Traag assigns the excess of its combat damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "General Traag, Heart of Stone"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ade54bb7-3df8-4578-add8-1f85afee57ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$blk: 2, B: 2];
+}

@@ -1,0 +1,14 @@
+legal;
+B.life = 19;
+A.life = 21;
+$m1.zone = B.graveyard;
+$m2.zone = B.graveyard;
+$inn.zone = A.graveyard;
+turn.active_player = B;
+$created_token_3.name = "Gremlin Token";
+$created_token_3.colors = [red];
+$created_token_3.card_types = ["Artifact", "Creature"];
+$created_token_3.subtypes = ["Gremlin"];
+$created_token_3.counter["+1/+1"] = 2;
+$created_token_3.power = 2;
+$created_token_3.toughness = 2;

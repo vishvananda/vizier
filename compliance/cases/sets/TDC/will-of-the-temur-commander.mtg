@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDC.will-of-the-temur-commander";
+case = "Your own commander lets you choose both modes, in printed order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Will of the Temur"];
+covers = ["700.2d", "903.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "ebe1448e-21c5-4b73-8296-03d3e5097c50" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l6; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$big]; target_group 2 = [A]; };
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.illusion-spinners-nofaerie";
+case = "Without a Faerie the Spinners cannot be cast on the turn of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Illusion Spinners"];
+covers = ["702.8a", "601.3", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = { red: 2, colorless: 1 };
+  card oracle "b608288e-1755-4738-b828-9df6998bae8d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.C14.wurmcoil-engine";
+case = "Wurmcoil kills a 7/7, gains life, dies, and its two tokens use deathtouch and lifelink on another 7/7";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Wurmcoil Engine"];
+covers = ["702.2b", "702.15b", "603.6c", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d1a60f44-7696-49ee-91fb-cab5b3102962" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa944cbe-fdba-4001-97d5-c722fe744dcc" as $claw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa944cbe-fdba-4001-97d5-c722fe744dcc" as $claw2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$claw -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$claw2] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $claw2, $created_token_2 -> $claw2];
+  B pass priority; A pass priority;
+  B assign combat_damage from $claw2 = [$created_token_1: 3, $created_token_2: 4];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKM.reenact-the-crime-old";
+case = "Reenact the Crime cannot target a card that was already in the graveyard before this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Reenact the Crime"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, blue: 3, colorless: 1};
+  mana B = {};
+  card oracle "ebb88893-427f-496c-82a8-94d2bafb5e4c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $card targeting $old;
+}

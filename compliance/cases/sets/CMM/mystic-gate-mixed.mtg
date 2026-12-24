@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.mystic-gate-mixed";
+case = "Mystic Gate is paid with white and adds one white and one blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Mystic Gate"];
+covers = ["106.1b", "107.4e", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "e9f5feb2-2c1a-46ce-885a-4f378d7d10af" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $first { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $next { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 2]; };
+  A cast $first;
+  A cast $next;
+}

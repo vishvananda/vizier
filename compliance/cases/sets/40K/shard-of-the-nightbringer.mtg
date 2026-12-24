@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.40K.shard-of-the-nightbringer";
+case = "A cast Shard halves the life of the opponent rounded up and gains that much, and a ground sweeper misses it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Shard of the Nightbringer"];
+covers = ["603.4", "603.6a", "119.3", "107.1a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 15; }
+  mana A = { black: 3, colorless: 5, red: 1 };
+  mana B = {};
+  card oracle "eedd5a17-d0fe-4a13-8f2c-f343bfa43f92" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $tremor;
+}

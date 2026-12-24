@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ECL.reaping-willow-enters";
+case = "Reaping Willow enters with two -1/-1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Reaping Willow"];
+covers = ["614.1c", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ce60402c-34cd-44fe-ae1d-4a5404298f5b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

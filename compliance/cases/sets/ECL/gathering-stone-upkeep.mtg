@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.gathering-stone-upkeep";
+case = "At your upkeep a card that is not of the chosen type may only be put into your graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Gathering Stone"];
+covers = ["503.1a", "603.2", "608.2c"];
+
+state {
+  turn { number = 3; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9f6d6e90-7462-46e5-bf2f-725b4badc394" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

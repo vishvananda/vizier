@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C21.jaya-ballard-creature-partner";
+case = "Jaya's mana casts an instant instead of the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Jaya Ballard"];
+covers = ["106.6", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a56c5ca5-70eb-4d5f-8116-2acbe5f5a3cb" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $gob { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $c ability printed 1;
+  A cast $shock targeting B;
+}

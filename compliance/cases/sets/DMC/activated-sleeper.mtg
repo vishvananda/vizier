@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DMC.activated-sleeper";
+case = "Cast with flash on the opponent's turn, it copies a creature that died this turn and is also a Phyrexian; a second one that copies nothing dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Activated Sleeper"];
+covers = ["702.8a", "614.12a", "707.2", "707.9b", "704.5f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = { red: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e12da2a1-e390-4487-b154-69e439cb7b05" as $card { owner = A; zone = hand; }
+  card oracle "e12da2a1-e390-4487-b154-69e439cb7b05" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a866fb67-6614-45e6-928e-b4b59d95335f" as $old { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  B cast $shock targeting $bear;
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  B pass priority;
+  A cast $second;
+  A cancel decision;
+}

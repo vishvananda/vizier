@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SOI.deny-existence";
+case = "A countered creature spell is exiled, and a spell that cannot be countered is not exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Deny Existence"];
+covers = ["701.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { green: 2, white: 1, colorless: 5 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "82cdd612-3322-4372-810f-1ff106ea8e6a" as $dromoka { owner = B; zone = hand; }
+  card oracle "b665a64b-4772-42dd-9fd2-fd8598e689ba" as $d1 { owner = A; zone = hand; }
+  card oracle "b665a64b-4772-42dd-9fd2-fd8598e689ba" as $d2 { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $d1 targeting $bear;
+  B cast $dromoka hold;
+  B pass priority;
+  A cast $d2 targeting $dromoka;
+}

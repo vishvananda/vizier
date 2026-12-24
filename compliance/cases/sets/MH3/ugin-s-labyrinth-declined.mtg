@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH3.ugin-s-labyrinth-declined";
+case = "Without an exiled card the land taps for one colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Ugin's Labyrinth"];
+covers = ["106.4", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d565cd3d-68d4-4039-9e45-7e69e31d0ffb" as $card { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $a_six { owner = A; zone = hand; }
+  card oracle "0b4742b7-e769-4354-beaf-6b4d18768ec1" as $b_blue { owner = A; zone = hand; }
+  card oracle "14693689-d087-43b6-9c3f-63ab0648fc20" as $c_dust { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A activate $card ability printed 2;
+}

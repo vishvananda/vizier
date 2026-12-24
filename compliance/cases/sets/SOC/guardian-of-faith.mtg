@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SOC.guardian-of-faith";
+case = "Guardian of Faith is cast in response to Fault Line and the two creatures it phases out take no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Guardian of Faith"];
+covers = ["702.8a", "702.26b", "702.26e", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "8e04a5e0-e22c-430b-a39a-c9f38e16ea86" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $line hold choosing { variable x = 2; };
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = [$x, $y];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH1.shatter-assumptions";
+case = "One copy makes the opponent discard the colorless nonland cards, the other one the multicolored cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Shatter Assumptions"];
+covers = ["700.2a", "601.2c", "701.9a", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 2 };
+  mana B = {};
+  card oracle "c1372f18-9b33-40e8-bfe2-dc4ca3b3ef55" as $card { owner = A; zone = hand; }
+  card oracle "c1372f18-9b33-40e8-bfe2-dc4ca3b3ef55" as $second { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = B; zone = hand; }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $gold { owner = B; zone = hand; }
+  card oracle "814a30dc-14e4-45cb-9320-b043e686b8ba" as $gold2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mono { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

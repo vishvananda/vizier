@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TLE.sokka-swordmaster-attach";
+case = "At the beginning of combat Sokka takes up the own Short Sword and attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Sokka, Swordmaster"];
+covers = ["702.20b", "507.1", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "90b4d288-e950-4182-af62-516549a8712c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $sword;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

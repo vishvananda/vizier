@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMM.battle-for-bretagard-human";
+case = "Chapter one creates a 1/1 white Human Warrior token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Battle for Bretagard"];
+covers = ["714.2b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "8294539d-7982-4ec9-8392-99eed78542f5" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

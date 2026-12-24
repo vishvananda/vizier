@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MKM.undercity-eliminator";
+case = "Undercity Eliminator sacrifices an artifact or a creature and each time exiles a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Undercity Eliminator"];
+covers = ["603.6a", "603.12", "701.21a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 6 };
+  mana B = {};
+  card oracle "93cb9c7e-d6d3-4b1e-8bcf-2a4a1d95a549" as $card { owner = A; zone = hand; }
+  card oracle "93cb9c7e-d6d3-4b1e-8bcf-2a4a1d95a549" as $second_card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $artifact { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $next { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $artifact;
+  A choose for $card choice 0 = $first;
+  A pass priority;
+  B pass priority;
+  A cast $second_card;
+  A choose for $second_card choice 0 = true;
+  A choose for $second_card choice 0 = $creature;
+  A choose for $second_card choice 0 = $next;
+  A pass priority;
+  B pass priority;
+}

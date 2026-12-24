@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.40K.magnus-the-red";
+case = "Only its controller's two creature tokens make an instant two cheaper, a creature spell stays full price, and combat damage to a player creates a 3/3 red Spawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Magnus the Red"];
+covers = ["601.2f", "603.2", "111.4", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, green: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "86c9b01e-18a2-4616-8e04-5343f97d2efe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $mine { owner = A; zone = hand; }
+  card oracle "af2275ea-1085-4145-aa6b-36924d53d88a" as $daze { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+}
+
+actions {
+  A pass priority;
+  B cast $theirs;
+  A cast $mine;
+  A cast $daze choosing { mode_group 1 = [mode 1]; };
+  A cast $bear;
+  A attack [$card] at B;
+}

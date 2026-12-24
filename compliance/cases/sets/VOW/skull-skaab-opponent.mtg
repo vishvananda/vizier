@@ -1,0 +1,58 @@
+compliance = 5;
+id = "set.VOW.skull-skaab-opponent";
+case = "The opponent's exploit creates nothing, while yours creates one Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Skull Skaab"];
+covers = ["702.110b", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c73839bf-7500-4fd4-aa2b-e2e2e157784d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9839f80b-d28b-49c7-a31a-40c245af2edc" as $theirs { owner = B; zone = hand; }
+  card oracle "9839f80b-d28b-49c7-a31a-40c245af2edc" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a1; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a2; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a3; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a4; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a5; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a6; }
+  zone B.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b1; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b2; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b3; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b4; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b5; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b6; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $iA1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $iA2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $iA3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $iA4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $iB1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $iB2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $iB3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $iB4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $theirs;
+  B choose for $theirs choice 0 = $foe;
+  B pass priority;
+  A pass priority;
+  B choose for $theirs choice 0 = $b6;
+  B choose for $theirs choice 0 = $b5;
+  B choose for $theirs choice 0 = $b4;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $mine;
+  A choose for $mine choice 0 = $bear;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $mine choice 0 = $a5;
+  A choose for $mine choice 0 = $a4;
+  A choose for $mine choice 0 = $a3;
+  A pass priority;
+  B pass priority;
+}

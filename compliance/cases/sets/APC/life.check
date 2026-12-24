@@ -1,0 +1,12 @@
+legal;
+B.life = 19;
+A.life = 14;
+$mine.power = 1;
+$mine.toughness = 1;
+$mine.card_types = ["Land", "Creature"];
+$theirs.card_types = ["Land"];
+$theirs.power = absent;
+$wurm.zone = battlefield;
+$wurm.controller = A;
+$life.zone = A.graveyard;
+$death.zone = A.graveyard;

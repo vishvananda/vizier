@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KTK.sarkhan-the-dragonspeaker-ground";
+case = "A creature without flying cannot block the Dragon Sarkhan";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Sarkhan, the Dragonspeaker"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "80c26f58-04b0-4db0-b84e-9b136609abe0" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $c ability printed 1;
+  A attack [$c] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $c];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLU.repeal-low";
+case = "Repeal with X one cannot target a creature with mana value two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Repeal"];
+covers = ["107.3a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 1};
+  mana B = {};
+  card oracle "b1f2b26c-91b2-4f3c-9f48-6429ec3fde48" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $free { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw; }
+}
+
+actions {
+  A cast $free;
+  A cast $card choosing { variable x = 1; target_group 1 = [$bear]; };
+}

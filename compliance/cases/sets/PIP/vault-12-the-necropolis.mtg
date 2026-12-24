@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.PIP.vault-12-the-necropolis";
+case = "Each player gets three rad counters, six Zombie Mutant tokens are made, and only your Zombies and Mutants get two +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Vault 12: The Necropolis"];
+covers = ["714.2b", "714.3c", "122.1", "111.3", "111.4", "122.1a", "714.4"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bc9d75e7-1f64-4376-8e19-f6622ffbeb28" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc9d75e7-1f64-4376-8e19-f6622ffbeb28" as $two { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; controlled_since = before_current_turn; }
+  card oracle "bc9d75e7-1f64-4376-8e19-f6622ffbeb28" as $three { owner = A; controller = A; zone = battlefield; counters = {"lore": 2}; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $mutant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $one choice 0 = ordered [2, 3, 1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

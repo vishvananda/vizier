@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MB2.sanguine-brushstroke";
+case = "Sanguine Brushstroke makes a Blood token and a Blood Artist, and drains one life only when a Blood token is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Sanguine Brushstroke"];
+covers = ["603.6a", "603.2", "111.10g", "701.21a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "d2c6502d-fefd-4c9f-9d7b-6dfcc43316e1" as $card { owner = A; zone = hand; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $card;
+  A activate $altar ability printed 1 choosing { sacrifice = $memnite; };
+  A choose for $created_ability_1 choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1 choosing { discard = $spare; };
+}

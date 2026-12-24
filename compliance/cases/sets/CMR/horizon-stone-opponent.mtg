@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMR.horizon-stone-opponent";
+case = "The mana of the opponent is lost as the step ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Horizon Stone"];
+covers = ["106.4", "500.5", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { green: 2 };
+  card oracle "add46292-470e-47fa-a261-4884d02e65fe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $ramen;
+}

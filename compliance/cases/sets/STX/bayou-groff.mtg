@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.STX.bayou-groff";
+case = "One Groff is cast by sacrificing a creature and one by paying three more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Bayou Groff"];
+covers = ["601.2b", "601.2f", "601.2h", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "e83b2790-3cec-429c-a65d-6f4c7d025d37" as $card { owner = A; zone = hand; }
+  card oracle "e83b2790-3cec-429c-a65d-6f4c7d025d37" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $food; };
+  A cast $second;
+}

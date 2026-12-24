@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.captain-america-super-soldier-you";
+case = "B cannot target A while the Captain has his counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Captain America, Super-Soldier"];
+covers = ["702.11b", "702.11d", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "ac1b6ffc-12a9-4d9c-a9fc-68a839a40738" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"shield": 1}; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting A;
+}

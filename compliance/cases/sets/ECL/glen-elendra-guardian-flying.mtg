@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.glen-elendra-guardian-flying";
+case = "The Guardian enters with one -1/-1 counter and Fault Line does not reach it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Glen Elendra Guardian"];
+covers = ["122.1a", "702.9a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3, red: 2 };
+  mana B = {};
+  card oracle "97febf6b-302c-4c41-8838-eef7c7353bdc" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $fault choosing { variable x = 1; };
+}

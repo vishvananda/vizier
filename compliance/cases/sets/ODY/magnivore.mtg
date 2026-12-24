@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ODY.magnivore";
+case = "It attacks the turn it is cast and its size counts the sorcery cards of both graveyards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Magnivore"];
+covers = ["702.10b", "208.2a", "604.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "882da1c6-7b86-4de0-9161-ce7c50f9c90c" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d1 { owner = A; zone = A.graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d2 { owner = B; zone = B.graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d3 { owner = B; zone = B.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deadbear { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

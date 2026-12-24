@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.C21.radiant-performer-ability";
+case = "The copied object can be an activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Radiant Performer"];
+covers = ["707.10", "115.1c", "115.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "ad16f918-5603-437b-b143-49c69ceae17d" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tim ability printed 1 targeting B hold;
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $created_ability_1;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [A, $big, $card, $tim, $victim];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

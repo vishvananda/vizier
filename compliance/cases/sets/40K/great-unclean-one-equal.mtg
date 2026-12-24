@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.40K.great-unclean-one-equal";
+case = "An opponent left with equal life loses 2 but no token is created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Great Unclean One"];
+covers = ["513.1a", "119.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd9031e4-9f6f-4dd8-908e-dcf7b79438e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player B { life = 22; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

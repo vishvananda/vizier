@@ -1,0 +1,18 @@
+legal;
+B.life = 17;
+$card.zone = battlefield;
+$card.counter["+1/+1"] = 1;
+$card.damage = 2;
+$knight.counter["+1/+1"] = 1;
+$knight.damage = 2;
+$bear.zone = A.graveyard;
+$goblin.zone = battlefield;
+$goblin.damage = 2;
+$goblin.counter["+1/+1"] = absent;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.tapped = true;
+$created_token_1.controller = A;
+$created_token_2.subtypes = ["Treasure"];
+$created_token_2.tapped = true;
+$created_token_3.zone = absent;
+stack.objects = [];

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ECL.lavaleaper";
+case = "On B's turn a Forest tapped by B makes two green mana that cast Grizzly Bears, which attacks at once, and a nonbasic Tropical Island makes only one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Lavaleaper"];
+covers = ["702.10b", "605.1b", "106.12a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a107fb84-6874-4964-a729-4425dad98330" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $forest ability printed 1;
+  B cast $bears;
+  B attack [$bears] at A;
+  B activate $trop ability printed 2;
+}

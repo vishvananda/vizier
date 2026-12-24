@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.nardole-resourceful-cyborg-undying";
+case = "Undying returns Nardole with a +1/+1 counter once, and with that counter a second death is final";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Nardole, Resourceful Cyborg"];
+covers = ["702.93a", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "81c515b7-9174-4b34-ad07-4144e3dbaaac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card;
+  A pass priority;
+  B cast $bolt targeting $card;
+}

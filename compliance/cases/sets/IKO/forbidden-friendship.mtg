@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.IKO.forbidden-friendship";
+case = "Forbidden Friendship makes a red Dinosaur that attacks at once with haste and a white Human Soldier";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Forbidden Friendship"];
+covers = ["111.2", "111.3", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d6192840-5e5d-48fa-a256-3b1e8c1c307a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$created_token_1] at B;
+}

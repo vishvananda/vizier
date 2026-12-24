@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/unlock-the-other-half-of-a-room",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/unlock-the-other-half-of-a-room",
+   "kind": "engine",
+   "card": "c46a02db-13d6-477f-9da0-822599470168",
+   "name": "Dazzling Theater // Prop Room",
+   "case": "set.DSK.dazzling-theater",
+   "task": "B575",
+   "kit": "B17",
+   "catalog_hash": "1a838f152efe0f66e9125c2066b1966b674b9beb49f643849feb76a00fa77ecd",
+   "boundary": "both",
+   "rule": "709.5e",
+   "note": "A Room cast as Dazzling Theater must let its controller pay {2}{W} to unlock Prop Room (printed 4); instead the engine stops with engine fault: event_apply. Unlocking Theater after casting Prop Room works.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "b71e02ec9b949e8c",
+   "mtg_sha": "e3fb9a75be2f417b",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/unlock-the-other-half-of-a-room",
+   "kind": "engine",
+   "card": "e633412b-e36b-4ec5-b0d0-7cb24c7503f4",
+   "name": "Dollmaker's Shop // Porcelain Gallery",
+   "case": "set.DSK.dollmaker-s-shop",
+   "task": "B575",
+   "kit": "B17",
+   "catalog_hash": "d9496eed2591cacd7066b1496879447e2262bed9ec04e9bee78e14f614cbf8d2",
+   "boundary": "both",
+   "rule": "709.5e",
+   "note": "A Room cast as Dollmaker's Shop must let its controller pay {4}{W}{W} to unlock Porcelain Gallery (printed 4); instead the engine stops with engine fault: event_apply. Casting the Gallery and unlocking the Shop works.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "f082319e586d3c0a",
+   "mtg_sha": "e85533cfdfba15f2",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DSK.dazzling-theater",
+  "mtg": "compliance = 5;\nid = \"set.DSK.dazzling-theater\";\ncase = \"Dazzling Theater gives creature spells convoke and Prop Room unlocked later untaps the creatures but not the lands of its controller in the untap step of the opponent\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DSK\", \"Dazzling Theater // Prop Room\"];\ncovers = [\"709.5\", \"702.51a\", \"502.3\", \"709.5e\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 2, colorless: 5 };\n  mana B = {};\n  card oracle \"c46a02db-13d6-477f-9da0-822599470168\" as $room { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $spell { owner = A; zone = hand; }\n  card oracle \"32c10a3e-85b0-49af-9b23-81d0b7e407df\" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $p1 { owner = A; controller = A; zone = battlefield; tapped = true; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $deep; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $top; }\n}\n\nactions {\n  A cast $room choosing { mode_group 1 = [mode 1]; };\n  A activate $room ability printed 4;\n  A cast $spell;\n  A attack [] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\nturn.number = 3;\n$room.zone = battlefield;\n$spell.zone = battlefield;\n$green.tapped = false;\n$memnite.tapped = false;\n$p1.tapped = true;\n"
+ }
+}

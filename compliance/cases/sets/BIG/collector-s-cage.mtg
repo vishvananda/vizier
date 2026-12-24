@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BIG.collector-s-cage";
+case = "Hideaway takes the fifth card, and with three different powers after the counter the Cage casts it for free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Collector's Cage"];
+covers = ["702.75a", "602.2b", "608.2c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2, blue: 1 };
+  mana B = {};
+  card oracle "8f5b71fd-469f-4370-a806-9bfefbae03a2" as $card { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $grow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $seventh; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $sixth; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $c5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $c5;
+  A activate $card ability printed 2 targeting $grow;
+  A choose for $card choice 0 = $c5;
+  A cast $reach;
+}

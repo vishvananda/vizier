@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.chainer-dementia-master";
+case = "The activated ability returns an opposing creature card as a black Nightmare under your control and all Nightmares get +1/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Chainer, Dementia Master"];
+covers = ["602.2b", "611.3a", "613.4c", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "cb905eb0-bb20-41c0-9695-0f5c71972561" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bcbdeccc-2baa-4158-bf87-8b88e7a19248" as $pangolin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $dead;
+}

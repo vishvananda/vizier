@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.reaping-willow";
+case = "Removing two counters returns a creature card of mana value 3 and the lifelink attack then gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Reaping Willow"];
+covers = ["602.2b", "118.3", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ce60402c-34cd-44fe-ae1d-4a5404298f5b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 2}; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $ogre;
+  A attack [$card] at B;
+}

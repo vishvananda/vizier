@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOC.wintermoor-commander";
+case = "The other Knight survives lethal damage, the Commander has toughness two and its deathtouch destroys a big wall";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Wintermoor Commander"];
+covers = ["702.2b", "604.3", "613.4a", "702.12b", "508.1m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b1e4cf31-9efe-4aca-a3ba-cc2681109a2f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $knight] at B hold;
+  A choose for $card choice 0 = $knight;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $card, $theirs -> $knight];
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.dragon-man-reformed-robot-nodiscard";
+case = "Dragon Man cannot be cast from the graveyard without a card to discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Dragon Man, Reformed Robot"];
+covers = ["601.2h", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c03ca2e6-fcce-4018-952f-1c451ab92cfd" as $card { owner = A; zone = graveyard; }
+  card oracle "3313aa8f-6441-4daa-b8fa-e6144f60bea8" as $rage { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.AFR.sphere-of-annihilation";
+case = "Cast with X of three the Sphere exiles itself and every creature, planeswalker and such card in both graveyards up to mana value three in its upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Sphere of Annihilation"];
+covers = ["107.3a", "614.1c", "122.1", "503.1a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b96399f9-c0ba-4507-be13-65cf716b7757" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15260fa6-6062-423a-a248-81292ea46178" as $a_boss { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $b_sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15260fa6-6062-423a-a248-81292ea46178" as $b_boss { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_dead { owner = A; zone = graveyard; }
+  card oracle "15260fa6-6062-423a-a248-81292ea46178" as $a_deadboss { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $a_deadjace { owner = A; zone = graveyard; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $b_dead { owner = B; zone = graveyard; }
+  card oracle "15260fa6-6062-423a-a248-81292ea46178" as $b_deadboss { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b_shock { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

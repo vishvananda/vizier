@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMR.horizon-stone-colorless";
+case = "Unspent red mana of its controller becomes colorless at the end of the step, and the mana of the opponent is lost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Horizon Stone"];
+covers = ["106.4", "500.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "add46292-470e-47fa-a261-4884d02e65fe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority; B pass priority;
+}

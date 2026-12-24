@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ZNR.cleansing-wildfire";
+case = "Cleansing Wildfire destroys a land, its controller fetches a basic land tapped and shuffles, and the caster draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Cleansing Wildfire"];
+covers = ["701.8a", "701.23a", "701.24a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "993b92f4-4160-4171-9e67-90dc935030fe" as $card { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; card oracle "02418479-9455-417f-a6a1-004356faff37" as $nonbasic; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; }
+}
+
+actions {
+  A cast $card targeting $land;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = $basic;
+}

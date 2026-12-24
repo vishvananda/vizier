@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NCC.ajani-unyielding-counters";
+case = "Ajani puts five counters on own creatures and five loyalty on own other planeswalkers only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Ajani Unyielding"];
+covers = ["606.4", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8a70ddc5-bb51-45eb-96f2-8ecaecac0cc2" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 11}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a56c5ca5-70eb-4d5f-8116-2acbe5f5a3cb" as $j { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee9c57c6-41ef-4328-8417-e5a433eadf17" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A activate $c ability printed 3;
+}

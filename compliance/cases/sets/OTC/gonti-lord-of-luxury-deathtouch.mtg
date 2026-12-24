@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTC.gonti-lord-of-luxury-deathtouch";
+case = "Gonti kills a 7/7 attacker it blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Gonti, Lord of Luxury"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d5be0ff6-39d9-4f9f-a028-e62dc38463f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa944cbe-fdba-4001-97d5-c722fe744dcc" as $claw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$claw] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $claw];
+}

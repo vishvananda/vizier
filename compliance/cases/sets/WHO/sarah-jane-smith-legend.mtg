@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WHO.sarah-jane-smith-legend";
+case = "Casting a legendary spell investigates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Sarah Jane Smith"];
+covers = ["603.2", "603.2h", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "da268892-b190-4eee-9a2b-b0b9bb763033" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee565d5c-7a3a-481c-91aa-b982cf384220" as $liv { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $liv;
+  A pass priority; B pass priority;
+}

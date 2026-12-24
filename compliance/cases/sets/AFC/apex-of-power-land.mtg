@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFC.apex-of-power-land";
+case = "A land card exiled by Apex of Power cannot be played";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Apex of Power"];
+covers = ["305.1", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 7 };
+  mana B = {};
+  card oracle "d06eedb4-bd5a-4864-9505-a570a745d165" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $keep; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $d7; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $d6; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $d5; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $d4; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $d3; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $d2; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $d1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e1; card oracle "d06eedb4-bd5a-4864-9505-a570a745d165" as $apex2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 5;
+  A play $land;
+}

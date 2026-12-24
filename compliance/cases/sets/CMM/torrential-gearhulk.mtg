@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CMM.torrential-gearhulk";
+case = "One Gearhulk declines and a second one casts the instant from the graveyard for free and exiles it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Torrential Gearhulk"];
+covers = ["702.8a", "603.6a", "608.2g", "614.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 4, colorless: 8 };
+  mana B = {};
+  card oracle "a6395447-677d-4c39-8eda-2d57e527c94e" as $card { owner = A; zone = hand; }
+  card oracle "a6395447-677d-4c39-8eda-2d57e527c94e" as $second { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = A; zone = graveyard; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $spell;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = [];
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $spell;
+  B pass priority; A pass priority;
+  A choose for $second choice 0 = $spell;
+  A choose for $spell choice 0 = B;
+  B pass priority; A pass priority;
+}

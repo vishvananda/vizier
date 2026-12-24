@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.JMP.goblin-lore";
+case = "The caster draws four cards and then discards exactly three at random from the whole hand, including a card held before";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 10;
+tags = ["set:JMP", "Goblin Lore"];
+covers = ["608.2c", "701.9b", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d6fe945c-b561-4e35-8c8e-7dcaa2ec45ab" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bh { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1;
+  }
+}
+
+actions {
+  A cast $card;
+}

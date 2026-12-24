@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSC.athreos-shroud-veiled-exile";
+case = "A creature with a coin counter that is put into exile returns under your control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Athreos, Shroud-Veiled"];
+covers = ["603.6c", "122.1", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9aacc1ce-8d0d-4a24-9a15-74635f2f127d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"coin": 1}; }
+  card oracle "b14d3226-adc2-4bdd-9e69-fefdc946ac04" as $wander { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wander targeting $victim;
+  A pass priority; B pass priority;
+}

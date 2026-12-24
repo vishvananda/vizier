@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LTR.slip-on-the-ring";
+case = "Slip On the Ring returns a creature its caster owns as a new object under the control of the caster and the Ring tempts the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Slip On the Ring"];
+covers = ["400.7", "110.2a", "701.54a", "701.54c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 1};
+  mana B = {};
+  card oracle "a6b28298-9624-49d7-ad73-fcd1fd3556d2" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $free { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $free;
+  A cast $card targeting $bear;
+  A choose for $card choice 0 = $bear;
+}

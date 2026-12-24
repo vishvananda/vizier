@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SOC.manaform-hellkite";
+case = "A creature spell makes no token, and Fault Line for 3 mana makes a 3/3 flying hasty Dragon Illusion that attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Manaform Hellkite"];
+covers = ["702.9b", "702.10b", "603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "f426aa1a-e1dc-4563-b450-2e23d6bd980b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $line choosing { variable x = 1; };
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

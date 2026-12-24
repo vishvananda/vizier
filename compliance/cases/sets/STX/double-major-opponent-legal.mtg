@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.double-major-opponent-legal";
+case = "A creature spell of the opponent cannot be targeted: the legal choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Double Major"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, green: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; zone = hand; }
+  card oracle "ccbf7141-69c9-407d-b68e-c1c63ddef213" as $mine { owner = A; zone = hand; }
+  card oracle "ece44a82-dcf0-4439-bdd9-a09c99a6f159" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $theirs hold;
+  B pass priority;
+  A cast $mine hold;
+  A cast $card targeting $mine;
+}

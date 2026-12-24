@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MMQ.rishadan-brigand";
+case = "The opponent sacrifices a permanent of their choice on a declined payment and nothing on a paid one, and the flying Brigand is untouched by Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Rishadan Brigand"];
+covers = ["603.6a", "118.12a", "701.21a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 2, colorless: 9 };
+  mana B = {};
+  card oracle "ae2db472-c699-4c39-aa35-c359ac42df4e" as $card { owner = A; zone = hand; }
+  card oracle "ae2db472-c699-4c39-aa35-c359ac42df4e" as $second { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  B payment cancel;
+  B choose for $card choice 0 = $theirs;
+  A cast $second;
+  B payment activate $b1;
+  B payment activate $b2;
+  B payment activate $b3;
+  B payment commit;
+  A cast $fault choosing { variable x = 1; };
+}

@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$blue.zone = A.hand;
+$green.zone = battlefield;
+A.cards_drawn = 2;
+$d2.zone = A.hand;
+$d1.zone = A.library;
+$extra.zone = A.library;
+$rest.zone = A.library;
+stack.objects = [];
+A.library.objects = [$extra, $d1, $rest];

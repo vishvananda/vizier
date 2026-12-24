@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.JUD.riftstone-portal";
+case = "With Riftstone Portal in the graveyard, lands of its controller make green and white, and a Portal on the battlefield still makes colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Riftstone Portal"];
+covers = ["605.1a", "605.3b", "611.3a", "113.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8d7e05ba-5406-4d5e-bb8f-a4a6f3b0eaa7" as $grave { owner = A; zone = graveyard; }
+  card oracle "8d7e05ba-5406-4d5e-bb8f-a4a6f3b0eaa7" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; zone = hand; }
+  card oracle "09aeea91-b1dc-443f-a509-4758f052c0a7" as $key { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $w1 ability printed 2 producing green;
+  A cast $elf;
+  A activate $w2 ability printed 2 producing white;
+  A cast $hero;
+  A cast $key;
+}

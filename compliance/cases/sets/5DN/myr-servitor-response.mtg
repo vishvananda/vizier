@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.5DN.myr-servitor-response";
+case = "A destroyed Servitor returns nothing, and a new Servitor returns the cards still in graveyards on the next upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Myr Servitor"];
+covers = ["603.4", "503.1a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b6a50858-a013-4703-a9d7-5b69ef9bd9ae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b6a50858-a013-4703-a9d7-5b69ef9bd9ae" as $mine { owner = A; zone = graveyard; }
+  card oracle "b6a50858-a013-4703-a9d7-5b69ef9bd9ae" as $theirs { owner = B; zone = graveyard; }
+  card oracle "b6a50858-a013-4703-a9d7-5b69ef9bd9ae" as $second { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority;
+  B cast $shock targeting $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $crypt ability printed 1 targeting A;
+  A cast $second;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

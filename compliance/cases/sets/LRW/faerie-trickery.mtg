@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LRW.faerie-trickery";
+case = "A countered spell is exiled, and a spell that cannot be countered is not exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Faerie Trickery"];
+covers = ["701.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 4, colorless: 2 };
+  mana B = { red: 1, green: 1, white: 1, colorless: 4 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "82cdd612-3322-4372-810f-1ff106ea8e6a" as $dromoka { owner = B; zone = hand; }
+  card oracle "bbe370ba-412b-4052-89d9-2d0ae4928118" as $t1 { owner = A; zone = hand; }
+  card oracle "bbe370ba-412b-4052-89d9-2d0ae4928118" as $t2 { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $t1 targeting $shock;
+  B cast $dromoka hold;
+  B pass priority;
+  A cast $t2 targeting $dromoka;
+}

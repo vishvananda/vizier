@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C16.trial-multi";
+case = "Error counters a multicolored spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Trial // Error"];
+covers = ["105.2b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1 };
+  mana B = { black: 1, red: 2 };
+  card oracle "a40bebe3-6f00-4754-9f70-351055e3b524" as $error { owner = A; zone = hand; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $terminate { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $terminate targeting $wurm hold;
+  B cast $shock targeting $wurm hold;
+  B pass priority;
+  A cast $error hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$terminate]; };
+}

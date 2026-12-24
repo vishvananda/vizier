@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMR.belbe-corrupted-observer-theirs";
+case = "In the turn of the opponent the opponent adds two colorless mana and the life loss of the controller of Belbe does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Belbe, Corrupted Observer"];
+covers = ["603.2b", "106.4", "102.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "f1c303d8-6d77-4bc6-82d1-2a409a6f2cfd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $s2 targeting A;
+  B pass priority;
+  A cast $s1 targeting B;
+  B attack [] at A;
+  B pass priority; A pass priority;
+}

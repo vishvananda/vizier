@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FDN.scorching-dragonfire-creature";
+case = "Scorching Dragonfire deals three damage and exiles its creature target when it would die this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Scorching Dragonfire"];
+covers = ["120.3e", "614.1a", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, colorless: 6 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $keep { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $doomed { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d14f313c-fea6-49c4-8197-5b74ee584a6b" as $card { owner = A; zone = hand; }
+  card oracle "d14f313c-fea6-49c4-8197-5b74ee584a6b" as $card2 { owner = A; zone = hand; }
+  card oracle "9eaca93d-6c3d-4489-8652-b575a4cd931f" as $shell { owner = A; zone = hand; }
+  card oracle "b6a89457-1581-46d4-b75b-c5b8704d9f6f" as $v { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $keep;
+  A cast $card2 targeting $doomed;
+  A cast $shell targeting $doomed;
+  A cast $v targeting $goat;
+}

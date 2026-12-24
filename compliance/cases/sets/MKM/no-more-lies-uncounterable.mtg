@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MKM.no-more-lies-uncounterable";
+case = "A spell that cannot be countered is not exiled, a countered one is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "No More Lies"];
+covers = ["701.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2, blue: 2 };
+  mana B = { green: 1, red: 1, colorless: 6 };
+  card oracle "ead1ee6a-e0da-46d5-89e8-31e8c0270bc2" as $card { owner = A; zone = hand; }
+  card oracle "3bc9649c-4350-4c6a-8441-dc76a5f833af" as $kin { owner = B; zone = hand; }
+  card oracle "ead1ee6a-e0da-46d5-89e8-31e8c0270bc2" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $second targeting $shock;
+  B payment cancel;
+  B cast $kin hold;
+  B pass priority;
+  A cast $card targeting $kin;
+  B pass priority;
+  A pass priority;
+}

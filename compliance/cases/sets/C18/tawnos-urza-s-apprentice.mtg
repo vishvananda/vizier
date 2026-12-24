@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C18.tawnos-urza-s-apprentice";
+case = "A new Tawnos taps to copy the Rod of Ruin ability and gives the copy a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Tawnos, Urza's Apprentice"];
+covers = ["702.10b", "602.2b", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "e835da40-f484-4d8b-98de-595cd23b51bc" as $card { owner = A; zone = hand; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $rod ability printed 1 targeting B hold;
+  A activate $card ability printed 2 targeting $created_ability_1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

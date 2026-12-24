@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LEG.reverberation";
+case = "All damage of the target Earthquake is dealt to its controller, and a later Shock is not changed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Reverberation"];
+covers = ["614.9", "614.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "d3088e1d-62c9-4478-9ef7-fc3c9e5cfadb" as $card { owner = A; zone = hand; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $quake hold choosing { variable x = 2; };
+  B pass priority;
+  A cast $card targeting $quake;
+  B cast $shock targeting A;
+}
