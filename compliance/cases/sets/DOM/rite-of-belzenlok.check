@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$card.counter["lore"] = 1;
+battlefield.objects = [$card, $l1, $l2, $l3, $l4, $created_token_1, $created_token_2];
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Cleric"];
+$created_token_2.power = 0;
+$created_token_2.toughness = 1;
+$created_token_2.colors = [black];
+$created_token_2.subtypes = ["Cleric"];

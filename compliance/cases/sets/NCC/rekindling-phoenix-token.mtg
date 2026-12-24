@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NCC.rekindling-phoenix-token";
+case = "The token of Rekindling Phoenix is a red 0/1 Elemental creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Rekindling Phoenix"];
+covers = ["603.6c", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "f34be4b8-126d-4b5c-8ebb-23b5e5370012" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kill targeting $card;
+}

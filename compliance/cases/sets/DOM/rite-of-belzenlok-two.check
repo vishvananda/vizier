@@ -1,0 +1,6 @@
+legal;
+$card.zone = battlefield;
+$card.counter["lore"] = 2;
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+$created_token_1.subtypes = ["Cleric"];
+$created_token_2.toughness = 1;

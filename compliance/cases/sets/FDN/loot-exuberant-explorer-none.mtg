@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FDN.loot-exuberant-explorer-none";
+case = "With six lands a creature of mana value seven is not offered and every looked-at card goes under the seventh";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Loot, Exuberant Explorer"];
+covers = ["608.2c", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f6476884-f73f-465f-8e7f-ea312a5b306d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d137586f-83b0-40af-8100-443460b07ac0" as $scribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $seventh; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $r1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $r2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $r5; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r3; card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $r4; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $scribe ability printed 1;
+}

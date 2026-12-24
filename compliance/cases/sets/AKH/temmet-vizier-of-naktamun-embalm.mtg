@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AKH.temmet-vizier-of-naktamun-embalm";
+case = "Temmet is embalmed as a white Zombie token that its own combat trigger can target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Temmet, Vizier of Naktamun"];
+covers = ["702.128a", "707.2", "507.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e245d5c9-ae3a-4246-bd74-c6fed76b9fad" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority; B pass priority;
+  A choose for $created_token_1 choice 0 = $created_token_1;
+  A pass priority; B pass priority;
+}
