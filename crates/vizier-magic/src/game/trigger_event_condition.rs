@@ -129,7 +129,8 @@ fn observer_tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::Damage
         // A state is its own event (CR 603.8).
         | TriggerEventKind::StateTrigger
-        | TriggerEventKind::PlayerAction(_) => true,
+        | TriggerEventKind::PlayerAction(_)
+        | TriggerEventKind::ObjectAct(_) => true,
         TriggerEventKind::DayNightChanged
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive

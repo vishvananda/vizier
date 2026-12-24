@@ -130,6 +130,7 @@ pub(crate) fn decode_event_kind(
                 })?,
             amount: value.amount,
             object: value.object.map(decode_object_id).transpose()?,
+            other: value.other.map(decode_object_id).transpose()?,
         }),
         Kind::Surveilled(value) => {
             if value.looked > value.requested {

@@ -1062,6 +1062,7 @@ pub(super) fn attack_observation_holds(
             // The group observer reads the count.
             | vizier_content_magic::TriggerObservationCondition::DeclaredAttackers { .. }
             | vizier_content_magic::TriggerObservationCondition::AttackGroup { .. }
+            | vizier_content_magic::TriggerObservationCondition::ActsOn(_)
             | vizier_content_magic::TriggerObservationCondition::DamagedPermanent(_)
             | vizier_content_magic::TriggerObservationCondition::TargetedBy { .. },
         ) => false,

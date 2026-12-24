@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events34.equipment_is_no_aura";
+case = "Bramble Elemental does not trigger for an Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-attach", "persistence:events34-equipment-is-no-aura"];
+covers = ["603.2", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "ac5c0078-e2f1-4ac1-8748-575d69e09cf8" as $bramble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $bramble hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

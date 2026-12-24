@@ -996,6 +996,7 @@ fn finish_with_bottom(
             action: PerformedKeywordAction::Scry,
             amount: u64::try_from(choice.top.len()).unwrap_or(u64::MAX),
             object: None,
+            other: None,
         });
         if bottom_count > 0 {
             mutations.push(MagicEventKind::KeywordActionPerformed {
@@ -1004,6 +1005,7 @@ fn finish_with_bottom(
                 action: PerformedKeywordAction::BottomWhileScry,
                 amount: u64::try_from(bottom_count).unwrap_or(u64::MAX),
                 object: None,
+                other: None,
             });
         }
     }

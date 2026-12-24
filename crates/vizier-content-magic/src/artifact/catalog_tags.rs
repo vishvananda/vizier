@@ -183,6 +183,7 @@ pub(super) const fn trigger_event_tag(value: TriggerEventKind) -> u8 {
         TriggerEventKind::LifeGain => 24,
         TriggerEventKind::DungeonRoomEntered(_) => 26,
         TriggerEventKind::PlayerAction(_) => 37,
+        TriggerEventKind::ObjectAct(_) => 62,
     }
 }
 
@@ -234,6 +235,7 @@ pub(super) fn decode_trigger_event(tag: u8) -> Result<TriggerEventKind, Artifact
         26 => TriggerEventKind::DungeonRoomEntered(crate::dungeon::DungeonRoomId(0)),
         // The payload follows the tag; this is a placeholder.
         37 => TriggerEventKind::PlayerAction(crate::PlayerAction::Scry),
+        62 => TriggerEventKind::ObjectAct(crate::ObjectAct::Crews),
         _ => return Err(unknown("trigger_event", tag)),
     })
 }

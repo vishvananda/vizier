@@ -1145,6 +1145,7 @@ pub(super) fn spell_cast_matches(
             | vizier_content_magic::TriggerObservationCondition::AttackGroup { .. }
             | vizier_content_magic::TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
             | vizier_content_magic::TriggerObservationCondition::SourceHasKeyword(_)
+            | vizier_content_magic::TriggerObservationCondition::ActsOn(_)
             | vizier_content_magic::TriggerObservationCondition::DamagedPermanent(_)
             | vizier_content_magic::TriggerObservationCondition::TargetedBy { .. },
         ) => false,

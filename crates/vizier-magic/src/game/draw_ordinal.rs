@@ -46,6 +46,7 @@ pub(super) fn matches(
             | TriggerObservationCondition::CardPlayed
             | TriggerObservationCondition::CardPlayedFromExile
             | TriggerObservationCondition::CardPlayedOutsideHand
+            | TriggerObservationCondition::ActsOn(_)
             | TriggerObservationCondition::DamagedPermanent(_)
             | TriggerObservationCondition::TargetedBy { .. },
         ) => false,

@@ -98,6 +98,7 @@ fn observer_supplies(
         | TriggerEventKind::Transforms
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
+        | TriggerEventKind::ObjectAct(_)
         | TriggerEventKind::Mutates
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::StateTrigger

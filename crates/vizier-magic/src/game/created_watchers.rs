@@ -210,6 +210,7 @@ pub(in crate::game) const fn collected(event: TriggerEventKind, once: bool) -> b
         | TriggerEventKind::ClassLevel(_)
         | TriggerEventKind::DrawCard
         | TriggerEventKind::EnlistedAsAttacker
+        | TriggerEventKind::ObjectAct(_)
         | TriggerEventKind::ExertedAsAttacker
         | TriggerEventKind::CreatureBlocks
         | TriggerEventKind::SpellCopied

@@ -825,6 +825,9 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
                 }
                 return Ok(NodeTrigger::single(exploited, false));
             }
+            if let Some(act) = object_act::act(*relation) {
+                return object_act::lower(lowering, event, (*relation, act), objects, others);
+            }
             let role = match relation {
                 ir::PairEvent::Blocks => TriggerSubject::CombatBlocker,
                 ir::PairEvent::BecomesBlockedBy => TriggerSubject::CombatAttacker,
@@ -2574,6 +2577,7 @@ mod batch;
 
 mod moves;
 
+mod object_act;
 mod object_gap;
 use object_gap::{object_event_gap, unobserved_act, unobserved_event};
 

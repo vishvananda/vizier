@@ -136,7 +136,8 @@ pub(super) fn valid(
         | TriggerEventKind::EnlistedAsAttacker
         | TriggerEventKind::SagaChapter(_)
         | TriggerEventKind::DungeonRoomEntered(_)
-        | TriggerEventKind::PlayerAction(_) => false,
+        | TriggerEventKind::PlayerAction(_)
+        | TriggerEventKind::ObjectAct(_) => false,
     }
 }
 

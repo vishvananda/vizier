@@ -91,6 +91,7 @@ pub(super) fn plan(
         action: PerformedKeywordAction::RingTempts,
         amount: 0,
         object: None,
+        other: None,
     });
     Ok(())
 }

@@ -47,6 +47,7 @@ pub(super) fn step(
         action: PerformedKeywordAction::RollDie,
         amount: u64::try_from(result).map_err(|_| EngineFault::ProgramEvaluation)?,
         object: None,
+        other: None,
     });
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;
     let continuation = &mut evaluation.continuation.state;
@@ -119,6 +120,7 @@ pub(super) fn several(
             action: PerformedKeywordAction::RollDie,
             amount: u64::try_from(*result).map_err(|_| EngineFault::ProgramEvaluation)?,
             object: None,
+            other: None,
         });
     }
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;

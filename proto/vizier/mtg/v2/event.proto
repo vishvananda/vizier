@@ -319,6 +319,8 @@ message KeywordActionPerformed {
   uint64 amount = 4;
   // The permanent that the action is about.
   optional vizier.core.v1.ObjectId object = 5;
+  // The permanent that the object acts on.
+  optional vizier.core.v1.ObjectId other = 6;
 }
 
 message EvidenceCollected {

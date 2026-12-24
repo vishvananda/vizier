@@ -110,7 +110,8 @@ pub(super) fn render_attached_destroy(
         | TriggerEventKind::Transforms
         | TriggerEventKind::PhasesIn
         | TriggerEventKind::PhasesOut
-        | TriggerEventKind::Mutates => false,
+        | TriggerEventKind::Mutates
+        | TriggerEventKind::ObjectAct(_) => false,
     };
     if !valid_shape
         || !super::super::trigger_destroy_damage_render::unqualified_attachment_axes(ability)

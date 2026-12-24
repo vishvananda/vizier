@@ -225,6 +225,10 @@ fn performed(
                 PerformedKeywordAction::BottomWhileScry => {
                     (PlayerAction::BottomWhileScrying, count)
                 }
+                // An act of one object on another has its own observer.
+                PerformedKeywordAction::Crew
+                | PerformedKeywordAction::Saddle
+                | PerformedKeywordAction::Enlist => return performed,
             };
             performed.push(Performed {
                 object: *object,
@@ -578,34 +582,55 @@ fn matches(
     }
     match (trigger.object_filter.as_ref(), performed.object) {
         (None, _) => Ok(true),
-        (Some(TargetPredicate::PermanentTypes(types)), Some(object)) if !types.is_empty() => {
+        (Some(predicate), Some(object)) => object_matches(
+            query,
+            (ability.id, source, controller),
+            predicate,
+            &ObjectReference::Live(object),
+        ),
+        (Some(_), None) => Err(EngineFault::TriggerConditionProgramUnhandled),
+    }
+}
+
+/// Whether the object of an observed act satisfies a filter of the trigger.
+pub(super) fn object_matches(
+    query: RulesQuery<'_>,
+    (ability, source, controller): (vizier_content_magic::AbilityDefId, ObjectId, PlayerId),
+    filter: &TargetPredicate,
+    object: &ObjectReference,
+) -> Result<bool, EngineFault> {
+    match (filter, object) {
+        (TargetPredicate::PermanentTypes(types), ObjectReference::Live(object))
+            if !types.is_empty() =>
+        {
             let current = query
-                .current_characteristics_shared(object)
+                .current_characteristics_shared(*object)
                 .map_err(|_| EngineFault::Characteristics)?;
             Ok(types
                 .iter()
                 .any(|card_type| current.type_line.card_types.contains(card_type)))
         }
         (
-            Some(TargetPredicate::ObjectMatching {
+            TargetPredicate::ObjectMatching {
                 domain: TargetObjectDomain::Permanent,
                 predicate,
                 inputs,
-            }),
-            Some(object),
+            },
+            object,
         ) => {
             let source = ObjectReference::Live(source);
-            let substitutions =
-                super::text_words::ability_substitutions(query, &source, ability.id);
+            let substitutions = super::text_words::ability_substitutions(query, &source, ability);
             Ok(super::query::bound_predicate_holds(
                 query,
                 controller,
                 Some(&source),
-                &ObjectReference::Live(object),
+                object,
                 (predicate, inputs.as_slice()),
                 &substitutions,
             ))
         }
-        (Some(_), _) => Err(EngineFault::TriggerConditionProgramUnhandled),
+        (_, ObjectReference::Live(_) | ObjectReference::LastKnown(_)) => {
+            Err(EngineFault::TriggerConditionProgramUnhandled)
+        }
     }
 }

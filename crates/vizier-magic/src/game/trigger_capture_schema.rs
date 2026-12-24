@@ -696,6 +696,13 @@ fn matches_event(
                     && matches!(values, [Player(_), Object(_)]))
         }
         TriggerEventKind::LandPlayed => matches!(values, [Player(_)]),
+        TriggerEventKind::ObjectAct(_) => {
+            if takes_parameter(ability, catalog, vizier_rules::ValueType::Object) {
+                matches!(values, [Object(_)])
+            } else {
+                values.is_empty()
+            }
+        }
         TriggerEventKind::EnlistedAsAttacker => {
             vizier_content_magic::is_enlist_keyword(catalog, ability)
                 && matches!(values, [Object(_)])

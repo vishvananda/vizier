@@ -39,6 +39,9 @@ pub(super) fn valid_trigger_subject(
     if trigger.watches_counters() {
         return counter_placement(trigger);
     }
+    if let crate::TriggerEventKind::ObjectAct(_) = trigger.event {
+        return object_act(ability, trigger);
+    }
     // "This permanent's cumulative upkeep": the act names the source.
     if trigger.subject == crate::TriggerSubject::Source
         && matches!(
@@ -326,6 +329,37 @@ fn plain_source_event(trigger: &crate::TriggerDefinition) -> bool {
         && trigger.observation_condition.is_none()
         && trigger.intervening_condition.is_none()
         && trigger.captures.is_empty()
+}
+
+/// The subject names the first object of the act: the source, the permanent
+/// that the source is attached to, or each object that the filter describes.
+fn object_act(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {
+    let subject = match trigger.subject {
+        crate::TriggerSubject::Any | crate::TriggerSubject::Source => true,
+        crate::TriggerSubject::AttachedObject => {
+            ability.traits.contains(&AbilityTrait::UsesAttachedObject)
+        }
+        _ => false,
+    };
+    subject
+        && trigger.additional_events.is_empty()
+        && trigger.captures.is_empty()
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && !trigger.exclude_source
+        && matches!(
+            trigger.object_filter,
+            None | Some(
+                crate::TargetPredicate::PermanentTypes(_)
+                    | crate::TargetPredicate::ObjectMatching {
+                        domain: crate::TargetObjectDomain::Permanent,
+                        ..
+                    }
+            )
+        )
+        && matches!(
+            trigger.observation_condition,
+            None | Some(crate::TriggerObservationCondition::ActsOn(_))
+        )
 }
 
 /// The source, or each permanent that a filter describes, on the battlefield

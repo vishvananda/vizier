@@ -22,6 +22,9 @@ pub(in crate::artifact::catalog) fn encode_class_event(
     if let TriggerEventKind::PlayerAction(action) = event {
         encoder.u8(action.tag());
     }
+    if let TriggerEventKind::ObjectAct(act) = event {
+        encoder.u8(act.tag());
+    }
 }
 pub(in crate::artifact::catalog) fn decode_class_event(
     decoder: &mut Decoder<'_>,
@@ -55,6 +58,9 @@ pub(in crate::artifact::catalog) fn decode_class_event(
         }
         TriggerEventKind::PlayerAction(_) => TriggerEventKind::PlayerAction(
             crate::PlayerAction::from_tag(decoder.u8()?).ok_or(ArtifactError::InvalidReference)?,
+        ),
+        TriggerEventKind::ObjectAct(_) => TriggerEventKind::ObjectAct(
+            crate::ObjectAct::from_tag(decoder.u8()?).ok_or(ArtifactError::InvalidReference)?,
         ),
         _ => event,
     })

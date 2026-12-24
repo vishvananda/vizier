@@ -481,6 +481,7 @@ fn performed(
                 action,
                 amount: 0,
                 object: None,
+                other: None,
             });
         }
     }

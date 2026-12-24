@@ -62,6 +62,14 @@ pub(super) fn lower(
                 ))
             })
         }
+        crate::TriggerObservationCondition::ActsOn(predicate) => Ok(
+            vizier_content_magic::TriggerObservationCondition::ActsOn(
+                predicate
+                    .as_deref()
+                    .map(|predicate| super::target_predicate(registries, predicate).map(Box::new))
+                    .transpose()?,
+            ),
+        ),
         crate::TriggerObservationCondition::TargetedBy {
             spells_only,
             controller,

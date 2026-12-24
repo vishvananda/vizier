@@ -111,6 +111,10 @@ pub(in crate::artifact) fn validate_catalog(
                     &trigger.observation_condition
                 {
                     Some(predicate.as_ref())
+                } else if let Some(crate::TriggerObservationCondition::ActsOn(predicate)) =
+                    &trigger.observation_condition
+                {
+                    predicate.as_deref()
                 } else if let Some(crate::TriggerObservationCondition::TargetedBy {
                     spell, ..
                 }) = &trigger.observation_condition

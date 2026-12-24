@@ -193,6 +193,14 @@ fn collect_player_actions(
         context.observed_triggers,
         writes,
     )?;
+    super::super::object_act_triggers::collect(
+        transaction.state(),
+        context.queries,
+        context.pack,
+        event,
+        context.observed_triggers,
+        writes,
+    )?;
     crate::game::counter_placement_triggers::collect(
         transaction.state(),
         context.queries,

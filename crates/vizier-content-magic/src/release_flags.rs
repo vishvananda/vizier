@@ -105,6 +105,10 @@ pub fn changes_control(operation: &StaticOperation) -> bool {
     )
 }
 
+/// In `player_actions`: an ability watches an act of one object on another.
+/// No `PlayerAction` has tag 0.
+const OBJECT_ACTS: u32 = 1 << 0;
+
 const REPLACEABLE_DRAWS: u32 = 1 << 0;
 const PROHIBITS_EXPANSIONS: u32 = 1 << 1;
 const STATIC_MANA_PERMISSIONS: u32 = 1 << 2;
@@ -346,6 +350,9 @@ impl ReleaseFlags {
     fn add_ability(&mut self, catalog: &DefinitionCatalog, ability: &AbilityDefinition) {
         if let Some(trigger) = ability.trigger.as_ref() {
             for event in std::iter::once(&trigger.event).chain(&trigger.additional_events) {
+                if matches!(event, TriggerEventKind::ObjectAct(_)) {
+                    self.player_actions |= OBJECT_ACTS;
+                }
                 if let TriggerEventKind::PlayerAction(action) = event {
                     self.player_actions |= 1 << action.tag();
                     // What a player expended is read from the turn history.
@@ -422,7 +429,7 @@ impl ReleaseFlags {
     ) -> Option<Self> {
         let known_actions = (0..=u8::MAX)
             .filter_map(PlayerAction::from_tag)
-            .fold(0_u32, |mask, action| mask | (1 << action.tag()));
+            .fold(OBJECT_ACTS, |mask, action| mask | (1 << action.tag()));
         (player_actions & !known_actions == 0).then_some(Self {
             bits,
             player_actions,
@@ -575,12 +582,17 @@ impl ReleaseFlags {
 
     #[must_use]
     pub const fn watches_any_player_action(self) -> bool {
-        self.player_actions != 0
+        self.player_actions & !OBJECT_ACTS != 0
     }
 
     #[must_use]
     pub const fn watches_player_action(self, action: PlayerAction) -> bool {
         self.player_actions & (1 << action.tag()) != 0
+    }
+
+    #[must_use]
+    pub const fn watches_object_acts(self) -> bool {
+        self.player_actions & OBJECT_ACTS != 0
     }
 
     #[must_use]

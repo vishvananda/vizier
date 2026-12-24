@@ -264,6 +264,7 @@ fn trigger_prefix(trigger: &crate::TriggerDefinition) -> Result<&'static str, Ru
         | Event::LifeGain
         | Event::SagaChapter(_)
         | Event::DungeonRoomEntered(_)
-        | Event::PlayerAction(_) => Err(invalid()),
+        | Event::PlayerAction(_)
+        | Event::ObjectAct(_) => Err(invalid()),
     }
 }

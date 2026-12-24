@@ -578,7 +578,8 @@ fn each_instance_collected(triggered: &super::frame::NodeTriggered) -> bool {
         | Event::CreatureBlocks
         | Event::SpellCopied
         | Event::LifeGain
-        | Event::PlayerAction(_) => true,
+        | Event::PlayerAction(_)
+        | Event::ObjectAct(_) => true,
         // These events belong to a resolving ability, a card outside the
         // battlefield or a printed face. An exert is one choice for each
         // creature, not one for each instance.

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events34.attached_creature_is_tapped";
+case = "Enormous Energy Blade taps the creature that it becomes attached to";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-attach", "persistence:events34-attached-creature-is-tapped"];
+covers = ["603.2", "608.2c", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "7818e900-2f4e-4710-87a4-5a9ac170a677" as $blade { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $blade ability printed 3 targeting $bears;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

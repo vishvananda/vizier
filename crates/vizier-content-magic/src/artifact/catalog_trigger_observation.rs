@@ -95,6 +95,10 @@ pub(super) fn encode(
             encoder.u8(200);
             super::encode_target_predicate(encoder, predicate)
         }
+        TriggerObservationCondition::ActsOn(predicate) => {
+            encoder.u8(214);
+            encoder.option(predicate.as_deref(), super::encode_target_predicate)
+        }
         TriggerObservationCondition::TargetedBy {
             spells_only,
             controller,
@@ -218,6 +222,11 @@ pub(super) fn decode(
         200 => Ok(TriggerObservationCondition::DamagedPermanent(Box::new(
             super::decode_target_predicate(decoder)?,
         ))),
+        214 => Ok(TriggerObservationCondition::ActsOn(
+            decoder
+                .option(super::decode_target_predicate)?
+                .map(Box::new),
+        )),
         202 => Ok(TriggerObservationCondition::TargetedBy {
             spells_only: decoder.bool()?,
             controller: super::decode_trigger_controller_scope(decoder.u8()?)?,

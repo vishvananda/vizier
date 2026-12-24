@@ -259,7 +259,9 @@ pub fn lower_object(
         ir::ObjectRef::EventSubject
             if scope.event_is_source
                 && scope.event_subject.is_none()
-                && scope.observed_permanent.is_none() =>
+                && scope.observed_permanent.is_none_or(|observed| {
+                    observed == super::event_subject::ObservedPermanent::Other
+                }) =>
         {
             lower_object(lowering, scope, &ir::ObjectRef::Source)
         }
@@ -470,6 +472,9 @@ pub(super) fn scheduled(scope: &Scope, object: &ir::ObjectRef) -> Option<Registe
 pub(super) fn event_object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Register> {
     if matches!(object, ir::ObjectRef::EventSubject) {
         return super::event_subject::observed_object(scope);
+    }
+    if matches!(object, ir::ObjectRef::EventOther) {
+        return super::event_subject::second_object(scope);
     }
     let ir::ObjectRef::Damage(side) = object else {
         return None;

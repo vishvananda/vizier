@@ -1,6 +1,7 @@
 //! Acts of players at their observers, and the near misses that stay refused.
 use super::CompilePath;
 use crate::{PlayerAction, TriggerEventKind, TriggerSubject};
+use vizier_content_magic::ObjectAct;
 
 fn compile(type_line: &str, text: &str) -> Result<crate::CompiledCard, String> {
     let source = super::tests::probe_source(type_line, text);
@@ -107,12 +108,63 @@ fn a_body_reads_the_permanent_of_its_event() {
     }
 }
 
-/// No record names a Vehicle for a crew observer.
+/// Rules 701.3, 702.122, 702.154 and 702.171: an act of one object on
+/// another has one observer, which reads both objects.
 #[test]
-fn a_second_object_without_a_record_stays_refused() {
-    let text =
-        "Whenever this creature crews a Vehicle, that Vehicle gains haste until end of turn.";
-    assert!(compile("Creature — Goblin", text).is_err(), "{text}");
+fn an_act_of_one_object_on_another_has_an_observer() {
+    for (type_line, text, act) in [
+        (
+            "Creature — Pilot",
+            "Whenever this creature crews a Vehicle, that Vehicle gains haste until end of turn.",
+            ObjectAct::Crews,
+        ),
+        (
+            "Creature — Elemental",
+            "Whenever an Aura becomes attached to this creature, create a 1/1 green Saproling creature token.",
+            ObjectAct::BecomesAttached,
+        ),
+        (
+            "Artifact — Equipment",
+            "Whenever this Equipment becomes attached to a creature, tap that creature.",
+            ObjectAct::BecomesAttached,
+        ),
+        (
+            "Artifact — Equipment",
+            "Whenever this Equipment becomes unattached from a permanent, sacrifice that permanent.",
+            ObjectAct::BecomesUnattached,
+        ),
+        (
+            "Creature — Soldier",
+            "Whenever this creature enlists a creature, scry 2.",
+            ObjectAct::Enlists,
+        ),
+    ] {
+        let card = admitted(type_line, text);
+        let trigger = card.abilities[0].spec.trigger.as_ref().unwrap();
+        assert_eq!(trigger.event, TriggerEventKind::ObjectAct(act), "{text}");
+    }
+}
+
+/// No record names a creature that stations or mentors, and no test reads
+/// what an object that was unattached from last was.
+#[test]
+fn an_act_of_one_object_without_a_record_stays_refused() {
+    for (type_line, text) in [
+        (
+            "Artifact — Spacecraft",
+            "Whenever a creature stations this Spacecraft, you gain 1 life.",
+        ),
+        (
+            "Creature — Soldier",
+            "Whenever this creature mentors a creature, you gain 1 life.",
+        ),
+        (
+            "Artifact — Equipment",
+            "Whenever this Equipment becomes unattached from a creature, you gain 1 life.",
+        ),
+    ] {
+        assert!(compile(type_line, text).is_err(), "{text}");
+    }
 }
 
 /// Rule 701.23: the history counts the searches of each player this turn.

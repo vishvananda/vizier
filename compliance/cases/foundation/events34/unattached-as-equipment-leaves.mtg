@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events34.unattached_as_equipment_leaves";
+case = "A destroyed Grafted Wargear looks back and sacrifices its creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-unattach", "persistence:events34-unattached-as-equipment-leaves"];
+covers = ["603.10c", "701.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "c48cf069-eb20-4a61-b58c-b031ec22a5f0" as $gear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $gear ability printed 3 targeting $bears;
+  checkpoint;
+  A cast $shatter targeting $gear;
+  A pass priority;
+  B pass priority;
+}

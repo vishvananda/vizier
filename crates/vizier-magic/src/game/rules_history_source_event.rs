@@ -66,7 +66,10 @@ fn records_history(event: &MagicEventKind) -> bool {
             | PerformedKeywordAction::WinClash
             | PerformedKeywordAction::PayCumulativeUpkeep
             | PerformedKeywordAction::DeclineCumulativeUpkeep
-            | PerformedKeywordAction::BottomWhileScry => false,
+            | PerformedKeywordAction::BottomWhileScry
+            | PerformedKeywordAction::Crew
+            | PerformedKeywordAction::Saddle
+            | PerformedKeywordAction::Enlist => false,
         },
         MagicEventKind::Surveilled { requested, .. } => *requested > 0,
         MagicEventKind::DungeonProgressChanged { .. }

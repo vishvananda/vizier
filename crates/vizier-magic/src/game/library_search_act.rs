@@ -17,5 +17,6 @@ pub(super) const fn event(game: crate::state::GameInstanceId, player: PlayerId) 
         action: PerformedKeywordAction::SearchLibrary,
         amount: 0,
         object: None,
+        other: None,
     }
 }

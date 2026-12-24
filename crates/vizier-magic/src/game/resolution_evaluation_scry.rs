@@ -322,6 +322,7 @@ pub(super) fn apply_answer(
             action: PerformedKeywordAction::BottomWhileScry,
             amount: bottomed,
             object: None,
+            other: None,
         });
     }
     Ok(BoundaryPlan {
@@ -346,6 +347,7 @@ fn scried(engine: &MagicEngine, player: PlayerId, looked: usize) -> MagicEventKi
         action: PerformedKeywordAction::Scry,
         amount: u64::try_from(looked).unwrap_or(u64::MAX),
         object: None,
+        other: None,
     }
 }
 

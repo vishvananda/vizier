@@ -123,6 +123,13 @@ pub(super) fn hash(
             hash.tag(200);
             super::hash_target_predicate(hash, predicate);
         }
+        Some(crate::TriggerObservationCondition::ActsOn(predicate)) => {
+            hash.tag(214);
+            hash.bool(predicate.is_some());
+            if let Some(predicate) = predicate {
+                super::hash_target_predicate(hash, predicate);
+            }
+        }
         Some(crate::TriggerObservationCondition::TargetedBy {
             spells_only,
             controller,

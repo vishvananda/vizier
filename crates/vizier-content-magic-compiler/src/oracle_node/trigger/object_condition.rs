@@ -131,6 +131,7 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::LifeGain
         | TriggerEventKind::LifeChange
         | TriggerEventKind::PlayerAction(_)
+        | TriggerEventKind::ObjectAct(_)
         | TriggerEventKind::CountersPlaced(_)
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::DayNightChanged

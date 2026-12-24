@@ -67,6 +67,9 @@ pub enum TriggerObservationCondition {
         planeswalkers: bool,
         defenders: vizier_content_magic::AttackGroupDefenders,
     },
+    /// The second object of an act of one object on another: the source
+    /// without a predicate.
+    ActsOn(Option<Box<crate::TargetSpecPredicate>>),
     SourceHasKeyword(crate::GrantedKeyword),
     OnlyOnceEachTurn,
     /// The observed event is a player playing a card (rule 601.1a): every
@@ -140,6 +143,7 @@ impl TriggerObservationCondition {
             | Self::CardPlayedFromExile
             | Self::CardPlayedOutsideHand
             | Self::DamagedPermanent(_)
+            | Self::ActsOn(_)
             | Self::TargetedBy { .. } => Some(self),
         }
     }
@@ -206,6 +210,7 @@ impl TriggerObservationCondition {
             | Self::CardPlayedFromExile
             | Self::CardPlayedOutsideHand
             | Self::DamagedPermanent(_)
+            | Self::ActsOn(_)
             | Self::TargetedBy { .. } => None,
         }
     }
@@ -216,6 +221,8 @@ impl TriggerObservationCondition {
             Some(predicate)
         } else if let Some(Self::TargetedBy { spell, .. }) = self.observation() {
             spell.as_deref()
+        } else if let Some(Self::ActsOn(predicate)) = self.observation() {
+            predicate.as_deref()
         } else {
             None
         }
@@ -263,6 +270,7 @@ impl TriggerObservationCondition {
             | Self::CardPlayedFromExile
             | Self::CardPlayedOutsideHand
             | Self::DamagedPermanent(_)
+            | Self::ActsOn(_)
             | Self::TargetedBy { .. } => None,
         }
     }

@@ -1,0 +1,382 @@
+//! Observe each act of one object on another once, at its commit (rule
+//! 603.2): crew, saddle, enlist, attach and unattach.
+//!
+//! The act names a first and a second object. The trigger's subject and
+//! object filter describe the first one, and its observation condition the
+//! second one. A program that reads an object takes the second object, or the
+//! first one when the source is the second.
+//!
+//! An object that leaves the battlefield unattaches what it is attached to in
+//! the same change. A permanent that left so observes it from its last known
+//! information (rule 603.10c).
+//!
+//! Work for each committed event: one classification of the event, then one
+//! pass over the battlefield's abilities for the K acts of the event, only
+//! when an ability of the pack watches an act.
+
+use smallvec::SmallVec;
+use vizier_content_magic::{
+    AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, ObjectAct, TriggerEventKind,
+    TriggerObservationCondition, TriggerSubject,
+};
+use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::ValueType;
+
+use super::EngineFault;
+use super::query::RulesQuery;
+use super::query_environment::RulesEnvironment;
+use super::triggers::ObservedTrigger;
+use crate::CardPack;
+use crate::state::{
+    CommittedEvent, LastKnownState, MagicEventKind, MagicState, ObjectReference, ObjectRole,
+    PerformedKeywordAction, RelationEndpoint, RelationKind, RelationState, RulesSource, TypedValue,
+    ZoneChangeBatch, ZoneKind,
+};
+
+/// One act that the committed event completes.
+#[derive(Clone)]
+struct Act<'a> {
+    act: ObjectAct,
+    first: ObjectId,
+    second: ObjectId,
+    /// The first object as it was, if it left the battlefield with this act.
+    departed: Option<&'a LastKnownState>,
+    /// The second object as a program reads it.
+    second_reference: ObjectReference,
+}
+
+impl Act<'_> {
+    fn new(act: ObjectAct, first: ObjectId, second: ObjectId) -> Self {
+        Self {
+            act,
+            first,
+            second,
+            departed: None,
+            second_reference: ObjectReference::Live(second),
+        }
+    }
+}
+
+pub(super) fn collect(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    pack: &CardPack,
+    event: &CommittedEvent,
+    output: &mut Vec<ObservedTrigger>,
+    writes: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    // A position setup is not an act of the game.
+    if !pack.watches_object_acts()
+        || event.provenance.source == RulesSource::Rule(super::puzzle::SETUP_RULE)
+    {
+        return Ok(());
+    }
+    let acts = acts(&event.kind);
+    if acts.is_empty() {
+        return Ok(());
+    }
+    let query = queries
+        .for_flow(state, state.active_flow_address())
+        .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    let battlefield = query.location(ZoneKind::Battlefield, None);
+    for source in query.battlefield_ability_sources(battlefield) {
+        let Some(object) = query.object(*source) else {
+            continue;
+        };
+        let ObjectRole::Permanent(permanent) = &object.role else {
+            continue;
+        };
+        if permanent.phased_out {
+            continue;
+        }
+        let current = query
+            .current_characteristics_shared(*source)
+            .map_err(|_| EngineFault::Characteristics)?;
+        let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
+        for act in &acts {
+            for ability in super::combat_trigger_definitions::current_instances(
+                query,
+                *source,
+                TriggerEventKind::ObjectAct(act.act),
+                &current.abilities,
+            )? {
+                if !ability
+                    .active_zones
+                    .zones
+                    .contains(&AbilityZone::Battlefield)
+                    || !matches(query, ability, *source, controller, act)?
+                {
+                    continue;
+                }
+                let observer = (ability, ObjectReference::Live(*source), *source, controller);
+                push(query, observer, act, event, (output, writes))?;
+            }
+        }
+    }
+    // A permanent that left observes its own unattachment as it was.
+    for act in &acts {
+        let Some(departed) = act.departed else {
+            continue;
+        };
+        let characteristics = &departed.characteristics;
+        let Some(controller) = characteristics.controller else {
+            continue;
+        };
+        let kind = TriggerEventKind::ObjectAct(act.act);
+        for ability in characteristics
+            .abilities
+            .iter()
+            .filter_map(|id| pack.catalog().ability(*id))
+        {
+            let watches = ability.kind == AbilityKind::Triggered
+                && ability.traits.contains(&AbilityTrait::TriggeredAbility)
+                && ability.programs.resolution.is_some()
+                && ability.trigger.as_ref().is_some_and(|trigger| {
+                    trigger.observes(kind)
+                        && trigger.subject == TriggerSubject::Source
+                        && trigger.observation_condition.is_none()
+                });
+            if !watches {
+                continue;
+            }
+            let source = ObjectReference::LastKnown(departed.id);
+            let observer = (ability, source, act.first, controller);
+            push(query, observer, act, event, (output, writes))?;
+        }
+    }
+    Ok(())
+}
+
+fn push(
+    query: RulesQuery<'_>,
+    (ability, source, object, controller): (
+        &AbilityDefinition,
+        ObjectReference,
+        ObjectId,
+        PlayerId,
+    ),
+    act: &Act<'_>,
+    event: &CommittedEvent,
+    (output, writes): (&mut Vec<ObservedTrigger>, &mut Vec<MagicEventKind>),
+) -> Result<(), EngineFault> {
+    if !super::trigger_once_each_turn::event_holds(query, &source, controller, ability)? {
+        return Ok(());
+    }
+    let second_is_source = ability.trigger.as_ref().is_some_and(|trigger| {
+        trigger.observation_condition == Some(TriggerObservationCondition::ActsOn(None))
+    });
+    let captured = if reads_object(query.pack, ability) {
+        vec![TypedValue::Object(if second_is_source {
+            ObjectReference::Live(act.first)
+        } else {
+            act.second_reference.clone()
+        })]
+    } else {
+        Vec::new()
+    };
+    for _ in 0..super::trigger_once_each_turn::admit(query, object, ability, writes)? {
+        output.push(ObservedTrigger {
+            address: query.address(),
+            ability: ability.clone(),
+            source: source.clone(),
+            controller,
+            caused_by: event.sequence,
+            captured: captured.clone(),
+        });
+    }
+    Ok(())
+}
+
+/// Whether the resolution takes an object. The capture contract of the stored
+/// trigger asks the same question.
+pub(super) fn reads_object(pack: &CardPack, ability: &AbilityDefinition) -> bool {
+    ability
+        .programs
+        .resolution
+        .and_then(|program| pack.catalog().program(program))
+        .is_some_and(|program| {
+            program
+                .parameters
+                .iter()
+                .any(|parameter| parameter.value_type == ValueType::Object)
+        })
+}
+
+fn matches(
+    query: RulesQuery<'_>,
+    ability: &AbilityDefinition,
+    source: ObjectId,
+    controller: PlayerId,
+    act: &Act<'_>,
+) -> Result<bool, EngineFault> {
+    let trigger = ability
+        .trigger
+        .as_ref()
+        .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+    let subject = match trigger.subject {
+        TriggerSubject::Any => true,
+        TriggerSubject::Source => act.first == source,
+        TriggerSubject::AttachedObject => query.attached_object(source) == Some(act.first),
+        TriggerSubject::MatchingDamage(_)
+        | TriggerSubject::ControlledCreatureCombatDamage
+        | TriggerSubject::ControlledCreatureTokensCombatDamage
+        | TriggerSubject::ControlledEnchantedCreatureCombatDamage
+        | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+        | TriggerSubject::SimultaneousMatching
+        | TriggerSubject::EnteredTappedPermanent
+        | TriggerSubject::SourceOrMatching
+        | TriggerSubject::SourceCombatDamage
+        | TriggerSubject::TokenCreatedBySource
+        | TriggerSubject::DamageRecipientAttachedObject
+        | TriggerSubject::AttachedObjectMatching
+        | TriggerSubject::AttachedObjectCombatDamage
+        | TriggerSubject::AttachedCreatureCombatDamage
+        | TriggerSubject::AttachedCreatureDamage
+        | TriggerSubject::AttachedCombatDamageRecipient
+        | TriggerSubject::DamagedAttachedObject
+        | TriggerSubject::AttachedDamageRecipientObject
+        | TriggerSubject::DamagedBySourceThisTurn
+        | TriggerSubject::DamagedByAttachedSourceThisTurn
+        | TriggerSubject::EnchantedCreatureCombatDamage
+        | TriggerSubject::DamageRecipientSource
+        | TriggerSubject::DamageRecipientController
+        | TriggerSubject::LoneAttacker
+        | TriggerSubject::SourceWithTwoOtherAttackers
+        | TriggerSubject::SourceWithGreaterPowerAttacker
+        | TriggerSubject::SourceAttackingMostLifePlayer
+        | TriggerSubject::SourceAttackingAlone
+        | TriggerSubject::AttackerAgainstController
+        | TriggerSubject::AttacksAttachedPlayer
+        | TriggerSubject::AttacksAttachedOrSourcePlayer
+        | TriggerSubject::PlayerAttacksSourceController
+        | TriggerSubject::CombatAttacker
+        | TriggerSubject::CombatBlocker => {
+            return Err(EngineFault::TriggerConditionProgramUnhandled);
+        }
+    };
+    if !subject {
+        return Ok(false);
+    }
+    let holds = |filter, object: &ObjectReference| {
+        super::player_action_triggers::object_matches(
+            query,
+            (ability.id, source, controller),
+            filter,
+            object,
+        )
+    };
+    if let Some(filter) = trigger.object_filter.as_ref()
+        && !holds(filter, &ObjectReference::Live(act.first))?
+    {
+        return Ok(false);
+    }
+    match &trigger.observation_condition {
+        None => Ok(true),
+        Some(TriggerObservationCondition::ActsOn(None)) => Ok(act.second == source),
+        Some(TriggerObservationCondition::ActsOn(Some(filter))) => {
+            holds(filter, &act.second_reference)
+        }
+        Some(_) => Err(EngineFault::TriggerConditionProgramUnhandled),
+    }
+}
+
+fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
+    let mut acts = SmallVec::new();
+    match kind {
+        MagicEventKind::RelationCreated(relation) => {
+            acts.extend(
+                attachment(relation)
+                    .map(|(first, second)| Act::new(ObjectAct::BecomesAttached, first, second)),
+            );
+        }
+        MagicEventKind::RelationRemoved { before, .. } => {
+            acts.extend(
+                attachment(before)
+                    .map(|(first, second)| Act::new(ObjectAct::BecomesUnattached, first, second)),
+            );
+        }
+        MagicEventKind::ZoneChanged(batch) => moved(batch, &mut acts),
+        MagicEventKind::KeywordActionPerformed {
+            action,
+            object: Some(first),
+            other: Some(second),
+            ..
+        } => {
+            let act = match action {
+                PerformedKeywordAction::Crew => Some(ObjectAct::Crews),
+                PerformedKeywordAction::Saddle => Some(ObjectAct::Saddles),
+                PerformedKeywordAction::Enlist => Some(ObjectAct::Enlists),
+                PerformedKeywordAction::Scry
+                | PerformedKeywordAction::Proliferate
+                | PerformedKeywordAction::RollDie
+                | PerformedKeywordAction::RingTempts
+                | PerformedKeywordAction::SearchLibrary
+                | PerformedKeywordAction::ManifestDread
+                | PerformedKeywordAction::Clash
+                | PerformedKeywordAction::WinClash
+                | PerformedKeywordAction::PayCumulativeUpkeep
+                | PerformedKeywordAction::DeclineCumulativeUpkeep
+                | PerformedKeywordAction::BottomWhileScry => None,
+            };
+            acts.extend(act.map(|act| Act::new(act, *first, *second)));
+        }
+        _ => {}
+    }
+    acts
+}
+
+/// A move attaches what enters attached, and unattaches each end of an
+/// attachment whose object left (rule 701.3d). Work: the relations of the
+/// batch times its members.
+fn moved<'a>(batch: &'a ZoneChangeBatch, acts: &mut SmallVec<[Act<'a>; 2]>) {
+    acts.extend(
+        batch
+            .entry_attachment
+            .iter()
+            .filter_map(attachment)
+            .map(|(first, second)| Act::new(ObjectAct::BecomesAttached, first, second)),
+    );
+    let departed = |object: ObjectId| {
+        batch
+            .transitions
+            .iter()
+            .find(|transition| transition.old_object == object)
+            .map(|transition| &transition.last_known)
+    };
+    for change in &batch.relations {
+        let Some((first, second)) = attachment(&change.before) else {
+            continue;
+        };
+        if change.new_relation.is_some() {
+            continue;
+        }
+        let mut act = Act::new(ObjectAct::BecomesUnattached, first, second);
+        act.departed = departed(first);
+        if let Some(last_known) = departed(second) {
+            act.second_reference = ObjectReference::LastKnown(last_known.id);
+        }
+        acts.push(act);
+    }
+}
+
+fn attachment(relation: &RelationState) -> Option<(ObjectId, ObjectId)> {
+    match (relation.kind, relation.from, relation.to) {
+        (
+            RelationKind::Attachment,
+            RelationEndpoint::Object(first),
+            RelationEndpoint::Object(second),
+        ) => Some((first, second)),
+        (
+            RelationKind::Attachment
+            | RelationKind::Paired
+            | RelationKind::Protector
+            | RelationKind::Goad
+            | RelationKind::Creator
+            | RelationKind::CombatOpponent
+            | RelationKind::CombatBandmate
+            | RelationKind::CombatAttacking,
+            _,
+            _,
+        ) => None,
+    }
+}

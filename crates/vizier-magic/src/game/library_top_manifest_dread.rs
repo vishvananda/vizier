@@ -61,6 +61,7 @@ pub(super) fn finish(
         action: PerformedKeywordAction::ManifestDread,
         amount: 0,
         object: None,
+        other: None,
     };
     let before_zone_change_batches = (!manifested.is_empty())
         .then_some(manifested)

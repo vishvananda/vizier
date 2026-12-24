@@ -209,7 +209,8 @@ pub fn stores_player_on_request(
                 && matches!(subject, TriggerSubject::MatchingDamage(watch)
                     if watch.names_dealer_controller())
         }
-        TriggerEventKind::DayNightChanged
+        TriggerEventKind::ObjectAct(_)
+        | TriggerEventKind::DayNightChanged
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
         | TriggerEventKind::LastCounterRemoved(_)
@@ -349,6 +350,15 @@ fn listed_event_values(
             | TriggerSubject::CombatBlocker => NONE,
         },
         TriggerEventKind::LandPlayed => PLAYER,
+        // The observer keeps the other object of the act, or the first one
+        // when the source is the second, for a program that reads it.
+        TriggerEventKind::ObjectAct(_) => {
+            if captures.is_empty() {
+                OBJECT
+            } else {
+                NONE
+            }
+        }
         // The targeting observer keeps each permanent that it describes.
         TriggerEventKind::BecomesTarget
             if subject == TriggerSubject::Any && captures.is_empty() =>

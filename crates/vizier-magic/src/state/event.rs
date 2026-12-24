@@ -268,6 +268,12 @@ pub enum PerformedKeywordAction {
     DeclineCumulativeUpkeep,
     /// CR 701.22: a scry put one or more cards on the bottom.
     BottomWhileScry,
+    /// CR 702.122b: the object was tapped to crew the other one.
+    Crew,
+    /// CR 702.171c: the object was tapped to saddle the other one.
+    Saddle,
+    /// CR 702.154c: the object enlisted the other one.
+    Enlist,
 }
 
 impl PerformedKeywordAction {
@@ -285,6 +291,9 @@ impl PerformedKeywordAction {
             Self::PayCumulativeUpkeep => 9,
             Self::DeclineCumulativeUpkeep => 10,
             Self::BottomWhileScry => 11,
+            Self::Crew => 12,
+            Self::Saddle => 13,
+            Self::Enlist => 14,
         }
     }
 
@@ -302,6 +311,9 @@ impl PerformedKeywordAction {
             9 => Some(Self::PayCumulativeUpkeep),
             10 => Some(Self::DeclineCumulativeUpkeep),
             11 => Some(Self::BottomWhileScry),
+            12 => Some(Self::Crew),
+            13 => Some(Self::Saddle),
+            14 => Some(Self::Enlist),
             _ => None,
         }
     }
@@ -342,6 +354,9 @@ pub enum MagicEventKind {
         /// The permanent that the action is about, as for the payment of a
         /// cumulative upkeep.
         object: Option<ObjectId>,
+        /// The permanent that `object` acts on, for an act of one object on
+        /// another.
+        other: Option<ObjectId>,
     },
     /// A public instruction inspected hidden cards. Identities are disclosed
     /// only by the separate recipient-scoped knowledge event.

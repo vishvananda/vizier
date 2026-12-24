@@ -1123,6 +1123,13 @@ pub(super) fn validate_trigger(
         .then_some(())
         .ok_or(ArtifactError::InvalidReference);
     }
+    // The subject admission owns the act of one object on another.
+    if let crate::TriggerObservationCondition::ActsOn(_) = condition {
+        return (ability.kind == crate::AbilityKind::Triggered
+            && matches!(trigger.event, crate::TriggerEventKind::ObjectAct(_)))
+        .then_some(())
+        .ok_or(ArtifactError::InvalidReference);
+    }
     let crate::TriggerObservationCondition::PermanentSet(condition) = condition else {
         // A condition without an arm here has no admission, so no pack holds it.
         return Err(ArtifactError::InvalidReference);

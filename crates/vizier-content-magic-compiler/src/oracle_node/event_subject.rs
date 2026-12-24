@@ -388,6 +388,22 @@ impl ObservedPermanent {
     fn observed(trigger: &NodeTrigger, announcement: &ir::Announcement) -> Option<Self> {
         use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
         let spec = &trigger.spec;
+        // An act of one object on another keeps the other object, or the
+        // first one when the source is the second.
+        if matches!(spec.event, TriggerEventKind::ObjectAct(_)) {
+            let second = |spec: &crate::TriggerSpec| {
+                spec.observation_condition == Some(crate::TriggerObservationCondition::ActsOn(None))
+            };
+            let uniform = trigger.alternatives.iter().all(|other| {
+                matches!(other.event, TriggerEventKind::ObjectAct(_))
+                    && second(other) == second(spec)
+            });
+            return uniform.then_some(if second(spec) {
+                Self::Tapped
+            } else {
+                Self::Other
+            });
+        }
         let targeted_host = spec.event == TriggerEventKind::AttackersDeclared
             && spec.subject == TriggerSubject::AttachedObject;
         // The announced target and the permanent seen just before it
@@ -679,6 +695,13 @@ pub(super) fn observed_object(scope: &mut Scope) -> Option<vizier_rules::Registe
         return None;
     }
     Some(observed_parameter(scope, observed))
+}
+
+/// The second object of the event, where the body holds it as a reference
+/// that keeps last known information (rule 608.2h).
+pub(super) fn second_object(scope: &mut Scope) -> Option<vizier_rules::Register> {
+    let observed = scope.observed_permanent?;
+    (observed == ObservedPermanent::Other).then(|| observed_parameter(scope, observed))
 }
 
 /// Whether a reflexive trigger that this body creates can read the object of

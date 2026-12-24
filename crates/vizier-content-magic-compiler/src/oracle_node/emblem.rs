@@ -348,7 +348,8 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
         | TriggerEventKind::LifeGain
         | TriggerEventKind::SagaChapter(_)
         | TriggerEventKind::DungeonRoomEntered(_)
-        | TriggerEventKind::PlayerAction(_) => false,
+        | TriggerEventKind::PlayerAction(_)
+        | TriggerEventKind::ObjectAct(_) => false,
     };
     if !shape {
         return Some("emblem trigger filter");
@@ -403,6 +404,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             | TriggerObservationCondition::CountersBy(_)
             | TriggerObservationCondition::Exploited
             | TriggerObservationCondition::NotDeclaredAsAttacker
+            | TriggerObservationCondition::ActsOn(_)
             | TriggerObservationCondition::TargetedBy { .. } => false,
         });
     (!observed).then_some("emblem trigger observation")
@@ -432,6 +434,7 @@ fn uncollected(event: TriggerEventKind) -> Option<&'static str> {
             Some("emblem tap trigger")
         }
         TriggerEventKind::PlayerAction(_) => Some("emblem player action trigger"),
+        TriggerEventKind::ObjectAct(_) => Some("emblem object act trigger"),
         TriggerEventKind::SpellCopied => Some("emblem spell copy trigger"),
         TriggerEventKind::AbilityActivated => Some("emblem ability activation trigger"),
         TriggerEventKind::DayNightChanged

@@ -2,6 +2,7 @@ use super::super::in_flight::InFlightSubject;
 use super::{
     AdditionalCostPlan, MagicEngine, MagicEventKind, ObjectReference, PlayerId, StackChoices,
 };
+use crate::state::PerformedKeywordAction;
 use vizier_content_magic::TargetPredicate;
 use vizier_core::ObjectId;
 
@@ -264,6 +265,13 @@ pub(super) fn plan(
         &[],
         &mut mutations,
     )?;
+    append_acts(
+        engine,
+        player,
+        subject,
+        &choices.ordered_objects[..dynamic_count],
+        &mut mutations,
+    )?;
     let mut zone_change_batches = Vec::new();
     let mut locked_choices = choices.clone();
     engine.append_static_sacrifice_costs(
@@ -279,6 +287,47 @@ pub(super) fn plan(
         random_discards: Vec::new(),
         locked_choices,
     })
+}
+
+/// One act for each creature that pays the cost: it crews or saddles the
+/// source of the ability (rules 702.122b and 702.171c). A pack that watches no
+/// act of one object on another records none.
+fn append_acts(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+    creatures: &[ObjectReference],
+    mutations: &mut Vec<MagicEventKind>,
+) -> Option<()> {
+    use vizier_content_magic::TotalPowerCost;
+    if !engine.pack.watches_object_acts() {
+        return Some(());
+    }
+    let InFlightSubject::ActivatedAbility(activation) = subject else {
+        return Some(());
+    };
+    let action = match engine
+        .pack
+        .catalog()
+        .total_power_cost(engine.ability_for_subject(subject)?)?
+    {
+        TotalPowerCost::Crew(_) => PerformedKeywordAction::Crew,
+        TotalPowerCost::Saddle(_) => PerformedKeywordAction::Saddle,
+    };
+    for creature in creatures {
+        let ObjectReference::Live(creature) = creature else {
+            return None;
+        };
+        mutations.push(MagicEventKind::KeywordActionPerformed {
+            game: engine.state.active_game_id(),
+            player,
+            action,
+            amount: 0,
+            object: Some(*creature),
+            other: Some(activation.source),
+        });
+    }
+    Some(())
 }
 
 #[cfg(test)]

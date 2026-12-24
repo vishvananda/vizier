@@ -319,7 +319,10 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             | PerformedKeywordAction::WinClash
             | PerformedKeywordAction::PayCumulativeUpkeep
             | PerformedKeywordAction::DeclineCumulativeUpkeep
-            | PerformedKeywordAction::BottomWhileScry => {}
+            | PerformedKeywordAction::BottomWhileScry
+            | PerformedKeywordAction::Crew
+            | PerformedKeywordAction::Saddle
+            | PerformedKeywordAction::Enlist => {}
         }
     } else if let MagicEventKind::Surveilled {
         game,

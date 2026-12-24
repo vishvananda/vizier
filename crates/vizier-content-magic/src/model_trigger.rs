@@ -82,6 +82,53 @@ pub enum TriggerEventKind {
     /// A resolving mutating creature spell merges with the permanent (rule
     /// 702.140d).
     Mutates,
+    /// One object acts on another one, as both are committed (CR 603.2).
+    ObjectAct(ObjectAct),
+}
+
+/// The acts of one object on another that a trigger can watch. The first
+/// object is the one that the trigger's object filter and subject describe.
+/// The observation condition [`TriggerObservationCondition::ActsOn`]
+/// describes the second one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ObjectAct {
+    /// A creature is tapped to crew a Vehicle (CR 702.122b).
+    Crews,
+    /// A creature is tapped to saddle a permanent (CR 702.171c).
+    Saddles,
+    /// An attacking creature enlists a creature (CR 702.154c).
+    Enlists,
+    /// An object becomes attached to another one (CR 701.3a).
+    BecomesAttached,
+    /// An object stops being attached to another one (CR 701.3d). The
+    /// observer looks back (CR 603.10c).
+    BecomesUnattached,
+}
+
+impl ObjectAct {
+    pub const ALL: [Self; 5] = [
+        Self::Crews,
+        Self::Saddles,
+        Self::Enlists,
+        Self::BecomesAttached,
+        Self::BecomesUnattached,
+    ];
+
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Crews => 1,
+            Self::Saddles => 2,
+            Self::Enlists => 3,
+            Self::BecomesAttached => 4,
+            Self::BecomesUnattached => 5,
+        }
+    }
+
+    #[must_use]
+    pub fn from_tag(tag: u8) -> Option<Self> {
+        Self::ALL.into_iter().find(|act| act.tag() == tag)
+    }
 }
 
 /// The players whose attacks a grouped declaration watches.
@@ -412,6 +459,7 @@ impl TriggerEventKind {
             Self::SagaChapter(_) => 25,
             Self::DungeonRoomEntered(_) => 26,
             Self::PlayerAction(_) => 37,
+            Self::ObjectAct(_) => 62,
         }
     }
     pub fn hash_into(self, hash: &mut vizier_core::CanonicalHasher) {
@@ -432,6 +480,9 @@ impl TriggerEventKind {
         }
         if let Self::PlayerAction(action) = self {
             hash.tag(action.tag());
+        }
+        if let Self::ObjectAct(act) = self {
+            hash.tag(act.tag());
         }
     }
 }
@@ -985,6 +1036,9 @@ pub enum TriggerObservationCondition {
         controller: TriggerControllerScope,
         spell: Option<Box<crate::TargetPredicate>>,
     },
+    /// The second object of an act of one object on another: the source of
+    /// the ability when there is no predicate, else one that satisfies it.
+    ActsOn(Option<Box<crate::TargetPredicate>>),
 }
 
 impl TriggerObservationCondition {

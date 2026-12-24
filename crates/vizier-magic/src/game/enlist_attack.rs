@@ -6,7 +6,9 @@ use super::{
     CommandRejection, EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
     ObjectGroupChoiceKind,
 };
-use crate::state::{MagicEventKind, ObjectReference, ObjectRole, TypedValue, ZoneKind};
+use crate::state::{
+    MagicEventKind, ObjectReference, ObjectRole, PerformedKeywordAction, TypedValue, ZoneKind,
+};
 use vizier_content_magic::{AbilityDefinition, PermanentType};
 use vizier_core::ObjectId;
 
@@ -249,6 +251,19 @@ pub(super) fn append(
             after,
             tapped_by: engine.controller(source),
         });
+        // Rule 702.154c.
+        if engine.pack.watches_object_acts() {
+            mutations.push(MagicEventKind::KeywordActionPerformed {
+                game: engine.state.active_game_id(),
+                player: engine
+                    .controller(source)
+                    .ok_or(EngineFault::Characteristics)?,
+                action: PerformedKeywordAction::Enlist,
+                amount: 0,
+                object: Some(source),
+                other: Some(*object),
+            });
+        }
         observed.push(super::triggers::ObservedTrigger {
             address: engine.state.active_flow_address(),
             ability,

@@ -165,6 +165,7 @@ fn apply_answer(
         action: PerformedKeywordAction::Proliferate,
         amount: 0,
         object: None,
+        other: None,
     });
     request.remaining = request
         .remaining
