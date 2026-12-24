@@ -642,6 +642,10 @@ pub enum TriggerConditionDefinition {
     SourceNotSolved,
     /// How the entering object was cast (CR 400.7d).
     CastFact(crate::CastTest),
+    /// An intervening "if" as a program, beside an event condition that holds
+    /// the ability's condition program. It is tested as the ability would
+    /// trigger and again as it resolves (rule 603.4).
+    Program(crate::ProgramId),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1151,6 +1155,9 @@ impl TriggerDefinition {
                 || self.event == TriggerEventKind::PermanentTapped
                     && self.observation_condition
                         == Some(TriggerObservationCondition::NotDeclaredAsAttacker)
+                || (self.watches_counters() || self.event == TriggerEventKind::BecomesTarget)
+                    && self.observation_condition
+                        == Some(TriggerObservationCondition::FirstForObjectThisTurn)
                 || self.watches_counters()
                     && matches!(
                         self.observation_condition,

@@ -131,7 +131,13 @@ pub(in crate::game) fn collect_state_triggers(
                     trigger.intervening_condition.as_ref(),
                     trigger.condition_program,
                 ) {
-                    (None, Some(_), None) | (None, None, Some(_)) => {
+                    (None, Some(_), None)
+                    | (None, None, Some(_))
+                    | (
+                        None,
+                        Some(vizier_content_magic::TriggerConditionDefinition::Program(_)),
+                        Some(_),
+                    ) => {
                         // A state that needs a program is the event itself
                         // and is tested here; an intervening if is below.
                         let reference = ObjectReference::Live(*source);

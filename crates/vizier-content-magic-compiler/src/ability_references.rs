@@ -144,7 +144,8 @@ impl AbilitySpec {
                             | crate::TriggerConditionSpec::PermanentCountParity { .. }
                             | crate::TriggerConditionSpec::OpponentControlsMoreLands
                             | crate::TriggerConditionSpec::All(_)
-                            | crate::TriggerConditionSpec::AttachedObjectHasRelatedPermanent { .. } => Vec::new(),
+                            | crate::TriggerConditionSpec::AttachedObjectHasRelatedPermanent { .. }
+                            | crate::TriggerConditionSpec::Program(_) => Vec::new(),
                             crate::TriggerConditionSpec::MeldPartners => vec![PermanentType::Creature],
                             crate::TriggerConditionSpec::MatchingPermanentsExist { selector } => {
                                 selector.permanent_types.clone()
@@ -630,7 +631,8 @@ impl AbilitySpec {
                             | crate::TriggerConditionSpec::All(_)
                             | crate::TriggerConditionSpec::MatchingPermanentsExist { .. }
                             | crate::TriggerConditionSpec::AttachedObjectHasRelatedPermanent { .. }
-                            | crate::TriggerConditionSpec::MeldPartners,
+                            | crate::TriggerConditionSpec::MeldPartners
+                            | crate::TriggerConditionSpec::Program(_),
                         )
                         | None => None,
                     }),

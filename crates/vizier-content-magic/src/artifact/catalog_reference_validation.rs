@@ -194,6 +194,15 @@ pub(in crate::artifact) fn validate_catalog(
                 return Err(ArtifactError::InvalidReference);
             }
         }
+        if let Some(trigger) = &ability.trigger
+            && let Some(crate::TriggerConditionDefinition::Program(id)) =
+                trigger.intervening_condition
+            && !catalog
+                .program(id)
+                .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerCondition)
+        {
+            return Err(ArtifactError::InvalidReference);
+        }
         for contribution in &ability.static_contributions {
             permanent_condition::validate_static(catalog, ability, contribution)?;
             require_ids(

@@ -644,6 +644,15 @@ impl CatalogBuilder {
                         Ok(id)
                     })
                     .transpose()?;
+                let beside_event = crate::compiler_trigger_condition::beside_event(&ability.spec)
+                    .map(|condition| {
+                        let id = self.catalog.reserve_program_id(
+                            self.condition_program_start + self.deferred_condition_programs.len(),
+                        )?;
+                        self.deferred_condition_programs.push((id, condition));
+                        Ok::<_, CatalogError>(id)
+                    })
+                    .transpose()?;
                 let activation_cost = ability
                     .spec
                     .activation
@@ -698,6 +707,9 @@ impl CatalogBuilder {
                     self.catalog.registries(),
                 )?;
                 shape.programs.event_body = event_body;
+                if let (Some(id), Some(trigger)) = (beside_event, shape.trigger.as_mut()) {
+                    trigger.intervening_condition = Some(TriggerConditionDefinition::Program(id));
+                }
                 programs::push_cost_adjustment(&mut self.catalog, ability, &mut shape.activation)?;
                 if let Some(predicate) = &ability.activation_mana_colors_among {
                     let predicate = target_predicate(self.catalog.registries(), predicate)?;
@@ -1461,6 +1473,7 @@ fn trigger_definition(
                             | TriggerConditionSpec::EnteringCreatureGreaterPowerOrToughness
                             | TriggerConditionSpec::SourceToughnessAtMost(_)
                             | TriggerConditionSpec::DepartedObjectHadCounters
+                                | TriggerConditionSpec::Program(_)
                                 | TriggerConditionSpec::UniqueGreatestLifePlayerExists
                                 | TriggerConditionSpec::PermanentCountParity { .. }
                                 | TriggerConditionSpec::SourceControllerPermanentLeftBattlefieldThisTurn

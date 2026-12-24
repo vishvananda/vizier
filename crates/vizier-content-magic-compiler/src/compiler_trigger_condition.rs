@@ -17,7 +17,23 @@ pub(super) fn program(spec: &AbilitySpec) -> Option<Program> {
     {
         return Some(condition.clone());
     }
+    intervening(spec)
+}
+
+/// The program of an intervening "if" beside an event condition, which the
+/// condition program of the ability holds.
+pub(super) fn beside_event(spec: &AbilitySpec) -> Option<Program> {
+    spec.trigger
+        .as_ref()?
+        .observation_condition
+        .as_ref()
+        .and_then(crate::TriggerObservationCondition::event_condition)?;
+    intervening(spec)
+}
+
+fn intervening(spec: &AbilitySpec) -> Option<Program> {
     let conditions = match spec.trigger.as_ref()?.intervening_condition.as_ref()? {
+        TriggerConditionSpec::Program(program) => return Some((**program).clone()),
         TriggerConditionSpec::DepartedObjectHadCounters => {
             return Some(vizier_content_magic::departed_counter_condition_program());
         }

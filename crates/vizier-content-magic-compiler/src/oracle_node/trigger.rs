@@ -979,7 +979,6 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             moves::from_elsewhere(lowering, objects)
         }
         ir::EventSpec::Primitive { .. }
-        | ir::EventSpec::FirstForObjectEachTurn(..)
         | ir::EventSpec::FirstEachGame(..)
         | ir::EventSpec::Caused { .. }
         | ir::EventSpec::ZoneChangeFromElsewhere { .. }

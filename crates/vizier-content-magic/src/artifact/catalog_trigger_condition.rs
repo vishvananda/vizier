@@ -37,6 +37,11 @@ pub(super) fn encode(
     condition: &TriggerConditionDefinition,
 ) -> Result<(), ArtifactError> {
     match condition {
+        TriggerConditionDefinition::Program(program) => {
+            encoder.u8(28);
+            encode_id(encoder, *program);
+            Ok(())
+        }
         TriggerConditionDefinition::CastFact(test) => {
             encoder.u8(26);
             encoder.u16(test.code());
@@ -227,6 +232,7 @@ pub(super) fn decode(
                 .map(TriggerConditionDefinition::CastFact)
                 .ok_or(ArtifactError::InvalidReference)
         }
+        28 => Ok(TriggerConditionDefinition::Program(decode_id(decoder)?)),
         tag => Err(unknown("trigger intervening condition", tag)),
     }
 }

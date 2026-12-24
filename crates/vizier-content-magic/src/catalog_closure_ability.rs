@@ -88,6 +88,10 @@ pub(super) fn ability(value: &AbilityDefinition, add: &mut impl FnMut(Definition
         if let Some(id) = trigger.condition_program {
             add(DefinitionRow::Program(id));
         }
+        if let Some(crate::TriggerConditionDefinition::Program(id)) = trigger.intervening_condition
+        {
+            add(DefinitionRow::Program(id));
+        }
         for capture in &trigger.captures {
             capture_cost(*capture, add);
         }

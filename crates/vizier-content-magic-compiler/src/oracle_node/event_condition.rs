@@ -343,21 +343,7 @@ pub(super) fn restore(
     let Some(held) = held else {
         return Ok(());
     };
-    if let ir::Ability::Triggered {
-        event,
-        intervening_if,
-        limits,
-        ..
-    } = ability
-    {
-        // A trigger has one condition program.
-        if intervening_if.is_some() {
-            return Err(lowering.refuse(
-                "Ability",
-                ability,
-                NodeCapability::Engine("event condition beside an intervening \"if\""),
-            ));
-        }
+    if let ir::Ability::Triggered { event, limits, .. } = ability {
         // A use limit must be spent after the condition is tested. The tap
         // observer and the queue do so with the values of the event. Another
         // observer can test only a fact of the turn that needs none, which no

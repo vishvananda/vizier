@@ -5,6 +5,11 @@ pub(super) fn hash_trigger_condition(
     condition: Option<&crate::TriggerConditionDefinition>,
 ) {
     match condition {
+        Some(crate::TriggerConditionDefinition::Program(program)) => {
+            hash.bool(true);
+            hash.tag(28);
+            hash.u32(program.index());
+        }
         Some(crate::TriggerConditionDefinition::CastFact(test)) => {
             hash.bool(true);
             hash.tag(26);

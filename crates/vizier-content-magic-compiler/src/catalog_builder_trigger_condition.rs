@@ -83,6 +83,7 @@ fn trigger_condition_definition(
         | TriggerConditionSpec::EnteringCreatureGreaterPowerOrToughness
         | TriggerConditionSpec::UniqueGreatestLifePlayerExists
         | TriggerConditionSpec::MeldPartners
+        | TriggerConditionSpec::Program(_)
         | TriggerConditionSpec::PermanentCountParity { .. }
         | TriggerConditionSpec::SourceControllerPermanentLeftBattlefieldThisTurn
         | TriggerConditionSpec::SourceControllerCelebration

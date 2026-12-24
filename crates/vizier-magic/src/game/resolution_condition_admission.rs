@@ -31,8 +31,13 @@ pub(super) fn programs(definition: &AbilityDefinition) -> impl Iterator<Item = P
         .as_ref()
         .and_then(|activation| activation.cost_adjustment)
         .map(|adjustment| adjustment.program);
+    let beside = definition
+        .trigger
+        .as_ref()
+        .and_then(|trigger| crate::game::trigger_event_values::beside_program(trigger));
     statics
         .chain(trigger)
+        .chain(beside)
         .chain(adjustment)
         .chain(definition.programs.condition)
 }

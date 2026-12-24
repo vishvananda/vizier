@@ -51,6 +51,9 @@ pub enum TriggerConditionSpec {
     },
     AttachedObjectIsTapped,
     SourceAttackedOrBlockedThisCombat,
+    /// An intervening "if" as a program, beside an event condition that is the
+    /// ability's condition program.
+    Program(Box<vizier_rules::Program>),
     SourceNotRenowned,
     SourceTributeNotPaid,
     /// The printed condition and the source's unsolved designation both intervene.

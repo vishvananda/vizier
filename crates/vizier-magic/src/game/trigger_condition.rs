@@ -148,9 +148,29 @@ fn condition_program_holds(
     captured: &[crate::state::TypedValue],
     ability: vizier_content_magic::AbilityDefId,
 ) -> Result<bool, super::EngineFault> {
-    let Some(program) = trigger.condition_program else {
-        return Ok(true);
+    let of = |program| {
+        program_holds(
+            query, source, controller, trigger, captured, ability, program,
+        )
     };
+    // An intervening "if" beside an event condition is a second program.
+    if let Some(TriggerConditionDefinition::Program(beside)) = trigger.intervening_condition
+        && !of(beside)?
+    {
+        return Ok(false);
+    }
+    trigger.condition_program.map_or(Ok(true), of)
+}
+
+fn program_holds(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    controller: vizier_core::PlayerId,
+    trigger: &TriggerDefinition,
+    captured: &[crate::state::TypedValue],
+    ability: vizier_content_magic::AbilityDefId,
+    program: vizier_content_magic::ProgramId,
+) -> Result<bool, super::EngineFault> {
     let (program, verification) = query
         .pack
         .verified_program(program)
@@ -177,6 +197,8 @@ fn intervening_holds(
         return Ok(true);
     };
     match condition {
+        // A program condition is tested with the values of its event.
+        TriggerConditionDefinition::Program(_) => Ok(true),
         TriggerConditionDefinition::SourceHasNoCounter { counter } => Ok(
             super::source_counter_condition::holds(query, source, *counter),
         ),

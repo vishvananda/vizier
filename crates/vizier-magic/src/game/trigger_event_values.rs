@@ -32,6 +32,20 @@ pub(super) enum EventBinding<'a> {
     Missing,
 }
 
+/// The second condition program, of an intervening "if" beside an event
+/// condition.
+pub(super) fn beside_program(
+    trigger: &vizier_content_magic::TriggerDefinition,
+) -> Option<vizier_content_magic::ProgramId> {
+    if let Some(vizier_content_magic::TriggerConditionDefinition::Program(program)) =
+        trigger.intervening_condition
+    {
+        Some(program)
+    } else {
+        None
+    }
+}
+
 /// Whether the resolving program or the condition program names the player of
 /// the event. An observer stores that player only for such an ability,
 /// because an untagged program takes a stored player in the place of "you".
@@ -42,6 +56,10 @@ pub(super) fn names_event_player(catalog: &DefinitionCatalog, ability: &AbilityD
             .trigger
             .as_ref()
             .and_then(|trigger| trigger.condition_program),
+        ability
+            .trigger
+            .as_ref()
+            .and_then(|trigger| beside_program(trigger)),
     ]
     .into_iter()
     .flatten()

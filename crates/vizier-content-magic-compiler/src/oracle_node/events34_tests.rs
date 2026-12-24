@@ -209,3 +209,43 @@ fn the_first_time_an_object_is_concerned_has_an_observer() {
         admitted(type_line, text);
     }
 }
+
+/// Rule 603.4: an intervening "if" stays a test of its own beside an event
+/// condition.
+#[test]
+fn an_intervening_if_joins_an_event_condition() {
+    for (type_line, text) in [
+        (
+            "Creature — Human Noble",
+            "Whenever a creature attacks one of your opponents, if that player is the monarch, that creature gets +1/+1 until end of turn.",
+        ),
+        (
+            "Enchantment",
+            "When a player has no cards in hand, if this permanent is an enchantment, it becomes a 4/4 Crocodile creature.",
+        ),
+    ] {
+        let card = admitted(type_line, text);
+        let ability = &card.abilities[0];
+        assert!(ability.condition_program.is_some(), "{text}");
+        assert!(
+            matches!(
+                ability
+                    .spec
+                    .trigger
+                    .as_ref()
+                    .and_then(|trigger| trigger.intervening_condition.as_ref()),
+                Some(crate::TriggerConditionSpec::Program(_))
+            ),
+            "{text}"
+        );
+    }
+}
+
+/// Rule 603.2c: the first counters of a turn on each permanent of a group.
+#[test]
+fn a_first_time_observer_describes_its_permanents() {
+    admitted(
+        "Creature — Elemental",
+        "Whenever one or more +1/+1 counters are put on another permanent you control, if it's the first time +1/+1 counters have been put on that permanent this turn, put a +1/+1 counter on this creature.",
+    );
+}

@@ -269,9 +269,16 @@ fn compiled_node(
                         },
                     )
                     .map(|mut ability| {
-                        if condition.is_some() {
-                            debug_assert!(ability.condition_program.is_none());
-                            ability.condition_program.clone_from(&condition);
+                        // An event condition holds the condition program
+                        // already, so the intervening "if" goes beside it.
+                        if let Some(beside) = &condition {
+                            if ability.condition_program.is_none() {
+                                ability.condition_program = Some(beside.clone());
+                            } else if let Some(trigger) = ability.spec.trigger.as_mut() {
+                                trigger.intervening_condition = Some(
+                                    crate::TriggerConditionSpec::Program(Box::new(beside.clone())),
+                                );
+                            }
                         }
                         if ability.program.required_capabilities.contains(
                             &vizier_rules::Capability::CoreAction(

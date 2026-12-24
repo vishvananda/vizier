@@ -2,6 +2,11 @@ use super::{CanonicalHasher, hash_len, special};
 
 pub(super) fn hash(hash: &mut CanonicalHasher, condition: Option<&crate::TriggerConditionSpec>) {
     match condition {
+        Some(crate::TriggerConditionSpec::Program(program)) => {
+            hash.bool(true);
+            hash.tag(36);
+            super::hash_programs(hash, std::slice::from_ref(&**program));
+        }
         Some(crate::TriggerConditionSpec::CastFact(test)) => {
             hash.bool(true);
             hash.tag(34);
