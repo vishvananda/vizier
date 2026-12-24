@@ -107,3 +107,14 @@ fn a_search_takes_the_zones_of_another_player() {
     )
     .unwrap();
 }
+
+/// A search follows an earlier choice of the same resolution (rule 608.2c).
+#[test]
+fn a_search_follows_an_earlier_choice() {
+    for text in [
+        "Search your library for a basic land card and put it onto the battlefield tapped. Search your library and graveyard for a card named Nissa, Nature's Artisan, reveal it, put it into your hand, then shuffle.",
+        "Target opponent reveals their hand. You choose up to X nonland cards from it and exile them. For each card exiled this way, search that player's graveyard, hand, and library for any number of cards with the same name as that card and exile them. Then that player shuffles.",
+    ] {
+        compile("Sorcery", text).unwrap();
+    }
+}

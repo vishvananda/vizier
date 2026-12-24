@@ -1,7 +1,9 @@
 //! A selected library set survives suspension and enters simultaneously.
 use super::test_support::{Driver, assert_recipient_roots, node_fixture_pack, object_in};
 use crate::state::{MagicEventKind, ObjectRole, ZoneKind};
-use crate::{AbilityActivation, MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup};
+use crate::{
+    AbilityActivation, MagicCommand, MagicEngine, MagicOutcome, PuzzleCard, PuzzleSetup, Target,
+};
 use vizier_core::{MatchId, PlayerId};
 
 const PLAYER: PlayerId = PlayerId(1);
@@ -312,4 +314,69 @@ fn greater_tanuki_channels_from_the_hand_then_searches() {
     );
     assert_eq!(shuffles(&engine), 1);
     assert_recipient_roots(&engine);
+}
+
+/// A card of another player's hand is offered only as far as the searcher's
+/// view shows it (rules 701.23a and 400.2).
+#[test]
+fn a_searched_hand_card_that_the_view_does_not_show_is_refused() {
+    const HUNT: &str = "00000000-0000-4000-8000-00000000f815";
+    const HELD: &str = "00000000-0000-4000-8000-00000000f816";
+    const OPPONENT: PlayerId = PlayerId(2);
+    let hunt = serde_json::json!({"oracle_id": HUNT, "name": "Search Hunt", "layout": "normal", "mana_cost": "{0}", "type_line": "Sorcery", "oracle_text": "Exile target nonbasic land. Search its controller's graveyard, hand, and library for any number of cards with the same name as that land and exile them. Then that player shuffles.", "keywords": []});
+    let held = serde_json::json!({"oracle_id": HELD, "name": "Search Wastes", "layout": "normal", "type_line": "Land", "oracle_text": "{T}: Add {C}.", "keywords": []});
+    let pack = node_fixture_pack(&format!("{hunt}\n{held}"));
+    let card = |oracle: &str, owner, zone| PuzzleCard {
+        definition: pack.id_for_oracle(oracle).unwrap(),
+        owner,
+        zone,
+        tapped: false,
+        plus_one_counters: 0,
+        attached_to: None,
+    };
+    let mut engine = MagicEngine::new_puzzle(
+        MatchId([0xe3; 16]),
+        [0xe3; 32],
+        pack.clone(),
+        &PuzzleSetup {
+            life: [20, 20],
+            cards: vec![
+                card(HUNT, PLAYER, ZoneKind::Hand),
+                card(HELD, OPPONENT, ZoneKind::Battlefield),
+                card(HELD, OPPONENT, ZoneKind::Hand),
+            ],
+        },
+    )
+    .unwrap();
+    let mut driver = Driver::new();
+    let spell = object_in(&engine, Some(PLAYER), ZoneKind::Hand, HUNT);
+    let land = object_in(&engine, None, ZoneKind::Battlefield, HELD);
+    driver.cast_target(&mut engine, PLAYER, spell, Target::Object(land));
+    let decision = loop {
+        match driver.pass_holder(&mut engine) {
+            MagicOutcome::SuspendedObjectGroup(decision) => break decision,
+            MagicOutcome::Committed(_) => (),
+            other => panic!("expected search choice: {other:?}"),
+        }
+    };
+    assert_eq!(decision.candidates.len(), 1);
+    let graph = engine
+        .semantic_reference_graph(PLAYER)
+        .expect("searcher graph");
+    let root = |forged: &crate::SemanticReferenceGraph| {
+        MagicEngine::from_semantic_graph_with_bindings(
+            MatchId([0xe4; 16]),
+            [42; 32],
+            pack.clone(),
+            forged,
+            &crate::game::test_support::recipient_truth(&engine, &graph),
+        )
+    };
+    root(&graph).expect("the shown hand builds a root");
+    let mut hidden = graph.clone();
+    hidden.visible_other_hands.clear();
+    assert!(matches!(
+        root(&hidden),
+        Err(crate::SimulationError::InvalidObservation)
+    ));
 }

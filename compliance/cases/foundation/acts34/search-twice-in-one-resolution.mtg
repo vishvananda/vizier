@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.acts34.search_twice_in_one_resolution";
+case = "A second search finds a card after the first has put its card onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["701.23a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4 };
+  card oracle "b184d12d-41d8-4a74-99b1-8c7fced212f8" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; }
+    card oracle "5e2aff26-c9f0-4e4b-bc5e-b2cb46e04293" as $nissa { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; }
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$land];
+  A choose for $spell choice 0 = [$nissa];
+}

@@ -46,14 +46,13 @@ pub(super) fn lower(
             NodeCapability::Engine("constraint on a chosen set"),
         ));
     }
-    // A program holds one found set, and a repeated spell mode cannot resume
-    // a private choice.
+    // A repeated spell mode cannot resume a private choice, and a fixed
+    // search shape keeps the found set to itself.
     if scope.spell_mode
         || scope.object_choice.is_some()
         || scope.instruction_library.is_some()
         || scope.compound_search.is_some()
         || scope.search_single.is_some()
-        || !scope.selections.is_empty()
     {
         return Err(lowering.refuse("Operation", operation, UNRESUMABLE));
     }
