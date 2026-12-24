@@ -133,8 +133,10 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
      Do not wait for it with `sleep`; stop it and write the file again.
    **What readers send back most often** (wave 13: nearly each card that came back had one of these gaps). Look at this list before you write the proof line:
 
-   1. The **kind** of a card or permanent that a search, a choice or a sacrifice on resolution may take ("basic land", "creature card", "nonland", "with the same name"): put an object that does
-      not fit into the game, give it the variable name that is first in the alphabet (`$a0`), and answer with a number (`choice 0 = 1;`, or `[1]` for a list). Without the word the number takes `$a0`.
+   1. The **kind** of a card or permanent that a search, a choice or a sacrifice on resolution may take ("basic land", "creature card", "nonland", "with the same name"). For a **search of a library**: a short
+      case with a library in which **no** card fits, and each wrong card misses one part of the text. There is no `choose` line for the search, and `A.library.identity_epoch = 1;` shows the shuffle. For a
+      **choice** among permanents or among cards that were looked at: an object that does not fit has the variable name that is first in the alphabet (`$a0`), and the answer is a number (`choice 0 = 1;`,
+      or `[1]` for a list). Without the word the number takes `$a0`.
    2. The same for a **cost** ("sacrifice another creature"): one refused case with an object of another kind, one with `$card` itself.
    3. A **count** of permanents, cards or devotion needs a counted object that is no creature; "instant or sorcery" needs one of each. A count of one kind needs objects outside each word
       of the text, in a case that is one too few without them.
@@ -296,9 +298,10 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Becomes the color or **colors** of your choice": one line with the number of the color, then `true` for another color or `false` to stop, and so on.
 - A scry of 2 that keeps both cards: `= ordered [];`, then one line with the card that shall be on top.
 - "Look at the top N cards, then put them back in any order" (Spire Owl): one line for each card from the top down, without a line for the last card.
-- **The kind of card that a search may find** ("a basic land card", "up to X creature cards"): a card of another kind that merely stays in the library proves nothing, the reader returns it. Give this card
-  the first name in the alphabet (`$a0`) and answer with a number: `choice 0 = 1;`, or `choice 0 = [1];` for a search of "up to N" or "for each". The fact that the right card moved proves the kind.
-  The same for "you may put one of those cards ... if it has the same name as a permanent" and "a black card from among them". Cards from a hand that were drawn during the script do not follow the alphabet: let only one card of the hand fit.
+- **The kind of card that a search may find** ("a basic land card", "up to X creature cards"): a card of another kind that merely stays in the library proves nothing, the reader returns it. Write a second case with a
+  library in which no card fits (the end of this section says how). A number as the answer is not safe in a search.
+- "You may put one of those cards ... if it has the same name as a permanent", "a black card from among them" (cards that were looked at, no search): give the wrong card the first name in the alphabet (`$a0`) and answer
+  with a number (`choice 0 = 1;`, or `[1]` for a list). Cards from a hand that were drawn during the script do not follow the alphabet: let only one card of the hand fit.
 - Several searched cards "on top" ("then shuffle and put those cards on top in any order"): two lines, first `= [$a, $b, $c];` for the search, then
   `= ordered [$a, $b, $c];` for the order; the first one named is the top card. Several cards that go to the **graveyard** by one choice ("search for any number ... and put them into
   your graveyard") take one line with `ordered [$x, $y]`; a plain list is refused ("object-group ordering does not match the request").
@@ -391,7 +394,6 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   A paragraph that only gives the ability ("As long as ..., this creature has "{T}: ..."") may take the number itself: Mul Daya Channelers uses `printed 3`. Run a **legal**
   case with the number first, because an illegal case with a wrong number is refused too. Ghired, Mirror of the Wilds and Trazyn the Infinite use `printed 1` too.
 - Unleash: the answer is a number, `choice 0 = 1;` with the counter and `choice 0 = 0;` without it.
-- Exploit: show one time that the player declines (`choice 0 = [];`), and nothing happens.
 - "During your turn ..." and other effects that go on and off: show both in **one** case (attack with the bonus, then the turn of B). A case that shows only "off" passes
   without the text (`C1-blank`).
 - A case whose point is that a player cannot pay (a cost reduction that does not apply; the card itself as the payment for "sacrifice **another** creature"): write `cannot pay` in its proof line, else `C5-payment` rejects it.
@@ -471,7 +473,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - An empty last attack or a "nothing happens" end step draws `C3-action`: let the script go on to the next draw step and state the drawn card.
 - "You may tap two untapped creatures. If you do", "unless that player sacrifices it": first `choice 0 = true` or `false`. If only one object fits, no second line follows.
 - An upper limit of a choice ("a spell with mana value X or less from your hand", "a card with power 2 or less"): declining proves nothing. **The numbers of the offer follow the alphabet of the
-  names**, on the battlefield and in a look at the top cards; the order in the state or in the library has no effect. In a search for a kind of card this is not certain. Give each object **outside** the limit a name that comes
+  names**, on the battlefield and in a look at the top cards; the order in the state or in the library has no effect. In a search for a kind of card this is not certain. In a choice of several cards with a limit on their **total** mana value (*Smelting Vat*) the numbers start with the top card of the library. Give each object **outside** the limit a name that comes
   first (`$a_big`), the right one a later name (`$b_small`), and answer `choice 0 = 1;`. The fact that `$b_small` moved proves the limit. This does not work for the target of a trigger: write an illegal case that names the bad target, with a short legal partner.
 - "+X/+0, where X is this creature's power": give the creature another power than printed (a +1/+1 counter), else a fixed number passes too.
 - "You may tap any number of untapped creatures you control. If you do": `choice 0 = true;` and then `choice 0 = [$x, $y];`.
@@ -614,7 +616,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - Evoke: also the normal cast names its mode: `A cast $card choosing { mode_group 1 = [mode 1]; };`. `[mode 2]` pays the evoke cost (Mournwhelk, Aethersnipe). Offspring is the same: `[mode 2]` pays it (Iridescent Vinelasher).
 - Extort: cast with `hold`, two passes, then `A payment activate $swamp; A payment commit;` or `A payment cancel;`. Without `hold` the engine can pay by itself, and your payment line belongs to something else (Life Insurance).
 - Enlist: `A attack [$card] at B hold;`, then `A choose for $card choice 0 = [$helper];`, a list (Balduvian Berserker).
-- Web-slinging: `A cast $card choosing { mode_group 1 = [mode 7021882]; sacrifice = $tapped; };` names the tapped creature that goes back. `mode 2` is refused.
+- Web-slinging: `A cast $card choosing { mode_group 1 = [mode 7021882]; sacrifice = $tapped; };` names the tapped creature that goes back. `mode 2` is refused; `mode 7021881` is the normal cost.
 - Venture as a trigger: first the two passes that resolve the trigger, then `choice 0 = dungeon "Tomb of Annihilation";`. A room with only one way out still needs its `choose` line.
 - Waterbend in a cast: the plain `cast` taps creatures and artifacts by itself. `A payment activate $creature;` is refused when declared mana pays too (*Water Whip*). With a declared pool: one
   `A payment spend colorless;` for each mana, the creatures, then `A payment commit;`.
@@ -655,7 +657,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Pay any amount of life" (*Necrodominance*): the number is the answer itself, `A choose for $card choice 0 = 4;` pays 4 life.
 - "Remove all +1/+1 counters" as a cost is `variable x = N` with the number of counters. After "you may remove a counter" the engine also asks for the kind: a bare word such as `charge`.
 - A discard of two cards with a condition (*Alpharael, Dreaming Acolyte*: "unless you discard an artifact card") asks `false` first and then one card at a time, in two lines.
-- Web-slinging is `mode_group 1 = [mode 7021882]`; the normal cost of such a card is `mode 7021881`. A "may" that ends a list of instructions (*Elven Passage*: "you may behold an Elf") asks `true` first and then for the object in `choice 0`.
+- A "may" that ends a list of instructions (*Elven Passage*: "you may behold an Elf") asks `true` first and then for the object in `choice 0`.
 - "That player's graveyard", "an opponent's graveyard", "creature that player controls": add a refused case with an own card or permanent, and a legal partner. "Up to one target" and "up to N target": add a refused case with one target too many.
 - Flying needs a refused block by a creature without flying and a legal partner. "Add two mana of any one color": a spell with two different colors is refused.
 - A kicker with "and/or" is `choosing { choice 0 = true; choice 1 = false; }`. A new target for a copy is `A choose for $created_ability_1 choice 0 = $two;`. Turning a morph creature up with a "when turned face up" target needs a `choose` line after it.
@@ -836,6 +838,9 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Unless you pay {R}{R} or 2 life" and other costs with an "or": `choice 0 = 1`, `2`, and the number after the last one declines.
 - One single card to the bottom of a library still needs `ordered [$x]`.
 - "Put two cards from your hand on top of your library in any order" (*Hidetsugu and Kairi*): one line with the list, then one with `ordered [...]`.
+- "Reveal X white cards", "sacrifice one or more artifacts" as a cost (*Martyr of Frost*, *Radiant Lotus*): `choosing { variable x = N; sacrifice = $a; sacrifice = $b; }`, one line for each object.
+- "You may change the target": no yes or no. The answer is the new target, and `A cancel decision;` declines.
+- A mana source that is a target, or that will be sacrificed, can also pay the cost and then hides it (`C6-spare`): start it with `tapped = true;`.
 - "You may pay {X}. X can't be greater than ..." (*Mortarion*, *Shanna, Purifying Blade*): no number is asked. The payment lines come at once, and the mana that is paid is X. In the refused case one more land pays, the refused action is
   `A payment commit;`, and the proof line says that the player cannot pay this X. `A payment cancel;` declines.
 - A Saga chapter with a target asks for it as soon as the lore counter is there: one pair of passes less than for a chapter without a target.
@@ -859,7 +864,7 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 **Forms of older cards and of rare keywords** (all of them stand in accepted cases)
 
 - Clash: `choice 0 = [$top];` puts the revealed card on the bottom, `choice 0 = [];` leaves it on top. One line for each player.
-- Exploit: `choice 0 = $x;`, or `[]` to sacrifice nothing. Fabricate and endure: `true` puts the counters, `false` makes the token. Station: `choosing { sacrifice = $crew; }`. Blight as a cost: `choosing { sacrifice = $creature; }`.
+- Exploit: `choice 0 = $x;`, or `[]` to sacrifice nothing. Show one time that the player declines and nothing happens. Fabricate and endure: `true` puts the counters, `false` makes the token. Station: `choosing { sacrifice = $crew; }`. Blight as a cost: `choosing { sacrifice = $creature; }`.
 - Freerunning: `mode_group 1 = [mode 2]` pays the freerunning cost. The refused partner is an attack by a creature that is no Assassin.
 - "You may choose not to untap": `choice 0 = tap;` keeps it tapped, `choice 0 = untap;` untaps it.
 - "Choose a number between 0 and 7", "put up to X counters", "create up to N tokens": `choice 0 = N;` is the number itself. `cancel decision;` declines a "you may choose". (Only "remove up to N counters" may have a list that starts with zero.)
@@ -1076,7 +1081,7 @@ line, each parked case with one sentence, each skip, each changed fact, and what
 - A dungeon: `hold`, two passes, `= dungeon "Tomb of Annihilation"`, two passes. A room with one next room still asks `choice 0 = 0`. The Oubliette takes lists with one item. Kill a Goblin token before the end, so that the number of the last token is not open.
 - **Unearth**: after an attack the exile at the end step needs two more pairs of passes, a trigger from it a third pair. **Myriad** and **mobilize** tokens are gone after the end of combat or at the end step.
 - **First strike** needs one more pair of passes. **Sunburst** and X: pay by hand from named lands.
-- An **Adventure** creature cast from the hand names its mode: `mode_group 1 = [mode 1]`. **Web-slinging**: `mode_group 1 = [mode 7021882]; sacrifice = $x;`.
+- An **Adventure** creature cast from the hand names its mode: `mode_group 1 = [mode 1]`.
 - `A cancel decision;` declines an optional sacrifice only after `cast ... hold` and the passes.
 - "A flying, lifelink or +1/+1 counter of your choice" is 1, 2, 3 in the printed order.
 - Turning a card face up whose trigger has **no** target needs `hold`. An ability that a card gives itself is `printed 1` if the card prints only keywords, else the next number.
