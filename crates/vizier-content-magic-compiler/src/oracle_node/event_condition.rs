@@ -186,7 +186,10 @@ fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> 
         })
         // The attached and paired attack observers do not test a program.
         && (spec.event != TriggerEventKind::AttackersDeclared
-            || matches!(spec.subject, TriggerSubject::Source | TriggerSubject::Any));
+            || matches!(
+                spec.subject,
+                TriggerSubject::Source | TriggerSubject::Any | TriggerSubject::SimultaneousMatching
+            ));
     if !observed {
         return Err(lowering.refuse(
             "EventSpec",
@@ -208,7 +211,6 @@ fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> 
                     | TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
                     | TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
                     | TriggerObservationCondition::DeclaredAttackers { .. }
-                    | TriggerObservationCondition::AttackGroup { .. }
                     | TriggerObservationCondition::CounterTotalReaches(_)
                     | TriggerObservationCondition::LeavesWithoutDying
                     | TriggerObservationCondition::OriginNotBattlefield
