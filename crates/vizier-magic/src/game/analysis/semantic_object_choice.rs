@@ -249,15 +249,14 @@ fn inspected_candidates(
             .flatten()
         })
         .or_else(|| {
-            (chosen.is_empty()
-                && !offered_library_cards(engine, decision_player).is_empty())
-            .then(|| {
-                crate::game::resolution_evaluation::draw_cast::current_candidates(
-                    engine,
-                    subject_object,
-                )
-            })
-            .flatten()
+            (chosen.is_empty() && !offered_library_cards(engine, decision_player).is_empty())
+                .then(|| {
+                    crate::game::resolution_evaluation::draw_cast::current_candidates(
+                        engine,
+                        subject_object,
+                    )
+                })
+                .flatten()
         })
         .or_else(|| {
             (chosen.is_empty()
@@ -270,10 +269,7 @@ fn inspected_candidates(
 
 /// The cards in a library that the waiting offer of this player can take or
 /// leave.
-fn offered_library_cards(
-    engine: &MagicEngine,
-    player: vizier_core::PlayerId,
-) -> Vec<ObjectId> {
+fn offered_library_cards(engine: &MagicEngine, player: vizier_core::PlayerId) -> Vec<ObjectId> {
     let query = engine.rules_query();
     crate::game::resolution_evaluation::draw_cast::instruction(engine)
         .filter(|request| request.offer.is_some() && request.player == player)
@@ -285,9 +281,7 @@ fn offered_library_cards(
                 .filter(|card| {
                     query
                         .object(*card)
-                        .and_then(|state| {
-                            query.active_game().regions.get(state.location.region)
-                        })
+                        .and_then(|state| query.active_game().regions.get(state.location.region))
                         .is_some_and(|region| region.kind == ZoneKind::Library)
                 })
                 .collect()

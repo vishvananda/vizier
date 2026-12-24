@@ -408,7 +408,12 @@ impl MagicEngine {
             .iter()
             .map(std::ops::Deref::deref)
             .enumerate()
-            .chain(graph.zones.iter().flat_map(|zone| zone.cards.iter().enumerate()))
+            .chain(
+                graph
+                    .zones
+                    .iter()
+                    .flat_map(|zone| zone.cards.iter().enumerate()),
+            )
             .filter(|(_, row)| is_token(row))
             .collect::<Vec<_>>();
         let rows = battlefield

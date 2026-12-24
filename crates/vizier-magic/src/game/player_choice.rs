@@ -155,11 +155,11 @@ impl MagicEngine {
             else {
                 return faulted(EngineFault::DecisionRouting);
             };
-            let record =
-                match super::battle::protector_record(&self.state, choice.battle, selected) {
-                    Ok(record) => record,
-                    Err(fault) => return faulted(fault),
-                };
+            let record = match super::battle::protector_record(&self.state, choice.battle, selected)
+            {
+                Ok(record) => record,
+                Err(fault) => return faulted(fault),
+            };
             let suspended = self.in_flight.take();
             let outcome = self.commit(
                 meta,

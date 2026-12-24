@@ -4,10 +4,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
-    AnalysisHandle, CardDefId, MagicEngine, MagicEventKind, ObjectId, PlayerId,
-    RegionPlacement, RootBinder, Row, SemanticEffectBinder, SemanticIncarnation,
-    SemanticObjectState, SemanticReferenceGraph, SemanticRootHypothesis, SemanticSetup,
-    SimulationError, ZoneChangeRequest, ZoneKind, announce, announce_trigger, histories, resolving,
+    AnalysisHandle, CardDefId, MagicEngine, MagicEventKind, ObjectId, PlayerId, RegionPlacement,
+    RootBinder, Row, SemanticEffectBinder, SemanticIncarnation, SemanticObjectState,
+    SemanticReferenceGraph, SemanticRootHypothesis, SemanticSetup, SimulationError,
+    ZoneChangeRequest, ZoneKind, announce, announce_trigger, histories, resolving,
     root_designations, setup_error,
 };
 use crate::{SemanticHiddenCardSlot, SemanticPastIncarnationHandle, SemanticSnapshotIdentity};
@@ -383,7 +383,9 @@ pub(super) fn token_object<H>(
     };
     // A token in another zone is not a permanent (rule 704.5d).
     let location = locations.location(&row.location)?;
-    let role = super::super::retained_construction::reconstruct_object_role(engine, row, None, location, None, binder, None)?;
+    let role = super::super::retained_construction::reconstruct_object_role(
+        engine, row, None, location, None, binder, None,
+    )?;
     let id = engine
         .state
         .objects()
