@@ -100,9 +100,10 @@ pub(super) fn divided_bounds(count: &ir::Count, total: &ir::Expr) -> Option<(u16
 }
 
 /// Whether the total is a number that the game counts, over a group that
-/// only the total bounds.
+/// only the total bounds. The announcement itself knows X plus a number.
 pub(super) fn counted_total(count: &ir::Count, total: &ir::Expr) -> bool {
     !matches!(total, ir::Expr::Constant(_) | ir::Expr::AnnouncedX)
+        && divided_bounds(count, total).is_none()
         && (matches!(count, ir::Count::AnyNumber)
             || matches!(count, ir::Count::UpTo(maximum)
                 if format!("{maximum:?}") == format!("{total:?}")))
