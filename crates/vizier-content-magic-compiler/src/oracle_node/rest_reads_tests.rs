@@ -57,18 +57,19 @@ fn an_absent_player_or_recipient_is_named() {
 }
 
 /// A card name chosen as the ability resolves is a value of the predicate
-/// (rules 201.2 and 608.2d). A restricted choice is not checked there.
+/// (rules 201.2 and 608.2d), with any printed restriction of the names.
 #[test]
 fn a_resolution_chooses_the_card_name_that_a_filter_reads() {
-    lowers(&[(
-        "Instant",
-        "Choose a card name, then target player mills a card. If a card with the chosen name was milled this way, you draw two cards. Otherwise, you draw a card.",
-    )]);
-    names(
-        "Sorcery",
-        "Choose a nonland card name. Target player reveals their hand. That player discards a card with that name. If they can't, you draw a card.",
-        "restricted or later card name choice during a resolution",
-    );
+    lowers(&[
+        (
+            "Instant",
+            "Choose a card name, then target player mills a card. If a card with the chosen name was milled this way, you draw two cards. Otherwise, you draw a card.",
+        ),
+        (
+            "Sorcery",
+            "Choose a nonland card name. Target player reveals their hand. That player discards a card with that name. If they can't, you draw a card.",
+        ),
+    ]);
 }
 
 /// The faces of a card and the symbols of its printed cost are facts of the

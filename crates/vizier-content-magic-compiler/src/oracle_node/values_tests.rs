@@ -159,7 +159,7 @@ fn a_choice_that_the_engine_cannot_ask_or_apply_names_the_gap() {
     );
     refuses(
         "Instant",
-        "Choose a creature type other than Wall. Creatures of the chosen type get +1/+1 until end of turn.",
+        "Choose a creature type other than Goblin. Creatures of the chosen type get +1/+1 until end of turn.",
         "creature type choice that leaves out a type",
     );
 }

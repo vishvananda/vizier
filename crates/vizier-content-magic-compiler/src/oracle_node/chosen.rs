@@ -79,8 +79,10 @@ pub(crate) fn word_roles(changes: &[ir::Change], domain: TextWordDomain) -> bool
 #[derive(Debug)]
 pub(super) enum Choice {
     /// A card name, which only a filter of this resolution reads.
-    CardName,
-    CreatureType,
+    CardName(crate::NameRestriction),
+    CreatureType {
+        except_wall: bool,
+    },
     Keyword(Vec<crate::GrantedKeyword>),
     Filter(Vec<ir::ObjectSet>),
     Color,
@@ -91,12 +93,22 @@ pub(super) enum Choice {
     Complete(Box<NodeBody>),
 }
 
+/// Whether the one value that the choice leaves out is the creature type Wall.
+pub(super) fn leaves_out_wall(terms: &ir::ChoiceTerms) -> bool {
+    matches!(terms.except.as_slice(), [ir::Operand::Vocabulary { family, form }]
+        if family == "CreatureType" && form == "Wall")
+}
+
 pub(crate) fn public_controller(choosers: &ir::PlayerSet, terms: &ir::ChoiceTerms) -> bool {
+    terms.except.is_empty() && chooses_publicly(choosers, terms)
+}
+
+/// A public choice of the controller, whatever values it leaves out.
+fn chooses_publicly(choosers: &ir::PlayerSet, terms: &ir::ChoiceTerms) -> bool {
     matches!(
         choosers,
         ir::PlayerSet::One(ir::PlayerRef::AbilityController)
-    ) && terms.except.is_empty()
-        && !terms.secret
+    ) && !terms.secret
         && !terms.unchosen
         && !terms.random
 }
@@ -235,15 +247,21 @@ pub(super) fn bind(
     let refuse = |lowering: &mut Lowering| {
         lowering.refuse("Operation", operation, NodeCapability::Engine(gap))
     };
-    // `CreatureTypeOptions` takes no operand, so it offers every type.
-    if kind == ir::ValueKind::CreatureType && !terms.except.is_empty() {
+    // Wall is the only creature type that the engine can leave out.
+    let except_wall = kind == ir::ValueKind::CreatureType && leaves_out_wall(terms);
+    if kind == ir::ValueKind::CreatureType && !terms.except.is_empty() && !except_wall {
         return Err(lowering.refuse(
             "Operation",
             operation,
             NodeCapability::Engine("creature type choice that leaves out a type"),
         ));
     }
-    if !public_controller(choosers, terms)
+    let allowed = if except_wall {
+        chooses_publicly(choosers, terms)
+    } else {
+        public_controller(choosers, terms)
+    };
+    if !allowed
         || terms.ordered
         || scope.choice.is_some()
         || scope.extent != Extent::Step
@@ -296,15 +314,15 @@ pub(super) fn bind(
             Choice::ActivatedLandType(value)
         } else if matches!(kind, ir::ValueKind::CardName | ir::ValueKind::Name)
             && one
-            && any_card_name(options)
+            && let Some(restriction) = named_cards(options)
         {
-            Choice::CardName
+            Choice::CardName(restriction)
         } else if matches!(kind, ir::ValueKind::CreatureType)
             && one
             && options.is_empty()
             && scope.resolution != Resolution::Triggered
         {
-            Choice::CreatureType
+            Choice::CreatureType { except_wall }
         } else if kind == ir::ValueKind::Filter
             && one
             && scope.resolution == Resolution::Spell
@@ -622,7 +640,7 @@ pub(super) fn open_for_creation(scope: &mut Scope, effect: &Effect<'_>) -> bool 
         }
         // The filters ask for the type as they are lowered. A change of type
         // asks for it here.
-        Some(Choice::CreatureType) => {
+        Some(Choice::CreatureType { .. }) => {
             let changes_type = effect.changes.iter().any(|change| {
                 matches!(
                     change,
@@ -668,7 +686,7 @@ pub(super) fn open_for_creation(scope: &mut Scope, effect: &Effect<'_>) -> bool 
             | Choice::LandType
             | Choice::ActivatedLandType(_)
             | Choice::Number(..)
-            | Choice::CardName
+            | Choice::CardName(_)
             | Choice::Complete(_),
         )
         | None => false,
@@ -800,7 +818,7 @@ pub(super) fn consume(
             keyword_modes(lowering, operation, effect, keywords)?
         }
         (
-            Some(Choice::CreatureType),
+            Some(Choice::CreatureType { .. }),
             Resolution::Activated,
             Duration::EndOfTurn,
             [
@@ -824,7 +842,7 @@ pub(super) fn consume(
                 return Err(invalid(lowering));
             }
         }
-        (Some(Choice::CreatureType), Resolution::Spell, Duration::EndOfTurn, _)
+        (Some(Choice::CreatureType { .. }), Resolution::Spell, Duration::EndOfTurn, _)
             if unannounced
                 && matches!(objects, S::Zone {
                 scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
@@ -1038,22 +1056,24 @@ fn keyword_modes(
 
 /// Whether the choice admits every card name. The answer of a restricted
 /// choice is not checked during a resolution.
-fn any_card_name(options: &[ir::Operand]) -> bool {
+/// The cards whose names the choice admits, or nothing for a restriction
+/// that no choice checks.
+fn named_cards(options: &[ir::Operand]) -> Option<crate::NameRestriction> {
     match options {
-        [] => true,
-        [cards] => super::name_choice::restriction(cards) == Some(crate::NameRestriction::Any),
-        [_, _, ..] => false,
+        [] => Some(crate::NameRestriction::Any),
+        [cards] => super::name_choice::restriction(cards),
+        [_, _, ..] => None,
     }
 }
 
 /// What the engine lacks to apply a chosen value to this effect.
 fn unapplied(scope: &Scope) -> &'static str {
     match scope.choice {
-        Some(Choice::CardName) => "effect beside a chosen card name",
+        Some(Choice::CardName(_)) => "effect beside a chosen card name",
         Some(Choice::Keyword(_)) => "chosen ability after another instruction",
         Some(Choice::Color) => "one chosen color for this effect in this position",
         Some(Choice::Colors) => "several chosen colors for this effect in this position",
-        Some(Choice::CreatureType) => "chosen creature type for this effect",
+        Some(Choice::CreatureType { .. }) => "chosen creature type for this effect",
         Some(Choice::LandType | Choice::ActivatedLandType(_)) => "chosen land type for this effect",
         Some(Choice::Filter(_)) => "effect beside a choice of a described set",
         Some(Choice::Number(..)) => "effect beside a chosen number",

@@ -968,10 +968,18 @@ impl DecisionValue {
                     | vizier_rules::ScalarChoiceKind::RandomOpponent
                     | vizier_rules::ScalarChoiceKind::OtherPlayer
             ),
-            Self::CardName(_)
-            | Self::Bool(_)
+            Self::CardName(_) => matches!(
+                domain,
+                vizier_rules::ScalarChoiceKind::CardName
+                    | vizier_rules::ScalarChoiceKind::CardNameWithin(_)
+            ),
+            Self::CreatureType(_) => matches!(
+                domain,
+                vizier_rules::ScalarChoiceKind::CreatureType
+                    | vizier_rules::ScalarChoiceKind::CreatureTypeExceptWall
+            ),
+            Self::Bool(_)
             | Self::BasicLandType(_)
-            | Self::CreatureType(_)
             | Self::LandType(_)
             | Self::CounterKind(_) => self.domain() == domain,
         }

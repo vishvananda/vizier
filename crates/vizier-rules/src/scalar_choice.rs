@@ -36,12 +36,19 @@ pub enum ScalarChoiceKind {
     /// Any player of the game but the chooser, as in "choose another
     /// player" (rules 102.1 and 608.2d). A teammate is another player.
     OtherPlayer,
+    /// A card name that the printed restriction admits (CR 201.3).
+    CardNameWithin(crate::NameRestriction),
+    /// Any creature type but Wall, as the choice prints.
+    CreatureTypeExceptWall,
 }
 
 /// The fewest and the most instructions that one choice can offer.
 pub const BRANCH_OPTIONS: std::ops::RangeInclusive<u8> = 2..=8;
 /// The tag of a branch domain is this number plus its count.
 const BRANCH_TAG: u8 = 16;
+/// The tag of a restricted name domain is this number plus the restriction.
+const NAME_WITHIN_TAG: u8 = 192;
+const CREATURE_TYPE_EXCEPT_WALL_TAG: u8 = 25;
 /// A choice among some colors offers at least one and not all five.
 pub const COLOR_SUBSET_MASKS: std::ops::RangeInclusive<u8> = 1..=30;
 /// The tag of a color subset is this number plus its mask.
@@ -87,6 +94,8 @@ impl ScalarChoiceKind {
             Self::RandomPlayer => 13,
             Self::RandomOpponent => 14,
             Self::OtherPlayer => 15,
+            Self::CardNameWithin(restriction) => NAME_WITHIN_TAG + restriction.index(),
+            Self::CreatureTypeExceptWall => CREATURE_TYPE_EXCEPT_WALL_TAG,
             Self::Branch(count) => BRANCH_TAG + count,
             Self::ColorSubset(mask) => COLOR_SUBSET_TAG + mask,
             Self::BranchSubset(mask) => BRANCH_SUBSET_TAG + mask,
@@ -110,6 +119,11 @@ impl ScalarChoiceKind {
             13 => Some(Self::RandomPlayer),
             14 => Some(Self::RandomOpponent),
             15 => Some(Self::OtherPlayer),
+            CREATURE_TYPE_EXCEPT_WALL_TAG => Some(Self::CreatureTypeExceptWall),
+            // The unrestricted domain keeps its own tag.
+            193..=199 => Some(Self::CardNameWithin(
+                crate::NameRestriction::ALL[(tag - NAME_WITHIN_TAG) as usize],
+            )),
             18..=24 => Some(Self::Branch(tag - BRANCH_TAG)),
             33..=62 => Some(Self::ColorSubset(tag - COLOR_SUBSET_TAG)),
             64..=191 => Some(Self::BranchSubset(tag - BRANCH_SUBSET_TAG)),
@@ -125,11 +139,11 @@ impl ScalarChoiceKind {
             | Self::BranchSubset(_)
             | Self::EnergyAmount
             | Self::LifeAmount => ValueType::Int,
-            Self::CardName => ValueType::CardName,
+            Self::CardName | Self::CardNameWithin(_) => ValueType::CardName,
             Self::Color | Self::ColorSubset(_) => ValueType::Color,
             Self::Boolean => ValueType::Bool,
             Self::BasicLandType => ValueType::BasicLandType,
-            Self::CreatureType => ValueType::Subtype,
+            Self::CreatureType | Self::CreatureTypeExceptWall => ValueType::Subtype,
             Self::CounterKind => ValueType::CounterKind,
             Self::Player
             | Self::Opponent
@@ -142,12 +156,12 @@ impl ScalarChoiceKind {
     pub const fn decision_kind(self) -> DecisionKind {
         match self {
             Self::VoteOption => DecisionKind::NameValue,
-            Self::CardName => DecisionKind::NameCard,
+            Self::CardName | Self::CardNameWithin(_) => DecisionKind::NameCard,
             Self::Color | Self::ColorSubset(_) => DecisionKind::Color,
             Self::Boolean => DecisionKind::Boolean,
             Self::BasicLandType => DecisionKind::BasicLandType,
             Self::LandType => DecisionKind::LandType,
-            Self::CreatureType => DecisionKind::CreatureType,
+            Self::CreatureType | Self::CreatureTypeExceptWall => DecisionKind::CreatureType,
             Self::CounterKind => DecisionKind::CounterKind,
             Self::Branch(_) | Self::BranchSubset(_) | Self::EnergyAmount | Self::LifeAmount => {
                 DecisionKind::Branch

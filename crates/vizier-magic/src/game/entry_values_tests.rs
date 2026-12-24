@@ -492,3 +492,76 @@ fn copy_artifact_runs_copied_entry_values_and_validates_prepared_snapshot() {
         engine.state
     );
 }
+
+/// The options of a restricted name choice are the names that the check of
+/// one answer admits.
+#[test]
+fn restricted_name_options_equal_the_names_that_an_answer_check_admits() {
+    use crate::game::entry_values::name_choice::{admits, names_within};
+    use vizier_content_magic::{CardNameId, NameRestriction};
+
+    let source = [
+        (
+            "00000000-0000-4000-8000-000000000971",
+            "Test Bear",
+            "Creature — Bear",
+        ),
+        (
+            "00000000-0000-4000-8000-000000000972",
+            "Test Ground",
+            "Land",
+        ),
+        (
+            "00000000-0000-4000-8000-000000000973",
+            "Test Plain",
+            "Basic Land — Plains",
+        ),
+        (
+            "00000000-0000-4000-8000-000000000974",
+            "Test Relic",
+            "Artifact",
+        ),
+        (
+            "00000000-0000-4000-8000-000000000975",
+            "Test Walker",
+            "Artifact Creature — Golem",
+        ),
+    ]
+    .map(|(oracle_id, name, type_line)| {
+        serde_json::json!({
+            "oracle_id": oracle_id, "name": name, "layout": "normal",
+            "type_line": type_line,
+            "oracle_text": if matches!(type_line, "Land" | "Artifact") { "{T}: Add {C}." } else { "" },
+            "power": "1", "toughness": "1"
+        })
+        .to_string()
+    })
+    .join("\n");
+    let pack = CardPack::from_json_lines(&source).expect("name pack");
+    let definition = pack
+        .id_for_oracle("00000000-0000-4000-8000-000000000971")
+        .expect("bear");
+    let engine = MagicEngine::new_with_opening_hands(
+        MatchId(*b"entry-values----"),
+        [96; 32],
+        pack,
+        [
+            (PlayerId(1), vec![definition; 10]),
+            (PlayerId(2), vec![definition; 10]),
+        ],
+        1,
+    )
+    .expect("engine");
+    let names = engine.pack.catalog().registries.card_names.entries().len();
+    for restriction in NameRestriction::ALL {
+        let expected = (0..u32::try_from(names).expect("name count"))
+            .map(CardNameId::from_index)
+            .filter(|name| admits(&engine, *name, restriction))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            names_within(&engine, restriction),
+            expected,
+            "{restriction:?}"
+        );
+    }
+}

@@ -45,16 +45,8 @@ pub(super) fn read(
             super::listed_choice::read(scope, register);
             return Ok(Read::Subtype(register));
         }
-        if matches!(scope.choice, Some(Choice::CreatureType)) {
-            let chosen = ask(
-                scope,
-                SelectorKind::CreatureTypeOptions,
-                DecisionKind::CreatureType,
-                ValueType::Subtype,
-                MAXIMUM_BOUNDED_ITEMS,
-            );
-            scope.chosen_subtype = Some(chosen);
-            return Ok(Read::Subtype(chosen));
+        if matches!(scope.choice, Some(Choice::CreatureType { .. })) {
+            return Ok(Read::Subtype(subtype(scope)));
         }
     }
     if kind == K::Color {
@@ -66,6 +58,7 @@ pub(super) fn read(
             let chosen = ask(
                 scope,
                 SelectorKind::ColorOptions,
+                None,
                 DecisionKind::Color,
                 ValueType::Color,
                 5,
@@ -78,10 +71,13 @@ pub(super) fn read(
         if let Some(register) = scope.chosen_name {
             return Ok(Read::CardName(register));
         }
-        if matches!(scope.choice, Some(Choice::CardName)) {
+        if let Some(Choice::CardName(restriction)) = scope.choice {
+            let limit = (restriction != crate::NameRestriction::Any)
+                .then(|| i64::from(restriction.index()));
             let chosen = ask(
                 scope,
                 SelectorKind::CardNameOptions,
+                limit,
                 DecisionKind::NameCard,
                 ValueType::CardName,
                 MAXIMUM_BOUNDED_ITEMS,
@@ -202,6 +198,7 @@ pub(super) fn color(scope: &mut Scope) -> Register {
     let chosen = ask(
         scope,
         SelectorKind::ColorOptions,
+        None,
         DecisionKind::Color,
         ValueType::Color,
         5,
@@ -217,9 +214,14 @@ pub(super) fn subtype(scope: &mut Scope) -> Register {
         super::listed_choice::read(scope, register);
         return register;
     }
+    let except_wall = matches!(
+        scope.choice,
+        Some(Choice::CreatureType { except_wall: true })
+    );
     let chosen = ask(
         scope,
         SelectorKind::CreatureTypeOptions,
+        except_wall.then_some(1),
         DecisionKind::CreatureType,
         ValueType::Subtype,
         MAXIMUM_BOUNDED_ITEMS,
@@ -234,6 +236,8 @@ pub(super) fn subtype(scope: &mut Scope) -> Register {
 fn ask(
     scope: &mut Scope,
     selector: SelectorKind,
+    // The number that narrows the offered values, if the choice prints one.
+    limit: Option<i64>,
     kind: DecisionKind,
     value_type: ValueType,
     maximum: u16,
@@ -244,10 +248,17 @@ fn ask(
     let continuation_slot = scope.emitter.continuation();
     scope.emitter.require(Capability::CandidateSelection);
     scope.emitter.require(Capability::PlayerDecision);
+    let inputs = limit.map_or_else(Vec::new, |value| {
+        let out = scope.emitter.register(ValueType::Int);
+        scope
+            .emitter
+            .push_prelude(Operation::ConstInt { out, value });
+        vec![out]
+    });
     scope.emitter.push_prelude(Operation::Select {
         out: options,
         selector,
-        inputs: Vec::new(),
+        inputs,
         maximum,
     });
     scope.emitter.push_prelude(Operation::Choose {

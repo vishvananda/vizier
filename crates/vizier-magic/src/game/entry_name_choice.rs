@@ -30,7 +30,41 @@ pub(in crate::game) fn decision(
 
 /// Whether a card with this name satisfies the restriction. One scan of the
 /// faces of the catalog for one named answer.
-pub(super) fn admits(engine: &MagicEngine, name: CardNameId, restriction: NameRestriction) -> bool {
+pub(in crate::game) fn admits(
+    engine: &MagicEngine,
+    name: CardNameId,
+    restriction: NameRestriction,
+) -> bool {
+    admitted(engine, restriction).any(|admitted| admitted == name)
+}
+
+/// The names that the restriction admits, each once and in the order of their
+/// ids. One scan of the faces and one of the name registry, so the work is
+/// linear in the faces and the names.
+pub(in crate::game) fn names_within(
+    engine: &MagicEngine,
+    restriction: NameRestriction,
+) -> Vec<CardNameId> {
+    let count = engine.pack.catalog().registries.card_names.entries().len();
+    let mut passes = vec![false; count];
+    for name in admitted(engine, restriction) {
+        if let Some(pass) = passes.get_mut(name.index() as usize) {
+            *pass = true;
+        }
+    }
+    (0..)
+        .zip(passes)
+        .filter(|(_, pass)| *pass)
+        .map(|(index, _)| CardNameId::from_index(index))
+        .collect()
+}
+
+/// The name of each face that satisfies the restriction, in face order. One
+/// scan of the faces of the catalog.
+fn admitted(
+    engine: &MagicEngine,
+    restriction: NameRestriction,
+) -> impl Iterator<Item = CardNameId> + '_ {
     let pack = &engine.pack;
     let catalog = pack.catalog();
     let [land, creature, artifact] = [
@@ -43,8 +77,7 @@ pub(super) fn admits(engine: &MagicEngine, name: CardNameId, restriction: NameRe
     catalog
         .faces
         .iter()
-        .filter(|face| face.name == name)
-        .any(|face| {
+        .filter(move |face| {
             let line = &face.type_line;
             let has = |id: Option<_>| id.is_some_and(|id| line.card_types.contains(&id));
             let is_basic = basic.is_some_and(|id| line.supertypes.contains(&id));
@@ -59,4 +92,5 @@ pub(super) fn admits(engine: &MagicEngine, name: CardNameId, restriction: NameRe
                 NameRestriction::NonbasicLand => has(land) && !is_basic,
             }
         })
+        .map(|face| face.name)
 }

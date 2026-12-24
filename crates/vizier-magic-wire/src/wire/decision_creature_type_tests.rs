@@ -34,7 +34,11 @@ pub(crate) fn creature_type_values_round_trip_without_losing_their_domain() {
         domain(15).unwrap(),
         vizier_rules::ScalarChoiceKind::OtherPlayer
     );
-    for gap in [16, 17, 25, 32, 63, 192] {
+    assert_eq!(
+        domain(25).unwrap(),
+        vizier_rules::ScalarChoiceKind::CreatureTypeExceptWall
+    );
+    for gap in [16, 17, 26, 32, 63, 192] {
         assert!(domain(gap).is_err());
     }
     for index in [0, 1, 62] {

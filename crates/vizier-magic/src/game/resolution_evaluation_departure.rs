@@ -289,7 +289,9 @@ fn loop_answer(
         | ScalarChoiceKind::CreatureType
         | ScalarChoiceKind::BasicLandType
         | ScalarChoiceKind::LandType
-        | ScalarChoiceKind::CardName => return None,
+        | ScalarChoiceKind::CardName
+        | ScalarChoiceKind::CardNameWithin(_)
+        | ScalarChoiceKind::CreatureTypeExceptWall => return None,
     };
     let mut answered = evaluation.clone();
     *answered

@@ -157,6 +157,26 @@ pub(super) fn evaluate(
         (SelectorKind::CardNameOptions, []) => Ok(RuntimeValue::DecisionOptions(
             vizier_rules::ScalarChoiceKind::CardName,
         )),
+        (SelectorKind::CardNameOptions, [restriction]) => {
+            u8::try_from(super::int_value(registers, restriction.index)?)
+                .ok()
+                .and_then(|index| {
+                    vizier_content_magic::NameRestriction::ALL.get(usize::from(index))
+                })
+                .filter(|restriction| {
+                    **restriction != vizier_content_magic::NameRestriction::Any
+                })
+                .map(|restriction| {
+                    RuntimeValue::DecisionOptions(
+                        vizier_rules::ScalarChoiceKind::CardNameWithin(*restriction),
+                    )
+                })
+                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+        }
+        // The one excluded creature type that a choice prints.
+        (SelectorKind::CreatureTypeOptions, [_except_wall]) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::CreatureTypeExceptWall,
+        )),
         (SelectorKind::PlayerChoiceOptions, []) => Ok(RuntimeValue::DecisionOptions(
             vizier_rules::ScalarChoiceKind::Player,
         )),

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.acts34.other_than_wall_rejects_wall";
+case = "Wall cannot be chosen where the choice leaves it out";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["608.2d", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9a0c6b4d-b16a-4849-9106-047b009a99b3" as $crafter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $crafter ability printed 1 targeting $bear;
+  A choose for $crafter choice 0 = Wall;
+}

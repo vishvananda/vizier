@@ -43,6 +43,13 @@ pub(super) fn verify_inputs(
     } else if kind == SelectorKind::PlayerChoiceOptions && !inputs.is_empty() {
         // "Choose another player" names the chooser, who is left out.
         require_inputs(inputs, &[ValueType::Player], registers)?;
+    } else if matches!(
+        kind,
+        SelectorKind::CardNameOptions | SelectorKind::CreatureTypeOptions
+    ) && !inputs.is_empty()
+    {
+        // The printed restriction or exclusion of the choice.
+        require_inputs(inputs, &[ValueType::Int], registers)?;
     } else if kind == SelectorKind::ObjectsInSetByCardNames {
         verify_card_names(inputs, registers)?;
     } else if kind == SelectorKind::ObjectsInSetByManaValue {

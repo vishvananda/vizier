@@ -156,10 +156,10 @@ fn every_creature_type_of_the_card_itself_is_a_defining_ability() {
 #[test]
 fn changes_that_no_engine_part_holds_refuse() {
     for (type_line, text) in [
-        // The creature type options take no excluded type.
+        // Wall is the only creature type that the options can leave out.
         (
             "Enchantment",
-            "{1}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.",
+            "{1}: Choose a creature type other than Goblin. Target creature becomes that type until end of turn.",
         ),
         // No effect adds a chosen type to the other types.
         (

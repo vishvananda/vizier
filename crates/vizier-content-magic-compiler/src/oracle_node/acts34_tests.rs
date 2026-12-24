@@ -1,5 +1,6 @@
 //! Offers to each player of a loop: all answer in turn order, and then those
-//! who accepted act (rules 101.4 and 608.2d).
+//! who accepted act (rules 101.4 and 608.2d). Value choices that leave values
+//! out (rules 201.3 and 608.2d).
 
 use super::tests::probe_source;
 use crate::oracle_node::CompilePath;
@@ -39,4 +40,26 @@ fn offers_without_a_whole_step_stay_refused() {
         let error = compile("Creature", text).expect_err(text);
         assert!(error.contains("decision inside a player loop"), "{error}");
     }
+}
+
+#[test]
+fn a_value_choice_offers_only_what_the_text_admits() {
+    for (type_line, text) in [
+        (
+            "Creature",
+            "{T}: Choose a creature card name. Reveal the top four cards of your library and put all of them with that name into your hand. Put the rest into your graveyard.",
+        ),
+        (
+            "Creature",
+            "{T}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.",
+        ),
+    ] {
+        compile(type_line, text).unwrap();
+    }
+    let error = compile(
+        "Creature",
+        "{T}: Choose a creature type other than Elf. Target creature becomes that type until end of turn.",
+    )
+    .expect_err("only Wall can be left out");
+    assert!(error.contains("leaves out"), "{error}");
 }

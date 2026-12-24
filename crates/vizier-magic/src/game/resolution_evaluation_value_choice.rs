@@ -105,6 +105,23 @@ pub(super) fn candidates(
             .into_iter()
             .map(DecisionValue::LandType)
             .collect(),
+        ScalarChoiceKind::CreatureTypeExceptWall => {
+            let wall = engine.pack.catalog().registries.subtypes.id_for("Wall");
+            engine
+                .pack
+                .creature_types
+                .iter()
+                .copied()
+                .filter(|kind| Some(*kind) != wall)
+                .map(DecisionValue::CreatureType)
+                .collect()
+        }
+        ScalarChoiceKind::CardNameWithin(restriction) => {
+            crate::game::entry_values::name_choice::names_within(engine, restriction)
+                .into_iter()
+                .map(DecisionValue::CardName)
+                .collect()
+        }
         ScalarChoiceKind::CardName => engine
             .pack
             .catalog()
