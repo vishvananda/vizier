@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.filters34.counter_rule_another_self";
+case = "A rule about another creature does not change a counter put on its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters34"];
+covers = ["201.5", "614.1a", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  card oracle "01dbf1bc-ca62-4fb6-959c-ef7c0dc03bb0" as $hydra { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $hydra;
+}

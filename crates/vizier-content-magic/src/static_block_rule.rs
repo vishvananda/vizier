@@ -25,6 +25,8 @@ pub enum RuleOperand {
     Word(String),
     /// The controller of the source of the rule.
     You,
+    /// The source of the rule itself (rule 201.5).
+    Source,
     SourcePower,
     SourceToughness,
     /// The power of the permanent that the source is attached to.
@@ -200,10 +202,10 @@ pub(crate) fn operands(
     inputs
         .iter()
         .map(|input| {
-            if let Held::Operand(operand) = find(&held, *input)? {
-                Some(operand.clone())
-            } else {
-                None
+            match find(&held, *input)? {
+                Held::Operand(operand) => Some(operand.clone()),
+                Held::Source => Some(RuleOperand::Source),
+                Held::Host => None,
             }
         })
         .collect()

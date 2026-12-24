@@ -1829,9 +1829,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::EntersUntapped
         | crate::ProhibitedAct::EntersUntappedUnderOpponent
         | crate::ProhibitedAct::EntersUntappedUnderController
-        | crate::ProhibitedAct::EnterBattlefieldFrom(_) => {
-            predicate.is_some() || inputs.is_empty()
-        }
+        | crate::ProhibitedAct::EnterBattlefieldFrom(_) => predicate.is_some() || inputs.is_empty(),
         crate::ProhibitedAct::GainLife(_)
         | crate::ProhibitedAct::LoseGame(_)
         | crate::ProhibitedAct::WinGame(_)
@@ -1882,7 +1880,9 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
             | crate::ProhibitedAct::RequireBlockBy { .. }
             | crate::ProhibitedAct::ReplaceCount
     ) {
-        require_block_rule_inputs(inputs, &state.program.parameters, registers)?;
+        // A count rule can also test the identity of its source.
+        let source = matches!(act, crate::ProhibitedAct::ReplaceCount);
+        require_block_rule_inputs(inputs, &state.program.parameters, registers, source)?;
     } else if matches!(act, crate::ProhibitedAct::ByPlayer(rule) if rule.reads_number()) {
         // The one operand is the count that the rule names.
         for input in inputs {
@@ -1909,15 +1909,19 @@ fn require_block_rule_inputs(
     inputs: &[Register],
     parameters: &[Register],
     registers: &BTreeMap<u16, ValueType>,
+    source: bool,
 ) -> Result<(), VerificationError> {
     for input in inputs {
-        let expected = if parameters.contains(input) {
-            ValueType::Player
-        } else if input.value_type == ValueType::Int {
-            ValueType::Int
-        } else {
-            ValueType::Subtype
-        };
+        let expected =
+            if parameters.contains(input) && source && input.value_type == ValueType::Object {
+                ValueType::Object
+            } else if parameters.contains(input) {
+                ValueType::Player
+            } else if input.value_type == ValueType::Int {
+                ValueType::Int
+            } else {
+                ValueType::Subtype
+            };
         require_type(*input, expected, registers)?;
     }
     Ok(())

@@ -48,6 +48,7 @@ struct Applicable {
 enum Operand {
     Word(String),
     Player(PlayerId),
+    Object(ObjectReference),
 }
 
 /// The count rules that are on the battlefield.
@@ -285,6 +286,7 @@ fn satisfies(
         .map(|operand| match operand {
             Operand::Word(word) => PredicateInput::SubtypeName(word),
             Operand::Player(player) => PredicateInput::Player(*player),
+            Operand::Object(object) => PredicateInput::Object(object),
         })
         .collect();
     predicate_holds(
@@ -318,6 +320,9 @@ impl CountRules {
                 .map(|operand| match operand {
                     RuleOperand::Word(word) => Ok(Operand::Word(word.clone())),
                     RuleOperand::You => Ok(Operand::Player(controller)),
+                    RuleOperand::Source => Ok(Operand::Object(ObjectReference::Live(
+                        restriction.source,
+                    ))),
                     RuleOperand::Number(_)
                     | RuleOperand::SourcePower
                     | RuleOperand::SourceToughness

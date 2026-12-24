@@ -106,6 +106,9 @@ pub fn related_predicate_is_supported(
     {
         return matches!(held(*input), Some(RuleOperand::You));
     }
+    if let ObjectPredicate::SameObject(input) = predicate {
+        return matches!(held(*input), Some(RuleOperand::Source));
+    }
     if let ObjectPredicate::CompareInput { input, .. } = predicate {
         return matches!(
             held(*input),

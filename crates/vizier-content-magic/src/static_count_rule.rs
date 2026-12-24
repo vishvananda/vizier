@@ -56,6 +56,7 @@ fn rule(
             RuleOperand::Number(number) => Some(number),
             RuleOperand::Word(_)
             | RuleOperand::You
+            | RuleOperand::Source
             | RuleOperand::SourcePower
             | RuleOperand::SourceToughness
             | RuleOperand::HostPower
@@ -64,7 +65,7 @@ fn rule(
         .collect::<Option<Vec<_>>>()?;
     let rule = CountRule::from_operands(&stated)?;
     let readable = operands.iter().all(|operand| match operand {
-        RuleOperand::Word(_) | RuleOperand::You => true,
+        RuleOperand::Word(_) | RuleOperand::You | RuleOperand::Source => true,
         RuleOperand::Number(_)
         | RuleOperand::SourcePower
         | RuleOperand::SourceToughness

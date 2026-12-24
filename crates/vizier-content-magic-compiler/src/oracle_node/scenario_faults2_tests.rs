@@ -51,8 +51,8 @@ fn a_conspiracy_is_refused() {
 }
 
 /// Rules 614.1a and 616.1. A change of a number of counters or of tokens is a
-/// rule of a permanent. One whose filter reads the permanent itself is refused,
-/// because a rule has no receiver for it.
+/// rule of a permanent. Its filter can compare the recipient with that
+/// permanent.
 #[test]
 fn a_change_of_a_number_of_counters_or_tokens_lowers() {
     let rules = crate::default_ruleset().unwrap();
@@ -62,11 +62,9 @@ fn a_change_of_a_number_of_counters_or_tokens_lowers() {
         "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.",
         "If one or more +1/+1 counters would be put on a creature you control, that many plus one +1/+1 counters are put on it instead.",
         "If one or more tokens would be created under your control, those tokens plus that many 1/1 green Squirrel creature tokens are created instead.",
+        "If one or more +1/+1 counters would be put on another creature you control, that many plus one +1/+1 counters are put on it instead.",
     ] {
         let (_, result) = grammar.compile_with_path(&probe_source("Enchantment", text), &rules);
         assert!(result.is_ok(), "{text}: {result:?}");
     }
-    let text = "If one or more +1/+1 counters would be put on another creature you control, that many plus one +1/+1 counters are put on it instead.";
-    let (_, result) = grammar.compile_with_path(&probe_source("Enchantment", text), &rules);
-    assert!(result.is_err(), "{result:?}");
 }

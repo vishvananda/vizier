@@ -7,6 +7,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
+use vizier_content_magic::{RuleOperand, related_predicate_is_supported};
 use vizier_rules::{
     CountChange, CountEvent, CountPlayers, CountRule, MAXIMUM_COUNT_RULE_AMOUNT, ObjectPredicate,
     Operation, ProgramKind, ProhibitedAct, Register, ValueType,
@@ -101,10 +102,10 @@ fn entry_rule(
 fn others(filter: &ir::ObjectFilter) -> ir::ObjectFilter {
     let not_source = |part: &ir::ObjectFilter| {
         matches!(part, ir::ObjectFilter::Not(inner)
-            if matches!(
-                inner.as_ref(),
-                ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
-            ))
+        if matches!(
+            inner.as_ref(),
+            ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
+        ))
     };
     if let ir::ObjectFilter::AllOf(parts) = filter {
         let mut rest: Vec<ir::ObjectFilter> = parts
@@ -231,19 +232,50 @@ fn described(
     filter: &ir::ObjectFilter,
 ) -> Lowered<(Option<ObjectPredicate>, Vec<Register>)> {
     scope.bindings.source = SourceBinding::Available;
-    let lowered = filter::lower_reading(lowering, scope, Reads::default(), filter)?;
+    let reads = Reads {
+        source: true,
+        ..Reads::default()
+    };
+    let lowered = filter::lower_reading(lowering, scope, reads, filter)?;
     let readable = lowered
         .inputs
         .iter()
-        .all(|input| matches!(input, Input::Subtype(_) | Input::Controller));
+        .all(|input| matches!(input, Input::Subtype(_) | Input::Controller | Input::Source));
     if !readable {
         return Err(lowering.refuse(
             "ObjectFilter",
             filter,
-            NodeCapability::Engine("a count rule whose filter reads its source"),
+            NodeCapability::Engine("a count rule whose filter reads a computed value"),
         ));
     }
+    let operands: Vec<_> = lowered
+        .inputs
+        .iter()
+        .filter_map(|input| match input {
+            Input::Subtype(word) => Some(RuleOperand::Word(word.clone())),
+            Input::Controller => Some(RuleOperand::You),
+            Input::Source => Some(RuleOperand::Source),
+            Input::Register(_)
+            | Input::ChosenX
+            | Input::Counted(_)
+            | Input::EventPlayer
+            | Input::DefendingPlayer
+            | Input::ActivePlayer
+            | Input::EventObject(_)
+            | Input::SourceSuccessor => None,
+        })
+        .gather();
     let predicate = lowered.predicate;
+    if predicate
+        .as_ref()
+        .is_some_and(|predicate| !related_predicate_is_supported(predicate, &operands))
+    {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            filter,
+            NodeCapability::Engine("a count rule whose filter the rule cannot test"),
+        ));
+    }
     let inputs = filter::registers(lowering, scope, lowered.inputs)?;
     Ok((predicate, inputs))
 }

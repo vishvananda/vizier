@@ -94,6 +94,7 @@ pub(super) fn spell_filter(
             card_subtypes: true,
             stack: true,
             on_stack: true,
+            names: true,
             // The collector resolves the inputs as a target check does.
             target: true,
             ..filter::Reads::default()

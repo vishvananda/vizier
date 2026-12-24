@@ -89,6 +89,7 @@ pub(super) fn zone_subject(
         &mut Scope::default(),
         filter::Reads {
             source: true,
+            names: true,
             ..filter::Reads::default()
         },
         &rest,

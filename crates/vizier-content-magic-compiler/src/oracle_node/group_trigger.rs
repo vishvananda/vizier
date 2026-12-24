@@ -41,6 +41,7 @@ pub(super) fn lower(
             &mut Scope::default(),
             filter::Reads {
                 source: true,
+                names: true,
                 ..filter::Reads::default()
             },
             objects,

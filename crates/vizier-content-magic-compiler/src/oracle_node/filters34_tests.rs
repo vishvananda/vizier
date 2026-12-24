@@ -44,7 +44,11 @@ fn an_entry_rule_adds_counters_to_described_permanents() {
         "Each other non-Human creature you control enters with an additional +1/+1 counter on it.",
         "Each other creature you control enters with a number of additional +1/+1 counters on it equal to this creature's toughness.",
     ] {
-        assert_eq!(refusals("Creature — Elf", text), Vec::<String>::new(), "{text}");
+        assert_eq!(
+            refusals("Creature — Elf", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
     }
     let counted = "Each other creature you control enters with an additional +1/+1 counter on it for each opponent who lost life this turn.";
     assert!(!refusals("Creature — Elf", counted).is_empty());
@@ -55,4 +59,27 @@ fn an_entry_rule_adds_counters_to_described_permanents() {
 fn a_cast_trigger_reads_a_counted_bound() {
     let text = "Whenever a player casts a spell with mana value equal to the number of charge counters on this artifact, counter that spell.";
     assert_eq!(refusals("Artifact", text), Vec::<String>::new());
+}
+
+/// Rule 201.2: a trigger's subject can state a name.
+#[test]
+fn a_trigger_subject_names_a_card() {
+    let text =
+        "Whenever another creature you control named Gladewalker Ritualist enters, draw a card.";
+    assert_eq!(refusals("Creature — Elf", text), Vec::<String>::new());
+}
+
+/// Rule 201.5: a counter rule can compare its recipient with its source.
+#[test]
+fn a_counter_rule_reads_its_source() {
+    for text in [
+        "If one or more +1/+1 counters would be put on another creature you control, that many plus one +1/+1 counters are put on it instead.",
+        "If one or more +1/+1 counters would be put on this creature, that many plus one +1/+1 counters are put on it instead.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Hydra", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
 }
