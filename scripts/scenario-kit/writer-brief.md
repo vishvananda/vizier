@@ -124,7 +124,8 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
    Find syntax with `./scn like WORD...`: it prints verified scripts, for example `like flashback`, `like split mode`,
    `like adventure`, `like divisions`. They are old: they use names and `compliance = 3`. You use Oracle IDs and 5.
    Find rules with `./scn rule 702.9` or `./scn rule words`.
-5. Write the `.mtg` and the `.check`. Then `./scn run "Card Name"`. For an illegal case it prints `PASS   refused: ...` with the reason of the engine: read it.
+5. Write the `.mtg` and the `.check`. Then `./scn run "Card Name"`. For an illegal case it prints `PASS   refused: ...` with the reason of the engine: read it. (Kit K14 prints
+   only `PASS`: there `./scn trace CASE` names the reason.)
    `not_in_hand`, `cannot_pay` or an earlier action than the last one means that the case is refused for the wrong reason.
 
    | Answer | What you do |
@@ -136,7 +137,7 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
 
    If **your** fact was wrong by the rules: correct it and run with `--why "RULE-NUMBER reason"`. If your fact was
    right: park.
-6. Add one line for the card to `proof.jsonl` (see the examples). Then `./scn check "Card Name"` (without a name: every card of the task that has cases). It takes parts of the
+6. Add one line for the card to `proof.jsonl` (see the examples). Then `./scn check "Card Name"` (without a name: every card of the task that has cases; if an older kit prints only its help text, check one card each time). It takes parts of the
    card's text away and runs your cases again. Repair each finding. If a part really cannot be shown, add
    `"skip": {"p1:limit:other": "reason of five words or more"}`; the reader must agree. Do not skip to save time. The key is
    the name that `scn show` lists: a static paragraph is `p2`, only triggers, activations and spells have `:effect`.
@@ -269,9 +270,14 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Becomes the color or **colors** of your choice": one line with the number of the color, then `true` for another color or `false` to stop, and so on.
 - A scry of 2 that keeps both cards: `= ordered [];`, then one line with the card that shall be on top.
 - "Look at the top N cards, then put them back in any order" (Spire Owl): one line for each card from the top down, without a line for the last card.
+- **The kind of card that a search may find** ("a basic land card", "up to X creature cards"): a card of another kind that merely stays in the library proves nothing, the reader returns it. Give this card
+  the first name in the alphabet (`$a0`) and answer with a number: `choice 0 = 1;`, or `choice 0 = [1];` for a search of "up to N" or "for each". The fact that the right card moved proves the kind.
+  The same for "you may put one of those cards ... if it has the same name as a permanent" and "a black card from among them". Cards from a hand that were drawn during the script do not follow the alphabet: let only one card of the hand fit.
 - Several searched cards "on top" ("then shuffle and put those cards on top in any order"): two lines, first `= [$a, $b, $c];` for the search, then
   `= ordered [$a, $b, $c];` for the order; the first one named is the top card. Several cards that go to the **graveyard** by one choice ("search for any number ... and put them into
   your graveyard") take one line with `ordered [$x, $y]`; a plain list is refused ("object-group ordering does not match the request").
+- "Search your library and/or graveyard for a card named X" (*Angrath's Fury*): two yes or no lines before the card. The first one is the search itself, the second one the library: `true`, `false`, then the card
+  searches only the graveyard, and there is no shuffle.
 - "Look at the top four cards, then put them **back** in any order" (Sage of Epityr): card by card, one line for each except the last; the first one named is the top card.
   `= ordered [...]` is refused there.
 - "Reveal the top seven cards, then put **those cards** on the bottom in any order" (no card goes elsewhere): one line `= ordered [$a, $b, ...];` with **all** cards; the first one named
@@ -366,6 +372,9 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Whenever you cast ..., you may pay": the cast runs on to the question. After the answer the **spell** is still on the stack and needs two passes.
 - "That much", "that many": let the number be another than 1 and another than the numbers in the text, else the case does not show it.
 - "Time travel": every answer names the resolving source, also for other objects. Each object takes two answers: whether to change it, then add or remove.
+- "Creatures that player controls **attack you if able**" (*Taunt*): refused cases alone leave `C2-point effect`, because the text has a target. Add a legal case with three players: you goad the creature first
+  (*Red Death, Shipwrecker*), then it attacks you. That is legal only because of the card (508.1d, 701.15b).
+- "Cast the copies" (*Mnemonic Deluge*): `A choose for $card choice 0 = $created_copy_N;`, then the line for the target of that copy, once for each copy.
 - "Target creature can't block this turn": the refused block alone is not enough (`p2:effect`). Add a legal case with Lure on another attacker: that creature need not block it,
   and another creature does.
 - An artifact or a creature that makes mana and also becomes or is an attacker: automatic payment can tap that same permanent. Activate the other mana sources by hand
