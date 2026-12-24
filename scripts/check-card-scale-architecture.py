@@ -688,8 +688,8 @@ def middle_tier_inventory(
         if not isinstance(oracle_id, str) or not isinstance(name, str):
             errors.append(f"card {index} has an invalid identity")
             continue
-        if index >= len(cards) and not oracle_id and name.endswith(" Emblem"):
-            continue  # An emblem template has no source: the card that makes it holds it.
+        if index >= len(cards) and not oracle_id and (name.endswith(" Emblem") or name == "The Ring"):
+            continue  # An emblem template has no source: the card that makes it, or a rule, holds it.
         if oracle_id in identities:
             errors.append(f"duplicate card identity {oracle_id}")
             continue

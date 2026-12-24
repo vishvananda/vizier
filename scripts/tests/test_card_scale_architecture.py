@@ -400,6 +400,20 @@ fn production_three() {{ if value == {clause} {{}} }}
         }
         self.assertTrue(bundle_ids <= action_consumers)
 
+    def test_only_emblems_and_the_ring_are_bundled_without_a_source(self) -> None:
+        def errors(name: str) -> list[str]:
+            trace = {
+                "schema_version": 2,
+                "cards": [],
+                "bundled_cards": [{"oracle_id": "", "name": name}],
+            }
+            found = architecture.middle_tier_inventory(architecture.ROOT, trace=trace)["errors"]
+            return [error for error in found if "bundled identity" in error]
+
+        self.assertEqual(errors("The Ring"), [])
+        self.assertEqual(errors("Koth, Fire of Resistance Emblem"), [])
+        self.assertEqual(len(errors("Undercity")), 1)
+
     def test_compiler_sources_include_nested_domain_modules(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

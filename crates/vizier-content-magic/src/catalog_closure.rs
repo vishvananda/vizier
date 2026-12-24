@@ -80,6 +80,10 @@ pub struct DefinitionClosurePlanner<'a> {
     /// The programs that the rules create for the initiative. The engine finds
     /// each by its value and takes the first row, so every match holds it.
     inherent_programs: Vec<ProgramId>,
+    /// The emblem that a player gets as the Ring tempts them (rule 701.54c).
+    /// No card names it, and the engine finds it by its identity. A program
+    /// that tempts a player brings it.
+    ring: Option<CardDefId>,
 }
 impl<'a> DefinitionClosurePlanner<'a> {
     #[must_use]
@@ -100,10 +104,16 @@ impl<'a> DefinitionClosurePlanner<'a> {
         .filter_map(|(index, _)| u32::try_from(index).ok())
         .map(ProgramId::from_index)
         .collect();
+        let ring = catalog
+            .cards
+            .iter()
+            .map(|card| card.id)
+            .find(|&card| crate::is_ring_emblem(catalog, card));
         Self {
             catalog,
             abilities_by_owner,
             inherent_programs,
+            ring,
         }
     }
     /// Derives one closure without rebuilding the release's owner index.
@@ -161,6 +171,12 @@ impl<'a> DefinitionClosurePlanner<'a> {
                     add(DefinitionRow::Ability(id));
                 }
             }
+            if let DefinitionRow::Program(id) = row
+                && let Some(ring) = self.ring
+                && catalog.program(id).is_some_and(tempts)
+            {
+                add(DefinitionRow::Card(ring));
+            }
             dependencies(catalog, row, &mut add)?;
         }
         Ok(DefinitionClosure {
@@ -168,6 +184,14 @@ impl<'a> DefinitionClosurePlanner<'a> {
             rows,
         })
     }
+}
+
+fn tempts(program: &vizier_rules::Program) -> bool {
+    program
+        .required_capabilities
+        .contains(&vizier_rules::Capability::CoreAction(
+            vizier_rules::ActionKind::RingTemptation,
+        ))
 }
 
 fn dependencies(
