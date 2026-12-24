@@ -3,6 +3,7 @@
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering};
 use super::objects::Objects;
+use crate::PermanentType;
 use oracle_ir_grammar::model::{
     ir,
     mtg_types::{CardType, SubType},
@@ -101,7 +102,76 @@ pub(super) fn to_object(
         return None;
     }
     let host = ir::ObjectSet::One(host.clone());
-    Some(attach_each(lowering, scope, definition, "entry", &host))
+    record_role(scope, definition)?;
+    Some(attach_each(lowering, scope, "entry", &host))
+}
+
+/// "Create an Aura token attached to it": the definition that the instruction
+/// describes enters attached to the permanent that the instruction names. A
+/// token that cannot enchant that permanent is not created (rule 303.4i).
+pub(super) fn aura(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Option<Lowered<()>> {
+    let (definition, host, _) = attached_token(operation)?;
+    if !scope.tokens.is_empty() {
+        return None;
+    }
+    let types = enchanted_types(definition)?;
+    let host = ir::ObjectSet::One(host.clone());
+    Some(
+        record_aura(lowering, scope, definition, &types)
+            .and_then(|()| attach_each(lowering, scope, "entry", &host)),
+    )
+}
+
+/// The card types of the permanents that an Aura token can enchant, when no
+/// Role recipe describes the token and its enchant ability names only card
+/// types. The engine tests a new token against those only.
+fn enchanted_types(definition: &ir::TokenDefinition) -> Option<Vec<PermanentType>> {
+    use ir::ObjectFilter as Filter;
+    let aura = |wanted: fn(&SubType) -> bool| definition.subtypes.iter().any(wanted);
+    if !aura(|kind| matches!(kind, SubType::Aura)) || aura(|kind| matches!(kind, SubType::Role)) {
+        return None;
+    }
+    let mut enchants = definition.abilities.iter().filter_map(|ability| {
+        if let ir::Ability::Enchant {
+            hosts: ir::EnchantHosts::Permanents(filter),
+        } = ability
+        {
+            Some(filter)
+        } else {
+            None
+        }
+    });
+    let filter = enchants.next().filter(|_| enchants.next().is_none())?;
+    let parts = if let Filter::AnyOf(parts) = filter {
+        parts.as_slice()
+    } else {
+        std::slice::from_ref(filter)
+    };
+    parts
+        .iter()
+        .map(|part| {
+            if let Filter::CardType(kind) = part {
+                super::vocabulary::permanent_type(kind)
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+fn record_aura(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    definition: &ir::TokenDefinition,
+    types: &[PermanentType],
+) -> Lowered<()> {
+    let token = super::tokens::defined_aura(lowering, definition, types)?;
+    scope.tokens.push(token);
+    Ok(())
 }
 
 /// "For each creature, create a Role token attached to that creature": one
@@ -118,28 +188,30 @@ pub(super) fn for_each_object(
     if !matches!(attached, ir::ObjectRef::Bound(id) if id.0 == binding.0)
         || !super::player_loop::alone(scope)
         || !scope.tokens.is_empty()
-        || role_name(definition)
-            .and_then(crate::compiler_role_token::role)
-            .is_none()
     {
         return None;
     }
-    Some(attach_each(lowering, scope, definition, "objects", objects))
+    if let Some(types) = enchanted_types(definition) {
+        return Some(
+            record_aura(lowering, scope, definition, &types)
+                .and_then(|()| attach_each(lowering, scope, "objects", objects)),
+        );
+    }
+    role_name(definition).and_then(crate::compiler_role_token::role)?;
+    record_role(scope, definition)?;
+    Some(attach_each(lowering, scope, "objects", objects))
 }
 
-/// Create the Role of `definition` attached to each host. The caller proves
-/// that the recipe of the Role is known.
+/// Create the recorded token attached to each host.
 fn attach_each(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    definition: &ir::TokenDefinition,
     field: &'static str,
     hosts: &ir::ObjectSet,
 ) -> Lowered<()> {
     let hosts = lowering.field(field, |lowering| {
         super::objects::lower_objects(lowering, scope, hosts)
     })?;
-    record_role(scope, definition);
     let definition = scope.emitter.parameter(ValueType::Definition);
     let controller = scope.controller();
     let attach = |scope: &mut Scope, host| {
@@ -346,6 +418,15 @@ fn unannounced(announcement: &ir::Announcement) -> bool {
 pub(crate) fn attached_role(
     operation: &ir::Operation,
 ) -> Option<(&ir::TokenDefinition, &ir::ObjectRef)> {
+    let (definition, host, words) = attached_token(operation)?;
+    matches!(words, ir::TokenWords::Rules).then_some((definition, host))
+}
+
+/// One untapped token that you create attached to one object, and who
+/// describes it.
+fn attached_token(
+    operation: &ir::Operation,
+) -> Option<(&ir::TokenDefinition, &ir::ObjectRef, &ir::TokenWords)> {
     use ir::{Expr::Constant, PlayerRef, PlayerSet};
     let ir::Operation::CreateTokens {
         players: PlayerSet::One(PlayerRef::AbilityController),
@@ -364,7 +445,7 @@ pub(crate) fn attached_role(
     let [
         ir::TokenSpec {
             amount: Constant(1),
-            words: ir::TokenWords::Rules,
+            words,
             recipe: ir::TokenRecipe::Defined(definition),
         },
     ] = tokens.as_slice()
@@ -374,7 +455,9 @@ pub(crate) fn attached_role(
     let [ir::BattlefieldState::AttachedTo(attachment)] = states.as_slice() else {
         return None;
     };
-    counters.is_empty().then_some((definition, attachment))
+    counters
+        .is_empty()
+        .then_some((definition, attachment, words))
 }
 
 pub(crate) fn role_name(definition: &ir::TokenDefinition) -> Option<&str> {

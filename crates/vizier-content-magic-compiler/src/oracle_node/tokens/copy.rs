@@ -680,6 +680,7 @@ fn apply_exception(
             // The copy keeps its copied card types, which this scope does
             // not know. A token copy of this kind is read as a creature.
             let face = super::abilities::Face {
+                aura: None,
                 name: "",
                 card_types: &[oracle_ir_grammar::model::mtg_types::CardType::Creature],
                 subtypes: &[],

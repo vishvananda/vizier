@@ -19,6 +19,13 @@ use super::token_links::{self, TokenAbility};
 use crate::gather::Gather as _;
 use crate::{AbilityAst, GrantedKeyword, PermanentType, SourceDisplay, SourceToken};
 
+/// The hosts of an Aura token that its creation attaches.
+#[derive(Clone, Copy)]
+pub(in crate::oracle_node) struct Aura<'a> {
+    pub types: &'a [PermanentType],
+    pub host: Option<Host>,
+}
+
 /// The printed facts of the token that has the abilities.
 #[derive(Clone, Copy)]
 pub(in crate::oracle_node) struct Face<'a> {
@@ -26,6 +33,7 @@ pub(in crate::oracle_node) struct Face<'a> {
     pub name: &'a str,
     pub card_types: &'a [CardType],
     pub subtypes: &'a [SubType],
+    pub aura: Option<Aura<'a>>,
 }
 
 /// The abilities that a creating instruction gives its token.
@@ -81,6 +89,14 @@ pub(in crate::oracle_node) fn lower(
             None
         };
         let inner = unwrapped(ability);
+        if let Some(aura) = face.aura
+            && matches!(inner, ir::Ability::Enchant { .. })
+        {
+            granted.abilities.push(crate::compiler_aura::aura(
+                crate::TargetSpecPredicate::PermanentTypes(aura.types.to_vec()),
+            ));
+            return Ok(());
+        }
         match one(lowering, face, ability, inner, quotation)? {
             Read::Marker(marker) => granted.keywords.push(marker),
             Read::Node(node, display) => {
@@ -138,7 +154,7 @@ fn one(
         card_types: face.card_types.to_vec(),
     };
     let node = lowering.on_token(
-        host(face.subtypes),
+        host(face.subtypes).or_else(|| face.aura.and_then(|aura| aura.host)),
         printed_face,
         quotation.as_ref(),
         |token| {

@@ -6,12 +6,15 @@ use super::tests::probe_source;
 use crate::oracle_node::CompilePath;
 
 fn compile(type_line: &str, text: &str) -> Result<(), String> {
-    let source = probe_source(type_line, text);
+    let mut source = probe_source(type_line, text);
+    if text.contains(" X ") {
+        source.mana_cost = Some("{X}{B}".to_owned());
+    }
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     let rules = crate::default_ruleset().unwrap();
     let (path, card) = compiler.compile_with_path(&source, &rules);
-    assert_eq!(path, CompilePath::Node, "{text}");
     let card = card.map_err(|_| format!("{:?}", compiler.audit_nodes(&source)))?;
+    assert_eq!(path, CompilePath::Node, "{text}");
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
@@ -21,25 +24,21 @@ fn compile(type_line: &str, text: &str) -> Result<(), String> {
 #[test]
 fn each_player_may_give_up_a_permanent_or_a_whole_hand() {
     for text in [
-        "At the beginning of your end step, each opponent may sacrifice a creature of their choice. Each opponent who doesn't loses 2 life.",
-        "When this creature enters, each opponent may investigate. Each opponent who doesn't loses 1 life.",
+        "At the beginning of your end step, each opponent may sacrifice a nontoken creature of their choice. Each opponent who doesn't loses 2 life for each instant and sorcery card in your graveyard.",
+        "When this creature enters, each opponent may investigate. Each opponent who doesn't loses 1 life. You investigate X times, where X is one plus the number of opponents who investigated this way.",
         "When this creature enters, each player may shuffle their hand and graveyard into their library, then each player who does draws seven cards.",
     ] {
         compile("Creature", text).unwrap();
     }
 }
 
-/// Two permanents cannot be chosen in part, and counters on the permanents of
-/// every accepting player have no single event yet.
+/// Counters on the permanents of every accepting player have no single event
+/// yet.
 #[test]
 fn offers_without_a_whole_step_stay_refused() {
-    for text in [
-        "At the beginning of your end step, each opponent may sacrifice two creatures of their choice.",
-        "When this creature enters, each opponent may put a +1/+1 counter on each creature they control.",
-    ] {
-        let error = compile("Creature", text).expect_err(text);
-        assert!(error.contains("decision inside a player loop"), "{error}");
-    }
+    let text = "When this creature enters, each opponent may put a +1/+1 counter on each creature they control.";
+    let error = compile("Creature", text).expect_err(text);
+    assert!(error.contains("decision inside a player loop"), "{error}");
 }
 
 #[test]
@@ -156,19 +155,29 @@ fn delayed_triggers_hold_moved_sets_and_stand_in_modes() {
             "Choose one —\n• Exile target creature. Return it to the battlefield under its owner's control at the beginning of the next end step.\n• Draw a card at the beginning of the next turn's upkeep.",
             "modes that schedule different abilities",
         ),
-        // The trigger cannot keep a card that no view can show.
         (
-            "Instant",
-            "Exile all cards from your hand face down. At the beginning of the next end step, return those cards to your hand.",
-            "delayed trigger of arrivals in this zone",
-        ),
-        (
-            "Instant",
-            "Exile up to two target creatures. At the beginning of the next end step, you may pay {3}. If you don't, return those cards to the battlefield under their owners' control.",
+            "Sorcery",
+            "Draw three cards. Discard three cards at the beginning of the next end step.",
             "delayed trigger body with a decision or payment",
         ),
     ] {
         let error = compile(type_line, text).expect_err(text);
         assert!(error.contains(gap), "{error}");
     }
+}
+
+#[test]
+fn a_described_aura_token_needs_the_host_of_its_creation() {
+    compile(
+        "Creature",
+        "When this creature enters, create a red Aura enchantment token named Mark of the Rani attached to another target creature. That token has enchant creature and \"Enchanted creature gets +2/+2 and is goaded.\"",
+    )
+    .unwrap();
+    // A player is not yet a host of a created Aura (rule 303.4).
+    let error = compile(
+        "Creature",
+        "When this creature enters, create a legendary black Aura Curse enchantment token named Selenia's Curse attached to target opponent. The token has enchant player and \"If enchanted player would lose life, they lose twice that much life instead.\"",
+    )
+    .expect_err("an Aura token on a player");
+    assert!(error.contains("host of an Aura token"), "{error}");
 }

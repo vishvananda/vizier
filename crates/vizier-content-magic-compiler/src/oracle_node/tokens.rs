@@ -44,6 +44,9 @@ pub fn create(
     if let Some(attached) = super::role::to_object(lowering, scope, operation) {
         return attached;
     }
+    if let Some(attached) = super::role::aura(lowering, scope, operation) {
+        return attached;
+    }
     let entry = lower_entry(lowering, operation, tokens, entry)?;
     // Each recipe is one proposal of the same program, so the tokens of one
     // instruction commit together (rule 608.2f).
@@ -747,6 +750,7 @@ fn defined_characteristic(
 fn defined_abilities(
     lowering: &mut Lowering,
     definition: &ir::TokenDefinition,
+    hosts: Option<&[PermanentType]>,
 ) -> Lowered<abilities::Granted> {
     let name = match &definition.name {
         ir::TokenName::Explicit(name) => name.as_str(),
@@ -756,6 +760,10 @@ fn defined_abilities(
         name,
         card_types: &definition.card_types,
         subtypes: &definition.subtypes,
+        aura: hosts.map(|types| abilities::Aura {
+            types,
+            host: super::static_ability::enchant_host(&definition.abilities),
+        }),
     };
     let bands = |ability: &ir::Ability| is_named_bands(ability, name);
     if !definition.abilities.iter().any(bands) {
@@ -798,6 +806,24 @@ fn is_named_bands(ability: &ir::Ability, bearer: &str) -> bool {
 
 /// A token the creating instruction describes.
 fn defined(lowering: &mut Lowering, definition: &ir::TokenDefinition) -> Lowered<TokenSpec> {
+    described(lowering, definition, None)
+}
+
+/// An Aura token that the creating instruction attaches. Only that
+/// instruction gives a new Aura the host that it needs (rule 303.4i).
+pub(super) fn defined_aura(
+    lowering: &mut Lowering,
+    definition: &ir::TokenDefinition,
+    hosts: &[PermanentType],
+) -> Lowered<TokenSpec> {
+    described(lowering, definition, Some(hosts))
+}
+
+fn described(
+    lowering: &mut Lowering,
+    definition: &ir::TokenDefinition,
+    hosts: Option<&[PermanentType]>,
+) -> Lowered<TokenSpec> {
     validate_characteristics(lowering, definition)?;
     let colors = lowering.each("colors", &definition.colors, vocabulary::color);
     let supertypes = lowering.each(
@@ -809,8 +835,14 @@ fn defined(lowering: &mut Lowering, definition: &ir::TokenDefinition) -> Lowered
         vocabulary::permanent_type(kind)
             .ok_or_else(|| lowering.refuse("CardType", kind, NodeCapability::Lowering))
     });
-    let subtypes = lowering.each("subtypes", &definition.subtypes, token_subtype);
-    let granted = defined_abilities(lowering, definition);
+    let subtypes = lowering.each("subtypes", &definition.subtypes, |lowering, kind| {
+        if hosts.is_some() && matches!(kind, SubType::Aura) {
+            Ok("Aura")
+        } else {
+            token_subtype(lowering, kind)
+        }
+    });
+    let granted = defined_abilities(lowering, definition, hosts);
     let creature = definition
         .card_types
         .iter()
