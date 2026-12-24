@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events34.exiled_card_stays_exiled";
+case = "Purity is exiled and does not trigger its graveyard ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-arrival", "persistence:events34-exiled-card-stays-exiled"];
+covers = ["603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "23ef92b0-2298-4e8d-bf64-46d096c84a9d" as $purity { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $swords targeting $purity hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -41,12 +41,25 @@ fn graveyard_arrival_observer(ability: &AbilityDefinition) -> bool {
         })
 }
 
+/// Whether the card waits for its own arrival in a graveyard, from anywhere
+/// (rule 603.6c).
+fn graveyard_self_arrival_observer(ability: &AbilityDefinition) -> bool {
+    ability.active_zones.zones == [AbilityZone::Graveyard]
+        && ability.trigger.as_ref().is_some_and(|trigger| {
+            trigger.observes(TriggerEventKind::ZoneChange)
+                && trigger.to_zone == Some(AbilityZone::Graveyard)
+                && trigger.from_zone.is_none()
+                && trigger.subject == TriggerSubject::Source
+        })
+}
+
 /// Whether the ability waits in a graveyard for a permanent to enter or to
 /// leave, or for a card to arrive there.
 pub(crate) fn graveyard_zone_observer(ability: &AbilityDefinition) -> bool {
     graveyard_entry_observer(ability)
         || graveyard_departure_observer(ability)
         || graveyard_arrival_observer(ability)
+        || graveyard_self_arrival_observer(ability)
 }
 
 fn graveyard_cast_observer(ability: &AbilityDefinition) -> bool {

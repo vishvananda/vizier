@@ -1820,6 +1820,14 @@ fn object_input(
     {
         return Ok(Input::Source);
     }
+    // "Sacrifice it" and "other than that creature" of an event of the source.
+    if matches!(object, ir::ObjectRef::EventSubject)
+        && (scope.event_is_source || scope.scheduled_source_subject)
+        && scope.event_subject.is_none()
+        && scope.observed_permanent.is_none()
+    {
+        return Ok(Input::Source);
+    }
     if let ir::ObjectRef::AttachedToCurrentOrLastKnown(attachment) = object {
         return super::attachment::attached_host_object(lowering, scope, object, attachment)
             .map(Input::Register);

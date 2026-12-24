@@ -130,7 +130,7 @@ fn a_card_that_reaches_an_opponents_graveyard_is_tested_for_its_owner() {
 }
 
 #[test]
-fn a_move_that_the_observer_cannot_read_is_refused() {
+fn a_card_observes_its_own_move() {
     // The snapshot of a departed permanent says whether it was modified
     // (rules 603.10a and 700.9).
     let departed = trigger_of(
@@ -138,11 +138,20 @@ fn a_move_that_the_observer_cannot_read_is_refused() {
         "Whenever a modified creature you control leaves the battlefield, draw a card.",
     );
     assert_eq!(departed.event, TriggerEventKind::ZoneChange);
-    refuses(
+    // A card sees its own arrival in the graveyard (rule 603.6c), and no
+    // other move from where it arrives.
+    let arrival = trigger_of(
         "Creature",
         "When this creature is put into a graveyard from anywhere, you gain 1 life.",
-        NodeCapability::Engine("a card that observes its own move between those zones"),
     );
+    assert_eq!(arrival.from_zone, None);
+    assert_eq!(arrival.to_zone, Some(crate::AbilityZone::Graveyard));
+    let exiled = trigger_of(
+        "Creature",
+        "When this creature is put into exile from the battlefield, you gain 1 life.",
+    );
+    assert_eq!(exiled.from_zone, Some(crate::AbilityZone::Battlefield));
+    assert_eq!(exiled.to_zone, Some(crate::AbilityZone::Exile));
 }
 
 /// Rule 603.10a: each card that leaves a graveyard is one trigger.

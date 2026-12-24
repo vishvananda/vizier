@@ -1517,6 +1517,15 @@ fn zone_change(
         // The source leaves the battlefield for that zone (rule 603.6c).
         spec.from_zone = Some(AbilityZone::Battlefield);
         spec.to_zone = moves::card_zone(to);
+    } else if matches!(to, ir::EventZone::Graveyard)
+        && from.is_none()
+        && (lowering.battlefield_only() || lowering.graveyard_only())
+    {
+        // "Is put into a graveyard from anywhere" is not a leaves-the-
+        // battlefield ability: the card sees its own arrival from the
+        // graveyard (rule 603.6c).
+        lowering.zones = Some(vec![AbilityZone::Graveyard]);
+        spec.to_zone = Some(AbilityZone::Graveyard);
     } else {
         // A card that moves has to see its own move from where it arrives.
         return Err(lowering.refuse(
