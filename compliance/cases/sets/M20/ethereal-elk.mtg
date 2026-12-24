@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.M20.ethereal-elk";
+case = "One entering Elk searches the library and shuffles once, a second declines, a third searches only the graveyard and shuffles nothing, and an Elk tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Ethereal Elk"];
+covers = ["603.5", "701.23b", "701.24a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 6, colorless: 9 };
+  mana B = {};
+  card oracle "82d643ef-8380-4fdc-a88d-ed205324dbd9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "82d643ef-8380-4fdc-a88d-ed205324dbd9" as $e2 { owner = A; zone = hand; }
+  card oracle "82d643ef-8380-4fdc-a88d-ed205324dbd9" as $e3 { owner = A; zone = hand; }
+  card oracle "82d643ef-8380-4fdc-a88d-ed205324dbd9" as $e4 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A cast $e2;
+  A choose for $e2 choice 0 = true;
+  A choose for $e2 choice 0 = true;
+  A cast $e3;
+  A choose for $e3 choice 0 = false;
+  A cast $e4;
+  A choose for $e4 choice 0 = true;
+  A choose for $e4 choice 0 = false;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card];
+  A assign combat_damage from $card = [$b1: 2, B: 1];
+}

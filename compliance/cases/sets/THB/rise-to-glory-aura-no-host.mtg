@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.THB.rise-to-glory-aura-no-host";
+case = "With no creature that it could enchant, the Aura card stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Rise to Glory"];
+covers = ["303.4g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a41297c4-5c2d-475d-b1f5-439df30fbad7" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$aura]; };
+}

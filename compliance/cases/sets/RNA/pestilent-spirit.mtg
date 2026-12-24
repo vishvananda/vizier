@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.RNA.pestilent-spirit";
+case = "Pestilent Spirit gives its controller's instant and sorcery deathtouch but not the opponent's instant, and kills both of its blockers with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Pestilent Spirit"];
+covers = ["702.2b", "702.111b", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "83930f98-5596-4713-998c-732d5ecedf72" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spray targeting $c3;
+  A cast $spear targeting $c4;
+  A pass priority;
+  B cast $shock targeting $mine;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $card, $c2 -> $card];
+  A assign combat_damage from $card = [$c1: 1, $c2: 2];
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.STX.rise-of-extus";
+case = "Rise of Extus exiles a creature and an instant card or a sorcery card from either graveyard, then learns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Rise of Extus"];
+covers = ["406.2", "601.2c", "701.48a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, colorless: 8 };
+  card oracle "810f2b50-59c7-490a-8e6a-00f982cd16a0" as $first { owner = A; zone = hand; }
+  card oracle "810f2b50-59c7-490a-8e6a-00f982cd16a0" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $inst { owner = B; zone = graveyard; }
+  card oracle "50c52320-9f84-4655-a91a-e09b71f9025c" as $sorc { owner = A; zone = graveyard; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $stays { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $first choosing { target_group 1 = [$c1]; target_group 2 = [$inst]; };
+  A choose for $first choice 0 = false;
+  A choose for $first choice 0 = true;
+  A choose for $first choice 0 = $junk;
+  A cast $second choosing { target_group 1 = [$c2]; target_group 2 = [$sorc]; };
+  A choose for $second choice 0 = false;
+  A choose for $second choice 0 = false;
+}

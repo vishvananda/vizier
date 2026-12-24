@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EOC.centaur-vinecrasher-trample";
+case = "The Vinecrasher tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Centaur Vinecrasher"];
+covers = ["702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "90629e9c-83c0-4eca-b4ed-d0494ded6704" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$b: 2, B: 3];
+}

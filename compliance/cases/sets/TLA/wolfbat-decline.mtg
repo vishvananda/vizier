@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TLA.wolfbat-decline";
+case = "Draws of the opponent do nothing and after a declined payment the third draw does not trigger again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Wolfbat"];
+covers = ["603.2", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 1, colorless: 2 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "adc47a25-daab-49c7-93a5-5bbf2bc20cf9" as $card { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r1 { owner = A; zone = hand; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $qs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority;
+  B cast $qs;
+  A cast $div;
+  A payment cancel;
+  A cast $r1;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M20.ethereal-elk-both";
+case = "The Elk searches library and graveyard, takes the named Vivien from the graveyard and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Ethereal Elk"];
+covers = ["603.5", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "82d643ef-8380-4fdc-a88d-ed205324dbd9" as $card { owner = A; zone = hand; }
+  card oracle "5513b150-c08f-4f3e-8e41-fd7b43d00b78" as $vivien { owner = A; zone = graveyard; }
+  card oracle "b5f20a6d-8c3e-452f-9d98-4886f0fa052a" as $reid { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $vivien;
+}

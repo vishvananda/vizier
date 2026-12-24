@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.izzet-chemister-theirs";
+case = "An instant in the opposing graveyard cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Izzet Chemister"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e4a3d6f3-36ba-4e6d-a254-351bc8886f20" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $x { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $x;
+}

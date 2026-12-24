@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AFR.wild-shape";
+case = "Each mode sets base power and toughness and replaces the creature type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Wild Shape"];
+covers = ["205.1a", "613.4b", "700.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "99f4a22a-ba33-43f0-bc58-9df8388706cd" as $w1 { owner = A; zone = hand; }
+  card oracle "99f4a22a-ba33-43f0-bc58-9df8388706cd" as $w2 { owner = A; zone = hand; }
+  card oracle "99f4a22a-ba33-43f0-bc58-9df8388706cd" as $w3 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $w1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$x]; };
+  A cast $w2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$y]; };
+  A cast $w3 choosing { mode_group 1 = [mode 3]; target_group 1 = [$z]; };
+}

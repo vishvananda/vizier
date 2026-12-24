@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CSP.thermal-flux-add-snow";
+case = "The first mode cannot target a permanent that is snow";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Thermal Flux"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $plain { owner = A; controller = A; zone = battlefield; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snowy { owner = A; controller = A; zone = battlefield; }
+  card oracle "90fe98df-4f87-49ff-b562-0ed51d1d3a1c" as $card { owner = A; zone = hand; }
+  card oracle "90fe98df-4f87-49ff-b562-0ed51d1d3a1c" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $stays; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $two; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $one; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $theirlib; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$snowy]; };
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.mentor-s-guidance-planeswalker";
+case = "With only a Planeswalker of the caster the spell is copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Mentor's Guidance"];
+covers = ["603.2", "603.4", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ba961e01-315a-4195-a6d5-694a97a70b5a" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $q { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+}

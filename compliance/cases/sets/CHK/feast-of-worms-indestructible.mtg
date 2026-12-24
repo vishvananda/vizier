@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CHK.feast-of-worms-indestructible";
+case = "An indestructible legendary land survives Feast of Worms and its controller sacrifices another land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Feast of Worms"];
+covers = ["702.12b", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 2, colorless: 3};
+  mana B = {white: 1, colorless: 4};
+  card oracle "905889fb-a123-4f7a-afc6-b4c6ccac9105" as $card { owner = A; zone = hand; }
+  card oracle "dc36f81e-d1b0-44a4-bf82-4cd276bc0812" as $thancred { owner = B; zone = hand; }
+  card oracle "a4580a1d-141e-449b-9018-e0258130634b" as $legend { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card targeting $legend hold;
+  A pass priority;
+  B cast $thancred hold;
+  B pass priority;
+  A pass priority;
+  B choose for $thancred choice 0 = $legend;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

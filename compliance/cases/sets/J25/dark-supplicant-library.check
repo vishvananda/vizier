@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$c1.zone = A.graveyard;
+$c2.zone = A.graveyard;
+$c3.zone = A.graveyard;
+$scion.zone = battlefield;
+$scion.controller = A;
+$scion.tapped = false;
+$other.zone = A.hand;
+stack.objects = [];
+A.library.identity_epoch = 1;

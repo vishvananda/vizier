@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TLA.wolfbat-return";
+case = "One draw does nothing and the second draw returns Wolfbat with a finality counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Wolfbat"];
+covers = ["603.2", "122.1h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 1 };
+  mana B = {};
+  card oracle "adc47a25-daab-49c7-93a5-5bbf2bc20cf9" as $card { owner = A; zone = graveyard; }
+  card oracle "adc47a25-daab-49c7-93a5-5bbf2bc20cf9" as $decline { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $r1;
+  A cast $r2 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

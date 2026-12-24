@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SNC.torch-breath";
+case = "Torch Breath costs two less on a blue creature, cannot be countered, and also hits a planeswalker at full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Torch Breath"];
+covers = ["601.2f", "701.6a", "120.3c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = { blue: 2 };
+  card oracle "b6d61d96-a56a-4f4c-a196-05e03fe16ed2" as $t1 { owner = A; zone = hand; }
+  card oracle "b6d61d96-a56a-4f4c-a196-05e03fe16ed2" as $t2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $t1 hold choosing { target_group 1 = [$crab]; variable x = 4; };
+  A pass priority;
+  B cast $counter targeting $t1 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $t2 choosing { target_group 1 = [$walker]; variable x = 3; };
+}
