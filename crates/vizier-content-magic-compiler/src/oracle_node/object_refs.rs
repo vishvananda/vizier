@@ -254,6 +254,15 @@ pub fn lower_object(
         {
             super::event_subject::permanent_operand(lowering, scope, object)
         }
+        // Every event of the trigger happens to the source, so "it" is the
+        // source where no observation binds another object.
+        ir::ObjectRef::EventSubject
+            if scope.event_is_source
+                && scope.event_subject.is_none()
+                && scope.observed_permanent.is_none() =>
+        {
+            lower_object(lowering, scope, &ir::ObjectRef::Source)
+        }
         ir::ObjectRef::EventSubject
             if scope.extent == Extent::Whole
                 || (scope.extent == Extent::Step && scope.step_host_payment_branch) =>

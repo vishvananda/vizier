@@ -131,10 +131,10 @@ pub(super) fn check(
     {
         return Ok(());
     }
-    // Only a body without targets can name "it", of one event or of events
-    // that each keep their permanent.
+    // A body names "it" when the frame bound the permanent, also beside
+    // targets, or when one event has no targets to take.
     let observed = usize::from(
-        !announced && (trigger.alternatives.is_empty() || body.observed_permanent.is_some()),
+        body.observed_permanent.is_some() || (!announced && trigger.alternatives.is_empty()),
     );
     let modes = body
         .modes

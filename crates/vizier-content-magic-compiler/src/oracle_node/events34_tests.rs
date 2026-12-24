@@ -84,3 +84,33 @@ fn an_act_without_a_commit_point_stays_refused() {
         assert!(compile("Enchantment", text).is_err(), "{text}");
     }
 }
+
+/// Rules 603.10a and 608.2h: a body reads the permanent of its event, also
+/// after it left, beside targets and where the event is the source's own.
+#[test]
+fn a_body_reads_the_permanent_of_its_event() {
+    for (type_line, text) in [
+        (
+            "Enchantment",
+            "Whenever a permanent is returned to a player's hand, that player discards a card.",
+        ),
+        (
+            "Enchantment",
+            "Whenever a creature you control with a +1/+1 counter on it attacks, you may have that creature deal 1 damage to target player or planeswalker.",
+        ),
+        (
+            "Creature — Hydra",
+            "Whenever a +1/+1 counter is removed from this creature, put two +1/+1 counters on it at the beginning of the next end step.",
+        ),
+    ] {
+        admitted(type_line, text);
+    }
+}
+
+/// No record names a Vehicle for a crew observer.
+#[test]
+fn a_second_object_without_a_record_stays_refused() {
+    let text =
+        "Whenever this creature crews a Vehicle, that Vehicle gains haste until end of turn.";
+    assert!(compile("Creature — Goblin", text).is_err(), "{text}");
+}

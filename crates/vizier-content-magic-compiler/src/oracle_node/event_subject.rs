@@ -420,6 +420,8 @@ impl ObservedPermanent {
             && !targeted_death
             && !targeted_arrival
             && !targeted_damage
+            // A described observer keeps the permanent beside any targets.
+            && !super::group_trigger::is_described(spec)
         {
             return None;
         }
@@ -525,9 +527,11 @@ impl ObservedPermanent {
         {
             return Some(Self::Arrival);
         }
+        // A permanent that left is read as it last existed, wherever it
+        // went (rule 603.10a).
         if (observed || spec.subject == TriggerSubject::AttachedObject)
             && spec.from_zone == Some(AbilityZone::Battlefield)
-            && spec.to_zone == Some(AbilityZone::Graveyard)
+            && spec.to_zone != Some(AbilityZone::Battlefield)
         {
             return Some(Self::Departure);
         }
