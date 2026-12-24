@@ -51,6 +51,17 @@ pub(super) fn history(
     event: &ir::ObjectHistory,
     window: &ir::ObjectWindow,
 ) -> Lowered<ObjectPredicate> {
+    // Rule 509.1: a creature that blocked, or that had a blocker.
+    if matches!(window, ir::ObjectWindow::ThisTurn)
+        && let ir::ObjectHistory::Blocked | ir::ObjectHistory::WasBlocked = event
+    {
+        let role = if matches!(event, ir::ObjectHistory::Blocked) {
+            vizier_rules::PairRole::Actor
+        } else {
+            vizier_rules::PairRole::Object
+        };
+        return Ok(blocked(role));
+    }
     let fact = match window {
         ir::ObjectWindow::ThisTurn => fact(inputs.reads.arrivals, event),
         ir::ObjectWindow::ThisCombat | ir::ObjectWindow::ThisGame => {
@@ -108,5 +119,14 @@ fn fact(arrivals: bool, event: &ir::ObjectHistory) -> Result<ObjectStateFact, &'
             Err("counter record of an object")
         }
         H::PhasedOutWith(..) => Err("phasing record"),
+    }
+}
+
+/// The candidate took this side of a block this turn.
+pub(super) fn blocked(role: vizier_rules::PairRole) -> ObjectPredicate {
+    ObjectPredicate::ActedWith {
+        act: vizier_rules::PairAct::Blocks,
+        role,
+        partner: Box::new(super::attacks::any_creature()),
     }
 }

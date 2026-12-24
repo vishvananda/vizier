@@ -107,6 +107,20 @@ fn hash_fact<H: StateHasher>(hash: &mut H, value: &HistoryFact) {
             hash_option_reference(hash, object.as_ref());
             hash_move(hash, change);
         }
+        HistoryFactKind::Paired {
+            act,
+            actor,
+            object,
+            actor_face,
+            object_face,
+        } => {
+            hash.tag(21);
+            hash.tag(act.tag());
+            hash_object_reference(hash, actor);
+            hash_object_reference(hash, object);
+            hash_move(hash, actor_face);
+            hash_move(hash, object_face);
+        }
         HistoryFactKind::PermanentLeft { controller } => {
             hash.tag(7);
             hash.u32(controller.0);

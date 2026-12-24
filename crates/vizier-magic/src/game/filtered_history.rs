@@ -15,7 +15,7 @@ use vizier_content_magic::{
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
     HistoryEvent, HistoryMoveQuery, HistoryReduction, HistoryZone, ObjectNumber, ObjectPredicate,
-    ObjectStateFact, RegionKind,
+    ObjectStateFact, PairAct, PairRole, RegionKind,
 };
 
 use super::EngineFault;
@@ -339,7 +339,7 @@ fn cast_facts(
 
 /// The public characteristics of `object` now, or as its snapshot keeps them.
 /// The caller sets the zones.
-fn characteristics(
+pub(super) fn characteristics(
     query: RulesQuery<'_>,
     object: &ObjectReference,
 ) -> Result<HistoryMove, EngineFault> {
@@ -731,6 +731,50 @@ fn subject<'a>(
             u32::MAX,
             u32::MAX,
         )))
+}
+
+/// Whether this turn `object` took one side of an act with a partner that the
+/// test accepts. The partner is read from the face that the act recorded, and
+/// an object input that names it stands for it. One pass over the facts of
+/// the turn.
+pub(super) fn acted_with(
+    query: RulesQuery<'_>,
+    object: &ObjectReference,
+    (act, role): (PairAct, PairRole),
+    inputs: &[PredicateInput<'_>],
+    test: &mut super::evaluator::PartnerTest<'_>,
+) -> Option<Result<bool, super::evaluator::EvaluationError>> {
+    let id = query.reference_object(object)?.id;
+    let facts = super::turn_history::this_turn(query);
+    for kind in facts.clone() {
+        let HistoryFactKind::Paired {
+            act: recorded_act,
+            actor,
+            object: acted_on,
+            actor_face,
+            object_face,
+        } = kind
+        else {
+            continue;
+        };
+        let (own, partner, face) = match role {
+            PairRole::Actor => (actor, acted_on, object_face),
+            PairRole::Object => (acted_on, actor, actor_face),
+        };
+        if *recorded_act != act || query.reference_object(own).map(|row| row.id) != Some(id) {
+            continue;
+        }
+        let subject = subject(query, Some(partner), face, inputs, &facts);
+        let recorded = Recorded {
+            query,
+            change: face,
+        };
+        match test(&recorded, &subject) {
+            Ok(false) => {}
+            other => return Some(other),
+        }
+    }
+    Some(Ok(false))
 }
 
 /// The characteristics of one recorded move. Every other query is unknown, so

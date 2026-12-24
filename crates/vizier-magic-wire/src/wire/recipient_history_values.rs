@@ -8,6 +8,7 @@ use vizier_magic::recipient::history::{
 use vizier_magic::state::{GameInt, HistoryRecipient, RulesHistoryFamily};
 use vizier_protocol::vizier::recipient::v1 as wire;
 
+use super::super::history_move::decode_history_move;
 use super::{Error, Result, required};
 
 pub(super) fn family_tag(index: usize) -> u32 {
@@ -28,6 +29,7 @@ pub(super) fn family_tag(index: usize) -> u32 {
         RulesHistoryFamily::PlayerTally => 14,
         RulesHistoryFamily::Moved => 15,
         RulesHistoryFamily::Happened => 16,
+        RulesHistoryFamily::Paired => 17,
     }
 }
 
@@ -36,7 +38,7 @@ pub(super) fn encode_baseline(value: &HistoryFlowBaseline) -> wire::HistoryBasel
         flow: value.flow.0,
         turn: value.turn.0,
         players: value.players.iter().map(|player| player.0).collect(),
-        capabilities: u32::from(value.capabilities.bits()),
+        capabilities: value.capabilities.bits(),
         start: match value.start {
             HistoryStart::Game => wire::HistoryStart::Game,
             HistoryStart::Turn => wire::HistoryStart::Turn,
@@ -63,10 +65,7 @@ pub(super) fn decode_baseline(value: wire::HistoryBaseline) -> Result<HistoryFlo
         flow: HistoryFlowHandle(value.flow),
         turn: HistoryTurnHandle(value.turn),
         players: value.players.into_iter().map(PlayerId).collect(),
-        capabilities: HistoryCapabilities::from_bits(
-            u16::try_from(value.capabilities).map_err(|_| Error::InvalidField("capabilities"))?,
-        )
-        .map_err(Error::History)?,
+        capabilities: HistoryCapabilities::from_bits(value.capabilities).map_err(Error::History)?,
         start: match wire::HistoryStart::try_from(value.start) {
             Ok(wire::HistoryStart::Game) => HistoryStart::Game,
             Ok(wire::HistoryStart::Turn) => HistoryStart::Turn,
@@ -100,6 +99,31 @@ pub(super) fn decode_reference(value: wire::HistoryReference) -> Result<HistoryR
         Kind::Present(handle) => Ok(HistoryReference::Present(handle)),
         Kind::Snapshot(handle) => Ok(HistoryReference::Snapshot(HistorySnapshotHandle(handle))),
     }
+}
+
+type Pair = (
+    vizier_rules::PairAct,
+    HistoryReference,
+    HistoryReference,
+    std::sync::Arc<vizier_magic::state::HistoryMove>,
+    std::sync::Arc<vizier_magic::state::HistoryMove>,
+);
+
+pub(super) fn decode_pair(value: wire::HistoryPaired) -> Result<Pair> {
+    let face = |change: Option<vizier_protocol::vizier::mtg::v2::HistoryMove>| {
+        decode_history_move(required(change, "paired.face")?)
+            .map_err(Error::InvalidField)
+    };
+    Ok((
+        u8::try_from(value.act)
+            .ok()
+            .and_then(vizier_rules::PairAct::from_tag)
+            .ok_or(Error::InvalidField("paired.act"))?,
+        decode_reference(required(value.actor, "paired.actor")?)?,
+        decode_reference(required(value.object, "paired.object")?)?,
+        face(value.actor_face)?,
+        face(value.object_face)?,
+    ))
 }
 
 pub(super) fn encode_recipient(

@@ -166,6 +166,12 @@ pub fn encode_predicate<E: From<CodecError>>(
             encoder.u8(58);
             encode_predicate(encoder, member)?;
         }
+        ObjectPredicate::ActedWith { act, role, partner } => {
+            encoder.u8(59);
+            encoder.u8(act.tag());
+            encoder.u8(role.tag());
+            encode_predicate(encoder, partner)?;
+        }
         ObjectPredicate::InBlockWith { role, member } => {
             encoder.u8(57);
             encoder.u8(role.tag());
@@ -385,6 +391,19 @@ fn decode_node<E: From<CodecError>>(
             input: decoder.u16()?,
         },
         35 => ObjectPredicate::HasAttached(Box::new(decode_node(decoder, depth + 1, nodes)?)),
+        59 => {
+            let act = decoder.u8()?;
+            let act = vizier_rules::PairAct::from_tag(act)
+                .ok_or_else(|| crate::program_tags::unknown("pair act", act))?;
+            let role = decoder.u8()?;
+            let role = vizier_rules::PairRole::from_tag(role)
+                .ok_or_else(|| crate::program_tags::unknown("pair role", role))?;
+            ObjectPredicate::ActedWith {
+                act,
+                role,
+                partner: Box::new(decode_node(decoder, depth + 1, nodes)?),
+            }
+        }
         57 => {
             let role = decoder.u8()?;
             let role = vizier_rules::BlockRole::from_tag(role)

@@ -13,6 +13,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use std::sync::Arc;
 use vizier_core::PlayerId;
+use vizier_rules::PairAct;
 
 use super::{FlowId, GameInt, HistoryMove, ObjectReference, PlayerTally, TurnId, ZoneTransition};
 
@@ -151,6 +152,16 @@ pub enum HistoryFactKind<R = ObjectReference> {
         object: Option<R>,
         change: Arc<HistoryMove>,
     },
+    /// One object acted on another (rules 509.1, 702.122b, 702.171c and
+    /// 120.3), one fact however often with the same characteristics. Each
+    /// face keeps what the object was at that moment (rule 608.2i).
+    Paired {
+        act: PairAct,
+        actor: R,
+        object: R,
+        actor_face: Arc<HistoryMove>,
+        object_face: Arc<HistoryMove>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -265,6 +276,19 @@ impl<R, T, F> HistoryFact<R, T, F> {
                 object: object.as_ref().map(&mut reference).transpose()?,
                 change: change.clone(),
             },
+            HistoryFactKind::Paired {
+                act,
+                actor,
+                object,
+                actor_face,
+                object_face,
+            } => HistoryFactKind::Paired {
+                act: *act,
+                actor: reference(actor)?,
+                object: reference(object)?,
+                actor_face: actor_face.clone(),
+                object_face: object_face.clone(),
+            },
         };
         Ok(HistoryFact {
             flow: flow(&self.flow)?,
@@ -375,6 +399,19 @@ impl<R, T, F> HistoryFact<R, T, F> {
                 object: object.as_ref().and_then(&mut reference),
                 change: change.clone(),
             },
+            HistoryFactKind::Paired {
+                act,
+                actor,
+                object,
+                actor_face,
+                object_face,
+            } => HistoryFactKind::Paired {
+                act: *act,
+                actor: reference(actor)?,
+                object: reference(object)?,
+                actor_face: actor_face.clone(),
+                object_face: object_face.clone(),
+            },
         };
         Some(HistoryFact {
             flow: flow(&self.flow)?,
@@ -395,7 +432,10 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     || !matches!(kept.kind, HistoryFactKind::TurnEnded { player: ended } if ended == player)
             });
         } else if (fact.span == HistorySpan::Game
-            || matches!(fact.kind, HistoryFactKind::PermanentAcquired { .. }))
+            || matches!(
+                fact.kind,
+                HistoryFactKind::PermanentAcquired { .. } | HistoryFactKind::Paired { .. }
+            ))
             && self.facts.iter().any(|kept| {
                 kept.span == fact.span
                     && kept.flow == fact.flow
@@ -432,6 +472,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
             }
             HistoryFactKind::Discarded { card, .. } => card == old,
             HistoryFactKind::Moved { object, .. } => object.as_ref() == Some(old),
+            HistoryFactKind::Paired { actor, object, .. } => actor == old || object == old,
             HistoryFactKind::PermanentLeft { .. }
             | HistoryFactKind::NonlandPermanentLeft
             | HistoryFactKind::SpellWarped
@@ -493,6 +534,10 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     if card == old {
                         return false;
                     }
+                }
+                HistoryFactKind::Paired { actor, object, .. } => {
+                    follow(actor);
+                    follow(object);
                 }
                 // "Another" still names an object that has moved on.
                 HistoryFactKind::Moved { object, .. } => {

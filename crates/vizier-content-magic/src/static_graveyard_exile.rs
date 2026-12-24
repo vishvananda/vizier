@@ -132,6 +132,7 @@ fn answered(predicate: &ObjectPredicate, from_battlefield: bool) -> bool {
         | ObjectPredicate::AttachedToPlayer { .. }
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::DamagedPlayerThisTurn(_)

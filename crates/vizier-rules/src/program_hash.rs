@@ -839,6 +839,12 @@ pub fn hash_predicate(hash: &mut CanonicalHasher, predicate: &crate::ObjectPredi
             hash.tag(role.tag());
             hash_predicate(hash, member);
         }
+        ObjectPredicate::ActedWith { act, role, partner } => {
+            hash.tag(59);
+            hash.tag(act.tag());
+            hash.tag(role.tag());
+            hash_predicate(hash, partner);
+        }
         ObjectPredicate::ManaSpentFrom { activation, source } => {
             hash.tag(49);
             hash.tag(u8::from(*activation));

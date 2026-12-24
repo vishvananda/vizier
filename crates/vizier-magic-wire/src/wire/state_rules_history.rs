@@ -128,6 +128,19 @@ pub(crate) fn encode_fact(value: &HistoryFact) -> wire::HistoryFact {
                 })
             }
             HistoryFactKind::TurnEnded { player } => Kind::TurnEnded(encode_player(*player)),
+            HistoryFactKind::Paired {
+                act,
+                actor,
+                object,
+                actor_face,
+                object_face,
+            } => Kind::Paired(wire::HistoryPaired {
+                act: u32::from(act.tag()),
+                actor: Some(encode_reference(actor)),
+                object: Some(encode_reference(object)),
+                actor_face: Some(encode_history_move(actor_face)),
+                object_face: Some(encode_history_move(object_face)),
+            }),
             HistoryFactKind::Moved { object, change } => Kind::Moved(wire::HistoryMoved {
                 object: object.as_ref().map(encode_reference),
                 change: Some(encode_history_move(change)),
@@ -276,6 +289,19 @@ pub(crate) fn decode_fact(value: wire::HistoryFact) -> Result<HistoryFact, WireE
         Kind::TurnEnded(player) => HistoryFactKind::TurnEnded {
             player: decode_player(player),
         },
+        Kind::Paired(paired) => {
+            let face = |change: Option<wire::HistoryMove>| {
+                decode_history_move(required(change, "history_fact.paired.face")?)
+                    .map_err(|field| WireError::new(crate::WireErrorKind::InvalidBits, field))
+            };
+            HistoryFactKind::Paired {
+                act: decode_pair_act(paired.act)?,
+                actor: decode_reference(required(paired.actor, "history_fact.paired.actor")?)?,
+                object: decode_reference(required(paired.object, "history_fact.paired.object")?)?,
+                actor_face: face(paired.actor_face)?,
+                object_face: face(paired.object_face)?,
+            }
+        }
         Kind::Moved(moved) => HistoryFactKind::Moved {
             object: moved.object.map(decode_reference).transpose()?,
             change: decode_history_move(required(moved.change, "history_fact.moved.change")?)
@@ -288,6 +314,13 @@ pub(crate) fn decode_fact(value: wire::HistoryFact) -> Result<HistoryFact, WireE
         span,
         kind,
     })
+}
+
+pub(crate) fn decode_pair_act(tag: u32) -> Result<vizier_rules::PairAct, WireError> {
+    u8::try_from(tag)
+        .ok()
+        .and_then(vizier_rules::PairAct::from_tag)
+        .ok_or_else(|| WireError::new(crate::WireErrorKind::InvalidBits, "history.paired.act"))
 }
 
 fn encode_recipient(value: &HistoryRecipient) -> wire::HistoryRecipient {

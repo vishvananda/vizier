@@ -288,7 +288,9 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         // Last known information keeps the card that represented the object.
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::Attacking
-        | ObjectPredicate::Tapped => None,
+        | ObjectPredicate::Tapped
+        // The history follows an object that left.
+        | ObjectPredicate::ActedWith { .. } => None,
         ObjectPredicate::State(fact) => (!fact.last_known()).then(|| state_gap(*fact)),
         ObjectPredicate::HasCardNameInput(_) => Some("last known chosen card name"),
         ObjectPredicate::AttackingPlayer { .. } => Some("last known attack"),

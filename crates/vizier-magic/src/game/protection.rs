@@ -329,6 +329,7 @@ fn token_quality_holds(
         | ObjectPredicate::AttachedToPlayer { .. }
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::TargetsPermanent(_)
         | ObjectPredicate::TargetsPlayer(_)
@@ -415,6 +416,7 @@ fn quality_holds(
         | ObjectPredicate::AttachedToPlayer { .. }
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::TargetsPermanent(_)
         | ObjectPredicate::TargetsPlayer(_)

@@ -195,7 +195,7 @@ fn observe_into(
             cards,
         } => draw_facts(state, pack, rules, (*game, *player, cards), &mut facts)?,
         MagicEventKind::ObjectCreated { object, .. } => {
-            tapped_for_ability_facts(state, object, &mut facts);
+            tapped_for_ability_facts(state, pack, rules, object, &mut facts)?;
             super::celebration::created_entry(state, pack, rules, object, &mut facts)?;
         }
         MagicEventKind::DamageDealt(damage) => {
@@ -212,6 +212,15 @@ fn observe_into(
         } if pack.tracks_player_acts() => {
             let change = (*before, *after);
             super::player_facts::life_change(state, *game, *player, change, &mut facts)?;
+        }
+        MagicEventKind::PlayerDesignationsChanged {
+            game,
+            before,
+            after,
+            ..
+        } => {
+            let change = (before.as_slice(), after.as_slice());
+            super::pair_history::blocks(state, pack, rules, *game, change, &mut facts)?;
         }
         MagicEventKind::ZoneChanged(changes) => {
             super::mayhem::discard_observations(state, changes, &mut facts);
@@ -300,6 +309,10 @@ fn damage_facts(
                 HistoryRecipient::Object(object) => permanent_type_bits(query, object),
                 HistoryRecipient::Player(_) => 0,
             };
+            if let (Some(source), HistoryRecipient::Object(object)) = (&source, &recipient) {
+                let act = (source, object);
+                super::pair_history::damaged(state, pack, rules, game, act, facts)?;
+            }
             facts.push(
                 game,
                 observation(
@@ -411,17 +424,19 @@ fn death_facts(
 /// (602.2h). A sacrificed or discarded one is no permanent now.
 fn tapped_for_ability_facts(
     state: &MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
     object: &crate::state::ObjectState,
     facts: &mut GameObservations,
-) {
+) -> Result<(), EngineFault> {
     let ObjectRole::StackAbility(ability) = &object.role else {
-        return;
+        return Ok(());
     };
     if ability.is_copy || ability.kind != crate::state::StackAbilityKind::Activated {
-        return;
+        return Ok(());
     }
     let Some(context) = state.active_or_enclosing_flow(object.game) else {
-        return;
+        return Ok(());
     };
     let (flow, turn) = (context.address().flow, context.flow().turn.turn);
     for chosen in &ability.choices.ordered_objects {
@@ -443,8 +458,11 @@ fn tapped_for_ability_facts(
                     },
                 ),
             );
+            let act = (ability.as_ref(), chosen);
+            super::pair_history::crewed(state, pack, rules, object.game, act, facts)?;
         }
     }
+    Ok(())
 }
 
 /// The draws of `(game, player, cards)`, a `CardsDrawn` event's parts.

@@ -147,6 +147,7 @@ mod combat_horsemanship_tests;
 mod combat_melee_tests;
 pub(crate) mod combat_membership;
 mod combat_opponents;
+mod pair_history;
 mod combat_pair_triggers;
 mod combat_partition;
 mod combat_partition_unblocked_triggers;

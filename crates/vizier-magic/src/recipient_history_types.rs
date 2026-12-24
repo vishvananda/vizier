@@ -54,15 +54,15 @@ pub enum HistoryCoverage {
 /// Evidence capabilities, independent of delivery continuity. Only the compact
 /// history families belong here; activation/delayed state is separate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct HistoryCapabilities(u16);
+pub struct HistoryCapabilities(u32);
 
 impl HistoryCapabilities {
-    pub const ALL: Self = Self(u16::MAX >> (16 - RULES_HISTORY_FAMILY_COUNT));
+    pub const ALL: Self = Self(u32::MAX >> (32 - RULES_HISTORY_FAMILY_COUNT));
     pub const NONE: Self = Self(0);
 
     /// # Errors
     /// Rejects unknown family bits rather than treating them as supported.
-    pub fn from_bits(bits: u16) -> Result<Self, HistoryError> {
+    pub fn from_bits(bits: u32) -> Result<Self, HistoryError> {
         if bits & !Self::ALL.0 != 0 {
             return Err(HistoryError::Coverage);
         }
@@ -70,7 +70,7 @@ impl HistoryCapabilities {
     }
 
     #[must_use]
-    pub const fn bits(self) -> u16 {
+    pub const fn bits(self) -> u32 {
         self.0
     }
 

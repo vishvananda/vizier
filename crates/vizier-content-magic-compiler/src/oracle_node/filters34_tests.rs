@@ -90,3 +90,29 @@ fn a_trigger_observes_every_permanent() {
     let text = "Whenever a permanent is turned face up, put a +1/+1 counter on this creature.";
     assert_eq!(refusals("Creature — Bird", text), Vec::<String>::new());
 }
+
+/// Rules 509.1 and 608.2i: the history keeps each block and crew payment with
+/// what the two objects were.
+#[test]
+fn an_act_of_this_turn_tests_its_partner() {
+    for (type_line, text) in [
+        (
+            "Instant",
+            "Exile target creature that blocked or was blocked by a Zombie this turn.",
+        ),
+        (
+            "Legendary Artifact — Vehicle",
+            "Whenever this Vehicle attacks, if an Assassin crewed it this turn, draw a card.\nCrew 1",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+    // The record of an act keeps no keyword.
+    assert!(
+        !refusals(
+            "Instant",
+            "Exile target creature that blocked or was blocked by a creature with flying this turn.",
+        )
+        .is_empty()
+    );
+}

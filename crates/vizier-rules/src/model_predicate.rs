@@ -359,6 +359,70 @@ impl BlockRole {
     }
 }
 
+/// An act of one object on another that the history of a turn records.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PairAct {
+    /// A creature blocks an attacking creature (rule 509.1).
+    Blocks,
+    /// A creature is tapped to crew a Vehicle (rule 702.122b).
+    Crews,
+    /// A creature is tapped to saddle a permanent (rule 702.171c).
+    Saddles,
+    /// A permanent deals damage to another object (rule 120.3).
+    Damages,
+}
+
+impl PairAct {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Blocks => 1,
+            Self::Crews => 2,
+            Self::Saddles => 3,
+            Self::Damages => 4,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Blocks),
+            2 => Some(Self::Crews),
+            3 => Some(Self::Saddles),
+            4 => Some(Self::Damages),
+            _ => None,
+        }
+    }
+}
+
+/// Which of the two objects of an act the candidate is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PairRole {
+    /// The candidate acted on the partner.
+    Actor,
+    /// The partner acted on the candidate.
+    Object,
+}
+
+impl PairRole {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Actor => 1,
+            Self::Object => 2,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Actor),
+            2 => Some(Self::Object),
+            _ => None,
+        }
+    }
+}
+
 /// The players that a spell or ability on the stack targets (rule 115.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum TargetedPlayers {
@@ -623,6 +687,14 @@ pub enum ObjectPredicate {
         role: BlockRole,
         member: Box<ObjectPredicate>,
     },
+    /// This turn the candidate took the side `role` of `act` with some object
+    /// that `partner` matches. The partner is read as it was at the act (rule
+    /// 608.2i), so the member holds only atoms that the record answers.
+    ActedWith {
+        act: PairAct,
+        role: PairRole,
+        partner: Box<ObjectPredicate>,
+    },
     /// The candidate is paired with a creature that the member matches
     /// (rule 702.95b).
     PairedWith(Box<ObjectPredicate>),
@@ -700,6 +772,7 @@ impl ObjectPredicate {
             | Self::HasAttached(member)
             | Self::PairedWith(member)
             | Self::InBlockWith { member, .. }
+            | Self::ActedWith { partner: member, .. }
             | Self::TargetsPermanent(member)
             | Self::AbilityOf(member)
             | Self::ManaSpentFrom { source: member, .. } => std::slice::from_ref(member),
@@ -795,6 +868,7 @@ impl ObjectPredicate {
             | Self::HasAttached(_)
             | Self::PairedWith(_)
             | Self::InBlockWith { .. }
+            | Self::ActedWith { .. }
             | Self::ManaSpentFrom { .. }
             | Self::CardTypes(_)
             | Self::Supertype(_)

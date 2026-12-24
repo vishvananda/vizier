@@ -99,6 +99,19 @@ pub(super) fn encode_visible_history_fact(value: &VisibleHistoryFact) -> wire::V
                 })
             }
             HistoryFactKind::TurnEnded { player } => Kind::TurnEnded(encode_player(*player)),
+            HistoryFactKind::Paired {
+                act,
+                actor,
+                object,
+                actor_face,
+                object_face,
+            } => Kind::Paired(wire::VisibleHistoryPaired {
+                act: u32::from(act.tag()),
+                actor: Some(encode_object(actor)),
+                object: Some(encode_object(object)),
+                actor_face: Some(encode_history_move(actor_face)),
+                object_face: Some(encode_history_move(object_face)),
+            }),
             HistoryFactKind::Moved { object, change } => Kind::Moved(wire::VisibleHistoryMoved {
                 object: object.as_ref().map(encode_object),
                 change: Some(encode_history_move(change)),
@@ -229,6 +242,19 @@ pub(super) fn decode_visible_history_fact(
         Kind::TurnEnded(player) => HistoryFactKind::TurnEnded {
             player: decode_player(player),
         },
+        Kind::Paired(paired) => {
+            let face = |change: Option<wire::HistoryMove>| {
+                decode_history_move(required(change, "history.paired.face")?)
+                    .map_err(|field| WireError::new(crate::WireErrorKind::InvalidBits, field))
+            };
+            HistoryFactKind::Paired {
+                act: super::state::rules_history::decode_pair_act(paired.act)?,
+                actor: decode_object(required(paired.actor, "history.paired.actor")?)?,
+                object: decode_object(required(paired.object, "history.paired.object")?)?,
+                actor_face: face(paired.actor_face)?,
+                object_face: face(paired.object_face)?,
+            }
+        }
         Kind::Moved(moved) => HistoryFactKind::Moved {
             object: moved.object.map(decode_object).transpose()?,
             change: decode_history_move(required(moved.change, "history.moved.change")?)

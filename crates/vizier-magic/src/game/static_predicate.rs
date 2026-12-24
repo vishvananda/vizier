@@ -116,6 +116,9 @@ pub(crate) fn respell_colors(
         | ObjectPredicate::AttachedTo(member)
         | ObjectPredicate::HasAttached(member)
         | ObjectPredicate::InBlockWith { member, .. }
+        | ObjectPredicate::ActedWith {
+            partner: member, ..
+        }
         | ObjectPredicate::PairedWith(member)
         | ObjectPredicate::TargetsPermanent(member)
         | ObjectPredicate::AbilityOf(member)

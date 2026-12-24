@@ -38,7 +38,7 @@ fn baseline(hash: &mut CanonicalHasher, value: &HistoryFlowBaseline) {
     for player in &value.players {
         hash.value(player);
     }
-    hash.u32(u32::from(value.capabilities.bits()));
+    hash.u32(value.capabilities.bits());
     match value.start {
         HistoryStart::Game => hash.tag(1),
         HistoryStart::Turn => hash.tag(2),
@@ -164,6 +164,20 @@ fn observation(hash: &mut CanonicalHasher, value: &StreamHistoryObservation) {
                 optional_reference(hash, *card);
             }
         }
+        HistoryObservationKind::Paired {
+            act,
+            actor,
+            object,
+            actor_face,
+            object_face,
+        } => {
+            hash.tag(21);
+            hash.tag(act.tag());
+            reference(hash, *actor);
+            reference(hash, *object);
+            history_move(hash, actor_face);
+            history_move(hash, object_face);
+        }
         HistoryObservationKind::AbilityCostTapped { permanent, source } => {
             hash.tag(4);
             optional_reference(hash, *permanent);
@@ -265,6 +279,7 @@ fn family_tag(family: RulesHistoryFamily) -> u8 {
         RulesHistoryFamily::PlayerTally => 14,
         RulesHistoryFamily::Moved => 15,
         RulesHistoryFamily::Happened => 16,
+        RulesHistoryFamily::Paired => 17,
     }
 }
 fn encode_fact(hash: &mut CanonicalHasher, value: &StreamHistoryFact) {
@@ -325,6 +340,19 @@ fn encode_fact(hash: &mut CanonicalHasher, value: &StreamHistoryFact) {
             hash.value(player);
             optional_reference(hash, *card);
             hash.u32(*ordinal);
+        }
+        HistoryFactKind::Paired {
+            act,
+            actor,
+            object,
+            actor_face,
+            object_face,
+        } => {
+            hash.tag(act.tag());
+            reference(hash, *actor);
+            reference(hash, *object);
+            history_move(hash, actor_face);
+            history_move(hash, object_face);
         }
         HistoryFactKind::TappedForAbility { permanent, source } => {
             optional_reference(hash, *permanent);

@@ -72,6 +72,13 @@ fn records_history(event: &MagicEventKind) -> bool {
             | PerformedKeywordAction::Saddle
             | PerformedKeywordAction::Enlist => false,
         },
+        // A new record of a block.
+        MagicEventKind::PlayerDesignationsChanged { before, after, .. } => {
+            after.get(before.len()..).is_some_and(|new| {
+                new.iter()
+                    .any(|row| row.kind == super::combat_opponents::MARKER)
+            })
+        }
         MagicEventKind::Surveilled { requested, .. } => *requested > 0,
         MagicEventKind::DungeonProgressChanged { .. }
         | MagicEventKind::EvidenceCollected { .. }
@@ -95,7 +102,6 @@ fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::TurnUsageChanged { .. }
         | MagicEventKind::RulesHistoryChanged { .. }
         | MagicEventKind::FailedDrawAttemptsChanged { .. }
-        | MagicEventKind::PlayerDesignationsChanged { .. }
         | MagicEventKind::ObjectDesignationsChanged { .. }
         | MagicEventKind::ParticipationChanged { .. }
         | MagicEventKind::TeamParticipationChanged { .. }

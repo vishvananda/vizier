@@ -138,6 +138,7 @@ mod relation_query;
 pub(in crate::game) use predicate::{
     ChosenQuality, PredicateInput, chosen_quality, holds as predicate_holds, object_number,
 };
+pub(in crate::game) use runtime::PartnerTest;
 #[cfg(test)]
 #[path = "evaluator_prevention_tests.rs"]
 mod prevention_tests;

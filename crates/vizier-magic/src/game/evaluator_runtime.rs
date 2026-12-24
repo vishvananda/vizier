@@ -88,6 +88,11 @@ pub(in crate::game) struct CastOriginRead {
     pub caster: PlayerId,
 }
 
+/// A test of one recorded partner of an act, through the queries that answer
+/// from its record.
+pub(in crate::game) type PartnerTest<'a> =
+    dyn FnMut(&dyn RuntimeQueries, &ObjectReference) -> Result<bool, super::EvaluationError> + 'a;
+
 pub(in crate::game) trait RuntimeQueries {
     fn target_object_reference(&self, object: ObjectId) -> ObjectReference {
         ObjectReference::Live(object)
@@ -355,6 +360,19 @@ pub(in crate::game) trait RuntimeQueries {
         _object: &ObjectReference,
         _role: vizier_rules::BlockRole,
     ) -> Option<Vec<ObjectReference>> {
+        None
+    }
+
+    /// Whether this turn the object took the side `role` of `act` with some
+    /// partner that `test` accepts. The test reads the partner as it was at
+    /// the act.
+    fn object_acted_with(
+        &self,
+        _object: &ObjectReference,
+        _act: (vizier_rules::PairAct, vizier_rules::PairRole),
+        _inputs: &[super::PredicateInput<'_>],
+        _test: &mut PartnerTest<'_>,
+    ) -> Option<Result<bool, super::EvaluationError>> {
         None
     }
 

@@ -488,6 +488,20 @@ impl Context<'_> {
                 }
                 found
             }
+            ObjectPredicate::ActedWith { act, role, partner } => queries
+                .object_acted_with(
+                    object,
+                    (*act, *role),
+                    self.inputs,
+                    &mut |recorded, other| {
+                        Context {
+                            queries: recorded,
+                            ..*self
+                        }
+                        .holds(other, partner)
+                    },
+                )
+                .ok_or_else(missing)??,
             ObjectPredicate::PairedWith(member) => {
                 match queries.object_paired_partner(object).ok_or_else(missing)? {
                     Some(partner) => self.holds(&partner, member)?,

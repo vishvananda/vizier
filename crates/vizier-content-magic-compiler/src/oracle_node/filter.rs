@@ -5,8 +5,8 @@ use oracle_ir_grammar::model::ir;
 use vizier_content_magic::ColorSet;
 use vizier_rules::{
     BlockRole, Capability, MAXIMUM_BOUNDED_ITEMS, MAXIMUM_PREDICATE_DEPTH, MAXIMUM_PREDICATE_NODES,
-    ObjectPredicate, ObjectQuality, ObjectRelationKind, ObjectStateFact, Operation, Register,
-    SelectorKind, SharedQuality, SharedWith, ValueType,
+    ObjectPredicate, ObjectQuality, ObjectRelationKind, ObjectStateFact, Operation, PairAct,
+    PairRole, Register, SelectorKind, SharedQuality, SharedWith, ValueType,
 };
 
 #[path = "filter_attacks.rs"]
@@ -887,6 +887,7 @@ pub(super) fn last_known(
             | ObjectPredicate::AttachedToPlayer { .. }
             | ObjectPredicate::HasAttached(_)
             | ObjectPredicate::InBlockWith { .. }
+            | ObjectPredicate::ActedWith { .. }
             | ObjectPredicate::PairedWith(_)
             | ObjectPredicate::TargetsPermanent(_)
             | ObjectPredicate::TargetsPlayer(_)
@@ -1208,6 +1209,9 @@ fn lower(
             if let Some(property) = filter_state::card_property(*state) =>
         {
             ObjectPredicate::CardProperty(property)
+        }
+        ir::ObjectFilter::State(ir::ObjectState::BlockedThisTurn) => {
+            history::blocked(PairRole::Actor)
         }
         ir::ObjectFilter::State(state) => {
             ObjectPredicate::State(filter_state::lower(lowering, filter, *state, inputs.reads)?)
@@ -1938,6 +1942,7 @@ fn candidate_condition(
         Record::DamagedPlayer(player) => {
             ObjectPredicate::DamagedPlayerThisTurn(inputs.player(lowering, scope, player)?)
         }
+        Record::Acted(acts) => attacks::acted(lowering, scope, inputs, filter, &acts)?,
     })
 }
 
@@ -1948,6 +1953,8 @@ enum Record<'a> {
     DamagedBy(&'a ir::ObjectRef),
     /// The candidate dealt damage to this player.
     DamagedPlayer(&'a ir::PlayerRef),
+    /// The candidate took one side of one of these acts.
+    Acted(Vec<attacks::Act<'a>>),
 }
 
 /// The record that states "the candidate did this, this turn", or the record
@@ -1972,7 +1979,10 @@ fn candidate_record(condition: &ir::Condition) -> Result<Record<'_>, &'static st
             O::Attacks => Ok(ObjectStateFact::AttackedThisTurn),
             // The mark of this turn also covers an attacker that became
             // blocked.
-            O::Blocks | O::BecomesBlocked => Err("blocker record of this turn"),
+            O::Blocks => return Ok(acted(PairAct::Blocks, PairRole::Actor, None)),
+            // The grammar also gives this event for "that blocked this
+            // turn", which names the other side.
+            O::BecomesBlocked => Err("blocked this turn read as becomes blocked"),
             O::TurnsFaceUp => Err("turned face up record of this turn"),
             O::LeavesBattlefield
             | O::AttacksAlone
@@ -2009,7 +2019,11 @@ fn candidate_record(condition: &ir::Condition) -> Result<Record<'_>, &'static st
         },
         E::Object { .. } => Err("object event of another object"),
         E::Damage(damage) => return damage_record(damage),
-        E::Pair { .. } => Err("record of a pair of objects this turn"),
+        E::Pair {
+            event,
+            objects,
+            others,
+        } => return pair_record(*event, objects, others),
         E::Counters { .. } => Err("counters put on an object this turn"),
         E::Activated { .. }
         | E::Discard { .. }
@@ -2057,6 +2071,42 @@ fn candidate_record(condition: &ir::Condition) -> Result<Record<'_>, &'static st
     fact.map(Record::Fact)
 }
 
+fn acted<'a>(act: PairAct, role: PairRole, partner: Option<&'a ir::ObjectFilter>) -> Record<'a> {
+    Record::Acted(vec![attacks::Act { act, role, partner }])
+}
+
+/// One object acting on another, where the candidate is one of the two.
+fn pair_record<'a>(
+    event: ir::PairEvent,
+    objects: &'a ir::ObjectFilter,
+    others: &'a ir::ObjectFilter,
+) -> Result<Record<'a>, &'static str> {
+    use ir::{ObjectFilter as F, ObjectRef as R, PairEvent as P};
+    let candidate = |filter: &ir::ObjectFilter| matches!(filter, F::SameObject(R::Candidate));
+    let (act, actor, object) = match event {
+        P::Blocks => (PairAct::Blocks, objects, others),
+        P::BecomesBlockedBy => (PairAct::Blocks, others, objects),
+        P::Crews => (PairAct::Crews, objects, others),
+        P::Saddles => (PairAct::Saddles, objects, others),
+        P::BecomesAttachedTo
+        | P::Exploits
+        | P::Enlists
+        | P::Mentors
+        | P::BecomesUnattachedFrom
+        | P::ChampionedWith
+        | P::Stations
+        | P::EntersAttachedTo
+        | P::TransformsInto => return Err("record of a pair of objects this turn"),
+    };
+    if candidate(actor) {
+        Ok(acted(act, PairRole::Actor, Some(object)))
+    } else if candidate(object) {
+        Ok(acted(act, PairRole::Object, Some(actor)))
+    } else {
+        Err("candidate history of another event")
+    }
+}
+
 /// "Was dealt damage this turn", "dealt damage this turn", and the same with
 /// one named source or recipient. The history does not say whether damage was
 /// combat damage, and these atoms do not add amounts.
@@ -2087,6 +2137,12 @@ fn damage_record(damage: &ir::DamageEvent) -> Result<Record<'_>, &'static str> {
         {
             return Ok(Record::DamagedBy(source));
         }
+        // The history of the acts keeps the sources that are permanents.
+        if matches!(source_kind, ir::ObjectKind::Permanent)
+            && !matches!(sources, F::Any | F::SameObject(_))
+        {
+            return Ok(acted(PairAct::Damages, PairRole::Object, Some(sources)));
+        }
         return unnamed;
     }
     if matches!(subject, ir::DamageSubject::Source)
@@ -2098,6 +2154,9 @@ fn damage_record(damage: &ir::DamageEvent) -> Result<Record<'_>, &'static str> {
         }
         if let To::Players(ir::PlayerSet::One(player)) = recipients {
             return Ok(Record::DamagedPlayer(player));
+        }
+        if let To::Objects(recipients) = recipients {
+            return Ok(acted(PairAct::Damages, PairRole::Actor, Some(recipients)));
         }
         return unnamed;
     }
@@ -2406,6 +2465,7 @@ fn any(members: Vec<Option<ObjectPredicate>>) -> Option<ObjectPredicate> {
             | ObjectPredicate::AttachedToPlayer { .. }
             | ObjectPredicate::HasAttached(_)
             | ObjectPredicate::InBlockWith { .. }
+            | ObjectPredicate::ActedWith { .. }
             | ObjectPredicate::PairedWith(_)
             | ObjectPredicate::ManaSpentFrom { .. }
             | ObjectPredicate::TargetsPermanent(_)

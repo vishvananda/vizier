@@ -274,6 +274,16 @@ pub(super) fn observation(
                 ));
             }
         }
+        HistoryObservationKind::Paired {
+            actor,
+            object,
+            actor_face,
+            object_face,
+            ..
+        } => {
+            history_move(Some(*actor), actor_face, players)?;
+            history_move(Some(*object), object_face, players)?;
+        }
         HistoryObservationKind::Moved { object, change } => history_move(*object, change, players)?,
         HistoryObservationKind::Tallied {
             player: tallied,
@@ -467,6 +477,16 @@ fn fact_kind(
             if amount.get() <= 0 {
                 return Err(HistoryError::Fact);
             }
+        }
+        HistoryFactKind::Paired {
+            actor,
+            object,
+            actor_face,
+            object_face,
+            ..
+        } => {
+            history_move(Some(*actor), actor_face, players)?;
+            history_move(Some(*object), object_face, players)?;
         }
         HistoryFactKind::Moved { object, change } => history_move(*object, change, players)?,
         HistoryFactKind::Tallied {

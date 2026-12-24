@@ -47,6 +47,7 @@ fn life_gain_total_visits_each_history_candidate_once() {
                 | HistoryFactKind::NonlandPermanentEntered { .. }
                 | HistoryFactKind::Drew { .. }
                 | HistoryFactKind::Moved { .. }
+                | HistoryFactKind::Paired { .. }
                 | HistoryFactKind::Tallied { .. }
                 | HistoryFactKind::TappedForAbility { .. }
                 | HistoryFactKind::TurnEnded { .. } => None,

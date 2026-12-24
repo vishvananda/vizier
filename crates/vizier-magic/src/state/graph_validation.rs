@@ -525,6 +525,21 @@ fn validate_rules_history(
                 }
                 references.extend(object.iter().cloned());
             }
+            HistoryFactKind::Paired {
+                actor,
+                object,
+                actor_face,
+                object_face,
+                ..
+            } => {
+                if !valid_move(state, game_id, Some(actor), actor_face)
+                    || !valid_move(state, game_id, Some(object), object_face)
+                {
+                    return Err(StateValidationError::InvalidRulesHistory);
+                }
+                references.push(actor.clone());
+                references.push(object.clone());
+            }
             HistoryFactKind::NonlandPermanentLeft
             | HistoryFactKind::SpellWarped
             | HistoryFactKind::TurnEnded { .. } => {}

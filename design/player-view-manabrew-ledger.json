@@ -127,7 +127,9 @@
       "permanent_left_controller": "gap: departures need the permanent controller at the time it left",
       "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence",
       "tallied": "gap: life loss, discards, sacrifices and descents need covered events of the turn; current totals and zones cannot reconstruct them",
-      "moved": "gap: a move keeps the public characteristics that its object had then; the current object cannot reconstruct them"
+      "moved": "gap: a move keeps the public characteristics that its object had then; the current object cannot reconstruct them",
+      "happened": "gap: an event of a permanent this turn needs covered evidence; its current state cannot reconstruct it",
+      "paired": "gap: a block or a crew payment keeps the public characteristics that both objects had then; the current objects cannot reconstruct them"
     },
     "vizier.recipient.v1.HistoryBaseline": {
       "flow": "gap: adapter-local flow identity needs covered construction/boundary evidence",
@@ -163,7 +165,9 @@
       "permanent_left_controller": "gap: departures need the permanent controller at the time it left",
       "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence",
       "tallied": "gap: life loss, discards, sacrifices and descents need covered events of the turn; current totals and zones cannot reconstruct them",
-      "moved": "gap: a move keeps the public characteristics that its object had then; the current object cannot reconstruct them"
+      "moved": "gap: a move keeps the public characteristics that its object had then; the current object cannot reconstruct them",
+      "happened": "gap: an event of a permanent this turn needs covered evidence; its current state cannot reconstruct it",
+      "paired": "gap: a block or a crew payment keeps the public characteristics that both objects had then; the current objects cannot reconstruct them"
     },
     "vizier.recipient.v1.HistoryFlowCheckpoint": {
       "baseline": "gap: adapter-local covered baseline or explicit unknowns; no standard history checkpoint",
@@ -373,7 +377,9 @@
       "permanent_left_controller": "gap: departures need the permanent controller at the time it left",
       "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence",
       "tallied": "gap: life loss, discards, sacrifices and descents need covered events of the turn; current totals and zones cannot reconstruct them",
-      "moved": "gap: a move keeps the public characteristics that its object had then; the current object cannot reconstruct them"
+      "moved": "gap: a move keeps the public characteristics that its object had then; the current object cannot reconstruct them",
+      "happened": "gap: an event of a permanent this turn needs covered evidence; its current state cannot reconstruct it",
+      "paired": "gap: a block or a crew payment keeps the public characteristics that both objects had then; the current objects cannot reconstruct them"
     },
     "vizier.mtg.v2.VisibleHistoryControlAcquisition": {
       "permanent": "gap: bind the exact acquired incarnation from covered control-change evidence",

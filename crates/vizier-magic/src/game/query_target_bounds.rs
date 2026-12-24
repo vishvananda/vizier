@@ -188,6 +188,13 @@ fn bounded(predicate: &ObjectPredicate, bounds: &[Option<Bound>]) -> ObjectPredi
             member: member(inner),
         };
     }
+    if let ObjectPredicate::ActedWith { act, role, partner } = predicate {
+        return ObjectPredicate::ActedWith {
+            act: *act,
+            role: *role,
+            partner: member(partner),
+        };
+    }
     if let ObjectPredicate::TargetsPermanent(inner) = predicate {
         return ObjectPredicate::TargetsPermanent(member(inner));
     }

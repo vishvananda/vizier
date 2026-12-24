@@ -124,6 +124,7 @@ fn quality_words(
         | ObjectPredicate::AttachedToPlayer { .. }
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)
@@ -202,6 +203,7 @@ fn adjective(
             | ObjectPredicate::AttachedToPlayer { .. }
             | ObjectPredicate::HasAttached(_)
             | ObjectPredicate::InBlockWith { .. }
+            | ObjectPredicate::ActedWith { .. }
             | ObjectPredicate::PairedWith(_)
             | ObjectPredicate::ManaSpentFrom { .. }
             | ObjectPredicate::TargetsPermanent(_)
@@ -269,6 +271,7 @@ fn adjective(
         | ObjectPredicate::AttachedToPlayer { .. }
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)

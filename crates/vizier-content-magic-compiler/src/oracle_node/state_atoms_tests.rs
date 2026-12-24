@@ -87,12 +87,22 @@ fn each_supported_state_is_one_atom() {
             vizier_rules::CardProperty::Transformed
         ))
     );
-    for state in [
-        S::NoAbilities,
-        S::HasAdventure,
-        S::BlockedThisTurn,
-        S::PowerAboveBase,
-    ] {
+    // The history of the turn holds each block (rule 509.1).
+    let lowered = filter::lower_filter(
+        &mut Lowering::default(),
+        &mut Scope::default(),
+        &ir::ObjectFilter::State(S::BlockedThisTurn),
+    )
+    .unwrap();
+    assert!(
+        !matches!(
+            lowered.predicate,
+            None | Some(ObjectPredicate::State(_) | ObjectPredicate::CardProperty(_))
+        ),
+        "{:?}",
+        lowered.predicate
+    );
+    for state in [S::NoAbilities, S::HasAdventure, S::PowerAboveBase] {
         assert!(
             filter::lower_filter(
                 &mut Lowering::default(),

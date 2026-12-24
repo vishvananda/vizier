@@ -367,6 +367,7 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         }
         | ObjectPredicate::HasAttached(_)
         | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. } => false,

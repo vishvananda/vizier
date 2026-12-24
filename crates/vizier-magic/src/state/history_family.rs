@@ -2,7 +2,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::{HistoryFactKind, HistorySpan};
 
-pub const RULES_HISTORY_FAMILY_COUNT: usize = 16;
+pub const RULES_HISTORY_FAMILY_COUNT: usize = 17;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RulesHistoryFamily {
@@ -22,6 +22,7 @@ pub enum RulesHistoryFamily {
     PlayerTally,
     Moved,
     Happened,
+    Paired,
 }
 
 impl RulesHistoryFamily {
@@ -42,6 +43,7 @@ impl RulesHistoryFamily {
         Self::PlayerTally,
         Self::Moved,
         Self::Happened,
+        Self::Paired,
     ];
 
     #[must_use]
@@ -63,6 +65,7 @@ impl RulesHistoryFamily {
             Self::PlayerTally => 13,
             Self::Moved => 14,
             Self::Happened => 15,
+            Self::Paired => 16,
         }
     }
 
@@ -83,7 +86,8 @@ impl RulesHistoryFamily {
             | Self::PermanentAcquired
             | Self::PlayerTally
             | Self::Moved
-            | Self::Happened => HistorySpan::Turn,
+            | Self::Happened
+            | Self::Paired => HistorySpan::Turn,
         }
     }
 }
@@ -113,6 +117,7 @@ impl<R> HistoryFactKind<R> {
             Self::Tallied { .. } => RulesHistoryFamily::PlayerTally,
             Self::Moved { .. } => RulesHistoryFamily::Moved,
             Self::Happened { .. } => RulesHistoryFamily::Happened,
+            Self::Paired { .. } => RulesHistoryFamily::Paired,
         }
     }
 }

@@ -1019,6 +1019,16 @@ impl RuntimeQueries for RulesQuery<'_> {
         })
     }
 
+    fn object_acted_with(
+        &self,
+        object: &ObjectReference,
+        act: (vizier_rules::PairAct, vizier_rules::PairRole),
+        inputs: &[crate::game::evaluator::PredicateInput<'_>],
+        test: &mut crate::game::evaluator::PartnerTest<'_>,
+    ) -> Option<Result<bool, crate::game::evaluator::EvaluationError>> {
+        crate::game::filtered_history::acted_with(*self, object, act, inputs, test)
+    }
+
     fn object_block_partners(
         &self,
         object: &ObjectReference,

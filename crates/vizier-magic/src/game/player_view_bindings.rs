@@ -165,6 +165,10 @@ impl Known {
                         check_object(object)?;
                     }
                 }
+                HistoryFactKind::Paired { actor, object, .. } => {
+                    check_object(actor)?;
+                    check_object(object)?;
+                }
                 HistoryFactKind::PermanentLeft { .. }
                 | HistoryFactKind::NonlandPermanentLeft
                 | HistoryFactKind::SpellWarped

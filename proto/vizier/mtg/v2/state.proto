@@ -1782,7 +1782,16 @@ message HistoryFact {
     bool spell_warped = 13;
     HistoryMoved moved = 20;
     HistoryHappening happened = 21;
+    HistoryPaired paired = 22;
   }
+}
+
+message HistoryPaired {
+  uint32 act = 1;
+  ObjectReference actor = 2;
+  ObjectReference object = 3;
+  HistoryMove actor_face = 4;
+  HistoryMove object_face = 5;
 }
 
 message HistoryMoved {

@@ -97,6 +97,14 @@ message HistoryHappening {
   uint32 happening = 2;
 }
 
+message HistoryPaired {
+  uint32 act = 1;
+  HistoryReference actor = 2;
+  HistoryReference object = 3;
+  vizier.mtg.v2.HistoryMove actor_face = 4;
+  vizier.mtg.v2.HistoryMove object_face = 5;
+}
+
 message HistoryObservation {
   uint64 flow = 1;
   uint64 turn = 2;
@@ -119,6 +127,7 @@ message HistoryObservation {
     bool spell_warped = 12;
     HistoryMoved moved = 19;
     HistoryHappening happened = 20;
+    HistoryPaired paired = 21;
   }
 }
 
@@ -185,6 +194,7 @@ message HistoryFact {
     bool spell_warped = 13;
     HistoryMoved moved = 20;
     HistoryHappening happened = 21;
+    HistoryPaired paired = 22;
   }
 }
 message HistoryFlowCheckpoint {

@@ -958,7 +958,16 @@ message VisibleHistoryFact {
     bool spell_warped = 12;
     VisibleHistoryMoved moved = 19;
     VisibleHistoryHappening happened = 20;
+    VisibleHistoryPaired paired = 21;
   }
+}
+
+message VisibleHistoryPaired {
+  uint32 act = 1;
+  VisibleHistoryObject actor = 2;
+  VisibleHistoryObject object = 3;
+  HistoryMove actor_face = 4;
+  HistoryMove object_face = 5;
 }
 
 message VisibleHistoryMoved {

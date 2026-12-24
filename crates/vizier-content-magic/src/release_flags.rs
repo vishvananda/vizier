@@ -668,7 +668,16 @@ fn reads_moves(operation: &Operation) -> bool {
         || matches!(operation, Operation::ChangeSpell { next: Some(next), .. }
             if next.standing.is_some_and(|rule| rule.frequency == SpellFrequency::FirstEachTurn))
         || matches!(operation, Operation::SelectMatching { predicate, .. }
+                | Operation::SelectEntering { predicate, .. }
             if reads_arrival(predicate))
+        || matches!(operation, Operation::CountMoves { predicate: Some(predicate), .. }
+                | Operation::EmitProhibition { predicate: Some(predicate), .. }
+                | Operation::EmitSpellCostAdjustment { predicate: Some(predicate), .. }
+                | Operation::EmitPlayPermission { predicate: Some(predicate), .. }
+                | Operation::EmitGraveyardExile { predicate: Some(predicate), .. }
+            if reads_arrival(predicate))
+        || matches!(operation, Operation::EmitProtection { quality, .. }
+            if reads_arrival(quality))
 }
 
 /// Whether a target of the ability is a card selected by how it arrived. A
@@ -677,6 +686,11 @@ fn reads_moves(operation: &Operation) -> bool {
 /// Work: one visit of each target group of the ability.
 fn targets_read_arrival(ability: &AbilityDefinition) -> bool {
     ability
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.object_filter.as_ref())
+        .is_some_and(target_reads_arrival)
+        || ability
         .targets
         .iter()
         .chain(
@@ -717,7 +731,8 @@ fn reads_arrival(predicate: &ObjectPredicate) -> bool {
             ObjectStateFact::PutIntoGraveyardThisTurn
                 | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         )
-    ) || predicate.children().iter().any(reads_arrival)
+    ) || matches!(predicate, ObjectPredicate::ActedWith { .. })
+        || predicate.children().iter().any(reads_arrival)
 }
 
 /// Whether a static ability runs a program: a guard of the ability or of a

@@ -5,6 +5,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use std::sync::Arc;
 use vizier_core::PlayerId;
+use vizier_rules::PairAct;
 
 use super::{
     FlowId, GameInt, HistoryFact, HistoryFactKind, HistoryMove, HistoryRecipient, HistorySpan,
@@ -53,6 +54,14 @@ pub enum HistoryObservationKind<R = ObjectReference, T = TurnId> {
     Moved {
         object: Option<R>,
         change: Arc<HistoryMove>,
+    },
+    /// One object acted on another, with what each was at that moment.
+    Paired {
+        act: PairAct,
+        actor: R,
+        object: R,
+        actor_face: Arc<HistoryMove>,
+        object_face: Arc<HistoryMove>,
     },
     /// Public departure control, retained without disclosing the destination.
     PermanentLeft { controller: PlayerId },
@@ -181,6 +190,19 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
             HistoryObservationKind::Moved { object, change } => HistoryFactKind::Moved {
                 object: object.clone(),
                 change: change.clone(),
+            },
+            HistoryObservationKind::Paired {
+                act,
+                actor,
+                object,
+                actor_face,
+                object_face,
+            } => HistoryFactKind::Paired {
+                act: *act,
+                actor: actor.clone(),
+                object: object.clone(),
+                actor_face: actor_face.clone(),
+                object_face: object_face.clone(),
             },
             HistoryObservationKind::PermanentLeft { controller } => {
                 HistoryFactKind::PermanentLeft {
@@ -369,6 +391,19 @@ impl<R, T, F> HistoryObservation<R, T, F> {
             HistoryObservationKind::Moved { object, change } => HistoryObservationKind::Moved {
                 object: object.as_ref().map(&mut reference).transpose()?,
                 change: change.clone(),
+            },
+            HistoryObservationKind::Paired {
+                act,
+                actor,
+                object,
+                actor_face,
+                object_face,
+            } => HistoryObservationKind::Paired {
+                act: *act,
+                actor: reference(actor)?,
+                object: reference(object)?,
+                actor_face: actor_face.clone(),
+                object_face: object_face.clone(),
             },
             HistoryObservationKind::PermanentLeft { controller } => {
                 HistoryObservationKind::PermanentLeft {

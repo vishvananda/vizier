@@ -2,7 +2,10 @@
 //! 508.5) and which creature it blocks or is blocked by (rule 509.1).
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{AttackedKind, BlockRole, ObjectPredicate};
+use vizier_content_magic::PermanentType;
+use vizier_rules::{
+    AttackedKind, BlockRole, ObjectPredicate, PairAct, PairRole, history_predicate,
+};
 
 use super::Inputs;
 use crate::oracle_node::bindings::Scope;
@@ -46,6 +49,76 @@ pub(super) fn block_any(
 ) -> Lowered<ObjectPredicate> {
     let member = Box::new(partner(lowering, scope, inputs, filter, member)?);
     Ok(ObjectPredicate::InBlockWith { role, member })
+}
+
+/// One side of an act of this turn that the candidate took, and the test of
+/// the other side. No test accepts each partner.
+pub(super) struct Act<'a> {
+    pub(super) act: PairAct,
+    pub(super) role: PairRole,
+    pub(super) partner: Option<&'a ir::ObjectFilter>,
+}
+
+/// "Blocked by a Zombie this turn", "crewed it this turn". The history keeps
+/// what the partner was at the act (rule 608.2i), so the member may ask only
+/// what that record answers.
+pub(super) fn acted(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    inputs: &mut Inputs,
+    filter: &ir::ObjectFilter,
+    acts: &[Act<'_>],
+) -> Lowered<ObjectPredicate> {
+    let mut members = Vec::with_capacity(acts.len());
+    for &Act { act, role, partner } in acts {
+        let partner = match partner {
+            None => any_creature(),
+            Some(member) => recorded_member(lowering, scope, inputs, filter, member)?,
+        };
+        members.push(ObjectPredicate::ActedWith {
+            act,
+            role,
+            partner: Box::new(partner),
+        });
+    }
+    Ok(match <[ObjectPredicate; 1]>::try_from(members) {
+        Ok([member]) => member,
+        Err(members) => ObjectPredicate::Any(members),
+    })
+}
+
+/// The partner of "was blocked" and "blocked this turn": each side of a
+/// block is a creature (rule 509.1a).
+pub(super) fn any_creature() -> ObjectPredicate {
+    let creature = vizier_content_magic::RegionCardType::Permanent(PermanentType::Creature);
+    ObjectPredicate::CardTypes(creature.runtime_bit())
+}
+
+fn recorded_member(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    inputs: &mut Inputs,
+    filter: &ir::ObjectFilter,
+    member: &ir::ObjectFilter,
+) -> Lowered<ObjectPredicate> {
+    let conjunctive = std::mem::replace(&mut inputs.conjunctive, false);
+    let arrivals = std::mem::replace(&mut inputs.reads.arrivals, false);
+    let card_subtypes = std::mem::replace(&mut inputs.reads.card_subtypes, false);
+    let lowered = lowering.field("member", |lowering| {
+        super::lower(lowering, scope, inputs, member)
+    });
+    inputs.conjunctive = conjunctive;
+    inputs.reads.arrivals = arrivals;
+    inputs.reads.card_subtypes = card_subtypes;
+    let member = lowered?.unwrap_or_else(any_creature);
+    if !history_predicate(&member) {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            filter,
+            NodeCapability::Engine("quality that the record of an act does not keep"),
+        ));
+    }
+    Ok(member)
 }
 
 /// "Paired with a creature with soulbond" (rule 702.95b).

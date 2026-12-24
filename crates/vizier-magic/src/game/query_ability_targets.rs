@@ -398,6 +398,16 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         self.query.object_blocks(blocker, attacker)
     }
 
+    fn object_acted_with(
+        &self,
+        object: &ObjectReference,
+        act: (vizier_rules::PairAct, vizier_rules::PairRole),
+        inputs: &[crate::game::evaluator::PredicateInput<'_>],
+        test: &mut crate::game::evaluator::PartnerTest<'_>,
+    ) -> Option<Result<bool, crate::game::evaluator::EvaluationError>> {
+        self.query.object_acted_with(object, act, inputs, test)
+    }
+
     fn object_block_partners(
         &self,
         object: &ObjectReference,

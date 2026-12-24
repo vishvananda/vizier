@@ -45,6 +45,7 @@ pub(super) fn check_record_bounds(records: &[wire::HistoryRecord]) -> Result<()>
                     | Kind::LifeGained(_)
                     | Kind::Tallied(_)
                     | Kind::Moved(_)
+                    | Kind::Paired(_)
                     | Kind::PermanentLeftController(_)
                     | Kind::Discarded(_)
                     | Kind::NonlandPermanentLeft(_)
@@ -176,6 +177,19 @@ fn encode(value: &StreamHistoryObservation) -> wire::HistoryObservation {
                     snapshot: Some(encode_reference(*snapshot)),
                 })
             }
+            HistoryObservationKind::Paired {
+                act,
+                actor,
+                object,
+                actor_face,
+                object_face,
+            } => Kind::Paired(wire::HistoryPaired {
+                act: u32::from(act.tag()),
+                actor: Some(encode_reference(*actor)),
+                object: Some(encode_reference(*object)),
+                actor_face: Some(encode_history_move(actor_face)),
+                object_face: Some(encode_history_move(object_face)),
+            }),
             HistoryObservationKind::Moved { object, change } => Kind::Moved(wire::HistoryMoved {
                 object: object.map(encode_reference),
                 change: Some(encode_history_move(change)),
@@ -271,6 +285,16 @@ fn decode(value: wire::HistoryObservation) -> Result<StreamHistoryObservation> {
             Kind::Tapped(value) => {
                 let (permanent, source) = decode_tap(value)?;
                 HistoryObservationKind::AbilityCostTapped { permanent, source }
+            }
+            Kind::Paired(value) => {
+                let pair = super::values::decode_pair(value)?;
+                HistoryObservationKind::Paired {
+                    act: pair.0,
+                    actor: pair.1,
+                    object: pair.2,
+                    actor_face: pair.3,
+                    object_face: pair.4,
+                }
             }
             Kind::Moved(value) => HistoryObservationKind::Moved {
                 object: value.object.map(decode_reference).transpose()?,
