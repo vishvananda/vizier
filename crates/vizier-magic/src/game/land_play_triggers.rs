@@ -9,8 +9,8 @@
 //! none when no ability of the pack watches a land play.
 
 use vizier_content_magic::{
-    AbilityZone, SourceTapCondition, TriggerControllerScope, TriggerEventKind,
-    TriggerObservationCondition, TriggerSubject,
+    AbilityDefId, AbilityZone, SourceTapCondition, TargetObjectDomain, TargetPredicate,
+    TriggerControllerScope, TriggerEventKind, TriggerObservationCondition, TriggerSubject,
 };
 use vizier_core::{EventSeq, PlayerId};
 
@@ -29,6 +29,8 @@ pub(super) struct LandPlayObservation<'a> {
     pub(super) caused_by: EventSeq,
     /// Where the land was before the play put it onto the battlefield.
     pub(super) from: Option<ObjectLocation>,
+    /// The permanent that the played land became.
+    pub(super) land: Option<ObjectReference>,
 }
 
 /// Whether a card that `player` plays from `origin` satisfies this mark of a
@@ -66,6 +68,38 @@ pub(super) fn is_card(object: Option<&ObjectState>) -> bool {
         },
         CardSubstrate::Token { .. } | CardSubstrate::Opaque { .. } => false,
     }
+}
+
+/// Whether the played land is one that the text names: "a legendary land",
+/// "an Island", "another land". The work is one predicate of one object.
+fn land_matches(
+    query: RulesQuery<'_>,
+    (source, controller, ability): (&ObjectReference, PlayerId, AbilityDefId),
+    filter: Option<&TargetPredicate>,
+    land: Option<&ObjectReference>,
+) -> Result<bool, EngineFault> {
+    let Some(filter) = filter else {
+        return Ok(true);
+    };
+    let TargetPredicate::ObjectMatching {
+        domain: TargetObjectDomain::Permanent,
+        predicate,
+        inputs,
+    } = filter
+    else {
+        return Err(EngineFault::TriggerConditionProgramUnhandled);
+    };
+    let substitutions = super::text_words::ability_substitutions(query, source, ability);
+    Ok(land.is_some_and(|land| {
+        super::query::bound_predicate_holds(
+            query,
+            controller,
+            Some(source),
+            land,
+            (predicate, inputs),
+            &substitutions,
+        )
+    }))
 }
 
 pub(super) fn collect(
@@ -123,7 +157,6 @@ pub(super) fn collect(
                 || trigger.intervening_condition.is_some()
                 || trigger.from_zone.is_some()
                 || trigger.to_zone.is_some()
-                || trigger.object_filter.is_some()
                 || (!each_play
                     && (trigger.observation_condition.is_some()
                         || trigger.controller_scope != TriggerControllerScope::SourceController))
@@ -150,6 +183,12 @@ pub(super) fn collect(
                 || mark.is_some_and(|mark| {
                     !played_from(query, mark, observation.player, observation.from)
                 })
+                || !land_matches(
+                    query,
+                    (&ObjectReference::Live(*source), controller, ability.id),
+                    trigger.object_filter.as_ref(),
+                    observation.land.as_ref(),
+                )?
             {
                 continue;
             }

@@ -473,9 +473,9 @@ fn card_observer(event: TriggerEventKind, scope: TriggerControllerScope) -> Trig
     observer
 }
 
-/// The play's usage record holds no land and no source zone, so only an
-/// unqualified land lowers. Each play fires until the event owner reads the
-/// "if it wasn't the first land" clause.
+/// The play's usage record holds no source zone beside the land itself. Each
+/// play fires until the event owner reads the "if it wasn't the first land"
+/// clause.
 fn land_play(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
@@ -483,17 +483,31 @@ fn land_play(
     objects: Option<&ir::ObjectFilter>,
 ) -> Lowered<NodeTrigger> {
     let scope = battlefield_observer_scope(lowering, event, players)?;
-    if !matches!(objects, Some(ir::ObjectFilter::CardType(CardType::Land))) {
-        return Err(lowering.refuse(
-            TYPE,
-            event,
-            NodeCapability::Engine("land that a play observation does not name"),
-        ));
+    let refused = NodeCapability::Engine("land that a play observation does not name");
+    let Some(objects) = objects else {
+        return Err(lowering.refuse(TYPE, event, refused));
+    };
+    let mut observer = card_observer(TriggerEventKind::LandPlayed, scope);
+    if !matches!(objects, ir::ObjectFilter::CardType(CardType::Land)) {
+        let lowered = lowering.field("objects", |lowering| {
+            filter::lower_reading(
+                lowering,
+                &mut Scope::default(),
+                filter::Reads {
+                    source: true,
+                    ..filter::Reads::default()
+                },
+                objects,
+            )
+        })?;
+        let Some((_, predicate)) =
+            targets::matching(vizier_content_magic::TargetObjectDomain::Permanent, lowered)
+        else {
+            return Err(lowering.refuse(TYPE, event, refused));
+        };
+        observer.object_filter = Some(predicate);
     }
-    Ok(NodeTrigger::single(
-        card_observer(TriggerEventKind::LandPlayed, scope),
-        true,
-    ))
+    Ok(NodeTrigger::single(observer, true))
 }
 
 /// "Whenever you play a land from exile", "not from your hand", or a card from

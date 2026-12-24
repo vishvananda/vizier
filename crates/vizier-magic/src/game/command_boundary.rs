@@ -193,6 +193,7 @@ pub(super) fn observe_land_play(
         .queries
         .for_flow(state, context_flow.address())
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    let (from, land) = played_land(earlier).unzip();
     crate::game::land_play_triggers::collect(
         query,
         &crate::game::land_play_triggers::LandPlayObservation {
@@ -200,22 +201,29 @@ pub(super) fn observe_land_play(
             before,
             after,
             caused_by: event.sequence,
-            from: played_land_origin(earlier),
+            from,
+            land: land.flatten().map(crate::state::ObjectReference::Live),
         },
         context.observed_triggers,
     )
 }
 
-/// The land play commits the move of its land just before its usage record.
-fn played_land_origin(earlier: &[CommittedEvent]) -> Option<crate::state::ObjectLocation> {
+/// Where the land was and the permanent that it became. The land play commits
+/// the move of its land just before its usage record.
+fn played_land(
+    earlier: &[CommittedEvent],
+) -> Option<(crate::state::ObjectLocation, Option<vizier_core::ObjectId>)> {
     earlier.iter().rev().find_map(|event| {
         let MagicEventKind::ZoneChanged(batch) = &event.kind else {
             return None;
         };
-        batch
-            .transitions
-            .first()
-            .map(|transition| transition.from.location)
+        batch.transitions.first().map(|transition| {
+            let land = transition
+                .successors
+                .first()
+                .map(|successor| successor.object.id);
+            (transition.from.location, land)
+        })
     })
 }
 
