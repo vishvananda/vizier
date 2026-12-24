@@ -47,7 +47,7 @@ the engine share. The lead gives you a task directory.
    `upcoming = [A, B]` in the state block names who takes the next turns, in this order. **Read it first:** with `[A, B]` A also takes the next turn, untaps and draws; with `[B, A]` B does. `choose for $card` can also answer a question of the rules, such as the discard in the cleanup step.
    Every `choose` line must answer a question that is really open: a line without a question makes the case fail, it is never skipped.
    `true` and `false` answer a "may". Numbers in a `choose` line start at 1 (only "enters with your choice of a ... counter" starts at 0) and follow the order of the offer: `choice 0 = 1` is the first mode or keyword. **For objects and cards the numbers follow the alphabet
-   of the names**, of those that match the text: `$bear` comes before `$wurm`, also in a search and in a look at the top cards; the order in the library has no effect. The offers of a land that asks for life are in the list at the end.
+   of the names**, of those that match the text: `$bear` comes before `$wurm`, also in a look at the top cards and in a search for "a card"; the order in the library has no effect. In a search for a kind of card basic lands can come before nonbasic ones. The offers of a land that asks for life are in the list at the end.
    A die roll, a coin flip or a random choice (`seed = N;`): nobody can derive the result from the seed. Take the row of the table that the case seems to be about. If only the row differs, give `ok`
    and say so: the lead decides. Check that the cases together show each row.
 4. `./scn answer "Card Name"` says AGREES or DISAGREES, with names and no values.
@@ -158,6 +158,7 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
 - The order inside `card_types`, `subtypes` and `colors` does not matter.
 - `controlled_since = before_current_turn` means that the permanent has no summoning sickness, in the turn of the other player too: Daring Apprentice activates its `{T}` there.
 - Equal triggers in `ordered [1, 2]`: the script does not say which number belongs to which object. Do not guess: write in your verdict that both ways are right.
+- A search asks its player as soon as one card of the library fits, and a script that does not answer stops there with an error. So a case without a `choose` line for the search passes only if **no** card of the library fits: it proves each part of the text that one of these cards misses.
 - Because `choice 0 = 1` takes the first one in the alphabet of the names **with the dollar sign** (`$a_drake` before `$b_small`, whatever the cards are called), an unfit card proves a limit of a search or a choice only when its name comes before the name of the found card; if none does, the limit has no proof.
 - "Its owner puts it on their choice of the top or bottom of their library": `choice 0 = true` is the top, `= false` the bottom.
 - Two piles: the first line lists one pile. `false` takes the listed pile, `true` takes the other one. On some cards the answer is a number instead: `1` is the listed pile, `2` the other one.

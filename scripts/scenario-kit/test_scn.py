@@ -779,6 +779,12 @@ actions {
         expect("targets", "one more target than the printed number", " / ".join(left for key, left in twin.amounts("Tap up to two target creatures.") if key == "targets"), "Tap up to three target creatures.")
         expect("prevent", "a shield that prevents one more damage", " / ".join(left for key, left in twin.amounts("{R}: Prevent the next 1 damage that would be dealt to this creature this turn.") if key == "prevent"),
                "Prevent the next 2 damage")
+        for key, name, text, left in (
+                ("search-kind", "a search without the kind of the card", "Search your library for a basic land card, reveal it, put it into your hand, then shuffle.", "Search your library for a card, reveal it, put it into your hand, then shuffle."),
+                ("search-basic", "a search without the word basic", "Search your library for a basic Island card, put it onto the battlefield, then shuffle.", "Search your library for an Island card, put it onto the battlefield, then shuffle."),
+                ("search-kind", "a search for up to two cards of a kind", "Search your library for up to two basic land cards, reveal them, put them into your hand, then shuffle.", "Search your library for up to two cards, reveal them, put them into your hand, then shuffle."),
+                ("search-kind", "a search for any card has no kind", "Search your library for a card, put it into your hand, then shuffle.", "none")):
+            expect(key, name, " / ".join(new for found, new in twin.searches(text) if found == key) or "none", left)
 
         # the folder for temporary files comes from host.json, unless TMPDIR is set
         settings, keep = temp / "host.json", os.environ.pop("TMPDIR", None)

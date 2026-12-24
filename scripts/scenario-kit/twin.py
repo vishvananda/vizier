@@ -301,6 +301,7 @@ def limits(para):
         new = re.sub(r",? at the beginning of (?:the|your|that player['’]s) next (?:end step|turn['’]s upkeep|upkeep|main phase|combat)\b", "", para, count=1)
     if new != para:
         yield "later", new         # "at the beginning of the next end step": nothing may happen before
+    yield from searches(para)
     yield from scopes(para)
     yield from events(para)
     if m := re.search(r"\b[Aa]t the beginning of (your) next (?:upkeep|end step|draw step)\b", para):
@@ -311,6 +312,20 @@ def limits(para):
         rest = ", ".join(x for x in m[2].split(", ") if x != "{T}")
         if rest != m[2] and (rest or not re.match(r"Adds? ", para[m.end():])):            # a free source of mana has no end
             yield "cost-tap", m[1] + (rest or "{0}") + ": " + para[m.end():]
+
+
+def searches(para):
+    """What a search may find, with the kind of the card or a part of it taken away. Only a report: `depth.md` does not require it."""
+    m = re.search(r"\b[Ss]earch(?:es)? [^.:]*?\b(?:library|graveyard) for ((?:up to )?(?:any number of|an?|one|two|three|four|five|six|X|that many)) "
+                  r"((?:(?!cards?\b)[^.,\s]+ ){1,5})(?=cards?\b)", para) or \
+        re.search(r"\b[Ss]earch(?:es)? [^.:]*?\blibrary for (an?) ((?:basic )?(?:Plains|Island|Swamp|Mountain|Forest)\b)(?! card)", para)
+    if not m:
+        return
+    rest = para[m.end():] if m[2].endswith(" ") else " card" + para[m.end():]
+    yield "search-kind", para[:m.start(1)] + ("a" if m[1] == "an" else m[1]) + " " + rest.lstrip()
+    if m[2].startswith("basic "):
+        kind = m[2][6:]
+        yield "search-basic", para[:m.start(1)] + ("an" if m[1] == "a" and kind[0] in "AEIOUaeiou" else m[1]) + " " + kind + para[m.end():]
 
 
 VERB = r"(?:enters|attacks|blocks|dies|becomes blocked|leaves the battlefield|becomes tapped|becomes untapped|is turned face up|cycle|discard|draw|sacrifice|surveil|scry|gain|lose)"

@@ -450,7 +450,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - An empty last attack or a "nothing happens" end step draws `C3-action`: let the script go on to the next draw step and state the drawn card.
 - "You may tap two untapped creatures. If you do", "unless that player sacrifices it": first `choice 0 = true` or `false`. If only one object fits, no second line follows.
 - An upper limit of a choice ("a spell with mana value X or less from your hand", "a card with power 2 or less"): declining proves nothing. **The numbers of the offer follow the alphabet of the
-  names**, on the battlefield, in a search and in a look at the top cards; the order in the state or in the library has no effect. Give each object **outside** the limit a name that comes
+  names**, on the battlefield and in a look at the top cards; the order in the state or in the library has no effect. In a search for a kind of card this is not certain. Give each object **outside** the limit a name that comes
   first (`$a_big`), the right one a later name (`$b_small`), and answer `choice 0 = 1;`. The fact that `$b_small` moved proves the limit. This does not work for the target of a trigger: write an illegal case that names the bad target, with a short legal partner.
 - "+X/+0, where X is this creature's power": give the creature another power than printed (a +1/+1 counter), else a fixed number passes too.
 - "You may tap any number of untapped creatures you control. If you do": `choice 0 = true;` and then `choice 0 = [$x, $y];`.
@@ -838,13 +838,16 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 
 **Proofs that look right and prove nothing** (such scripts passed every check of the tool)
 
-- "Nonwhite", "nonblack": the refused target must not have protection from a color of the spell, hexproof or shroud. White Knight and Black Knight are refused for their protection. Take a white or black creature without such a text.
+- "Nonwhite", "nonblack": the refused target must not have protection from a color of the spell, hexproof or shroud. White Knight is refused by a black spell for its protection from black, and Black Knight by a white one. Take a white or black creature without such a text.
 - Shroud: refuse a spell of the creature's **own** controller too. If only the opponent is refused, hexproof would pass.
 - Flying with a sweeper that spares flyers (Tremor): the damage must kill a creature without flying, or a fact must read it on both creatures.
 - "Another", "other", "each other": the source itself must fit the rest of the text, or its own result shows nothing.
 - "When you control no Islands": in the case of the sacrifice the player keeps a land of another type. Without one, "when you control no lands" would pass too.
 - "If no creatures are on the battlefield": one case in which only the opponent has a creature.
-- Mountaincycling and the like search for a kind of card: the library holds another land too, with the first name in the alphabet (`$a0`), and the answer is a number (`choice 0 = 1;`).
+- "The number of lands you control", "tapped creatures you control", "seven or more lands and/or Treefolk": the player also controls a permanent that misses exactly one part (an artifact, a tapped land, a Bear). With lands only, "permanents you control" would pass too.
+- A search for a kind of card ("a basic land card", mountaincycling, "a Dragon card"): naming the right card proves nothing about the others, and neither does a number, because in such a search the numbers
+  do not always follow the alphabet (for "a Swamp card" the basic Swamps came before a nonbasic one). The sure form is a library in which **no** card fits: the search finds nothing, there is no `choose` line
+  for it, and the shuffle still counts (`library.identity_epoch`). Take wrong cards that miss only one part of the text: for "a basic land card" a nonbasic land and a creature card.
 
 ## Example 1: a permanent with a trigger and an activated ability
 
