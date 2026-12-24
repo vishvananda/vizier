@@ -708,11 +708,6 @@ pub(super) fn walked(
     }
 }
 
-/// Whether an earlier instruction walked a library.
-pub(super) fn walked_a_library(scope: &Scope) -> bool {
-    scope.card_sets.sets.values().any(|set| set.walk.is_some())
-}
-
 /// The set of a walk that `objects` names whole, or narrowed to a
 /// description: the set and whether that description is the walk's own.
 fn walk_of<'a>(scope: &'a Scope, objects: &ir::ObjectSet) -> Option<(&'a Walked, u32, bool)> {

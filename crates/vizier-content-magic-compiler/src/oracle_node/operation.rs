@@ -2246,19 +2246,6 @@ fn shuffle(
     if let Some(result) = super::library_transfer::finish(lowering, scope, players) {
         return result;
     }
-    if scope.resolution == super::bindings::Resolution::Triggered
-        && ((scope.object_choice.is_none() && scope.instruction_library.is_none())
-            || scope.selections.is_empty())
-        && super::card_sets::searched(scope).is_none()
-        // "... then shuffle" after a walk of that library.
-        && !super::card_sets::walked_a_library(scope)
-    {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("shuffle in a trigger"),
-        ));
-    }
     let player = lowering.field("players", |lowering| {
         players::lower_single_player(lowering, scope, players)
     })?;

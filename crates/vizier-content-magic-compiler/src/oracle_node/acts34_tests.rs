@@ -63,3 +63,14 @@ fn a_value_choice_offers_only_what_the_text_admits() {
     .expect_err("only Wall can be left out");
     assert!(error.contains("leaves out"), "{error}");
 }
+
+/// A triggered ability shuffles like any other resolution (rule 701.24a).
+#[test]
+fn a_triggered_ability_shuffles_a_library() {
+    for text in [
+        "When this creature enters, look at the top three cards of your library, then put them back in any order. You may shuffle. Draw a card.",
+        "When this creature leaves the battlefield, shuffle your library.",
+    ] {
+        compile("Creature", text).unwrap();
+    }
+}
