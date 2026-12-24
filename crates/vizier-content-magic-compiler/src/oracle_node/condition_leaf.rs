@@ -11,7 +11,8 @@
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, IntegerComparison, Operation, QueryKind, Register, TurnWindow, ValueType,
+    Capability, IntegerComparison, MAXIMUM_BOUNDED_ITEMS, ObjectPredicate, ObjectQuality,
+    Operation, QueryKind, Register, SharedQuality, SharedWith, TurnWindow, ValueType,
 };
 
 use super::bindings::Scope;
@@ -75,6 +76,32 @@ pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
         )
     {
         return Some(shared_color(objects, *count));
+    }
+    // "Cards with at least six different mana values": some that many of them
+    // differ pairwise when the set has that many values.
+    if let ir::Condition::SubsetMeets {
+        objects,
+        comparison: ir::Comparison::Equal | ir::Comparison::GreaterOrEqual,
+        amount,
+        constraints,
+    } = condition
+        && matches!(
+            constraints.as_slice(),
+            [ir::SelectionConstraint::DifferentProperty(
+                ir::Property::ManaValue
+            )]
+        )
+    {
+        return Some(ir::Condition::Compare {
+            left: ir::Expr::CountDistinct {
+                objects: Box::new(objects.clone()),
+                property: ir::DistinctProperty::ManaValues,
+            },
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: amount.clone(),
+            },
+        });
     }
     // Only a set that the player count reads is a count of one player.
     if let ir::Condition::PlayerIn { player, players } = condition
@@ -349,11 +376,91 @@ pub(super) fn read(
     if let ir::Condition::ChosenWord(word) = condition {
         return Some(chosen_word(lowering, scope, condition, word));
     }
+    // "Two cards that share a card type": some card of the set shares a value
+    // with another one (rules 201.2a and 205.2a).
+    if let ir::Condition::SubsetMeets {
+        objects,
+        comparison: ir::Comparison::Equal | ir::Comparison::GreaterOrEqual,
+        amount: ir::Expr::Constant(2),
+        constraints,
+    } = condition
+        && let [ir::SelectionConstraint::CommonProperty(property)] = constraints.as_slice()
+        && let Some(quality) = pair_quality(property)
+    {
+        return Some(shared_pair(lowering, scope, objects, quality));
+    }
     // "If you search your library this way" reads the answer of the search.
     if let ir::Condition::Searched(result) = condition {
         return super::card_sets::library_receipt(scope, result.0).map(Ok);
     }
     None
+}
+
+/// The quality that a pair of a set can share. A shared color is a count of
+/// each color.
+fn pair_quality(property: &ir::DistinctProperty) -> Option<ObjectQuality> {
+    match property {
+        ir::DistinctProperty::CardTypes => Some(ObjectQuality::CardType),
+        ir::DistinctProperty::Names => Some(ObjectQuality::Name),
+        ir::DistinctProperty::Powers
+        | ir::DistinctProperty::CreatureTypes
+        | ir::DistinctProperty::Colors
+        | ir::DistinctProperty::BasicLandTypes
+        | ir::DistinctProperty::LandTypes
+        | ir::DistinctProperty::Owners
+        | ir::DistinctProperty::Controllers
+        | ir::DistinctProperty::Toughness
+        | ir::DistinctProperty::ManaValues
+        | ir::DistinctProperty::PlaneswalkerTypes
+        | ir::DistinctProperty::CounterTypes
+        | ir::DistinctProperty::PermanentTypes
+        | ir::DistinctProperty::ManaCosts
+        | ir::DistinctProperty::ColorPairs
+        | ir::DistinctProperty::UnlockedDoorNames => None,
+    }
+}
+
+/// Whether some object of the set shares the quality with another object of
+/// it. The set is read once and each object once.
+fn shared_pair(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    quality: ObjectQuality,
+) -> Lowered<Register> {
+    let set = lowering.field("objects", |lowering| {
+        super::objects::counted_set(lowering, scope, objects)
+    })?;
+    let shared = super::objects::select_matching(
+        lowering,
+        scope,
+        set,
+        MAXIMUM_BOUNDED_ITEMS,
+        super::filter::Filter {
+            predicate: Some(ObjectPredicate::Shares {
+                quality: SharedQuality::Of(quality),
+                with: SharedWith::AnotherOf,
+                input: 0,
+            }),
+            inputs: vec![super::filter::Input::Register(set)],
+            zone: None,
+        },
+    )?;
+    let count = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out: count,
+        kind: QueryKind::ObjectSetSize,
+        inputs: vec![shared],
+    });
+    let none = scope.emitter.constant(0);
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out,
+        comparison: IntegerComparison::GreaterThan,
+        left: count,
+        right: none,
+    });
+    Ok(out)
 }
 
 /// "If the chosen word is this one": an anchor word of the source's own entry

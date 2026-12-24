@@ -142,3 +142,16 @@ fn a_rule_compares_a_spell_with_the_exiled_card() {
         .is_empty()
     );
 }
+
+/// Rules 205.2a and 608.2c: a pair of the discarded cards shares a card type
+/// when one of them shares a type with another one.
+#[test]
+fn a_condition_finds_a_pair_that_shares_a_quality() {
+    assert_eq!(
+        refusals(
+            "Creature — Giant",
+            "When this creature enters, draw three cards, then discard two cards at random. If two cards that share a card type are discarded this way, put two +1/+1 counters on this creature.",
+        ),
+        Vec::<String>::new()
+    );
+}
