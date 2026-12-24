@@ -214,14 +214,13 @@ fn an_offer_tests_the_face_that_is_cast() {
     ] {
         assert_eq!(refusals("Sorcery", text), Vec::<String>::new(), "{text}");
     }
-    // The engine faults on the rest of such an offer of exiled cards.
-    assert!(
-        !refusals(
+    assert_eq!(
+        refusals(
             "Sorcery",
             "Exile the top eight cards of your library. You may cast an Aura spell from among \
              them without paying its mana cost. Then put the rest on the bottom of your library \
              in a random order."
-        )
-        .is_empty()
+        ),
+        Vec::<String>::new()
     );
 }

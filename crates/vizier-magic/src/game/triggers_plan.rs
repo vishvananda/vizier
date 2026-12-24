@@ -412,7 +412,7 @@ impl MagicEngine {
         if context.applies && context.finalize {
             super::super::stored_integer::note_paid_mana_kind(self, ability, &mut mutations)?;
         }
-        source_plan.zone_change_batches.extend(before_requests);
+        stage_before_requests(before_requests, &mut mutations, &mut source_plan);
         finalize::mutations(self, turn_after, &mut mutations);
         let damage_source =
             super::super::combat_partition::captured_unblocked_attachment(self, ability)
@@ -922,4 +922,36 @@ fn plan_spell_change(
         ability: Some(definition),
     };
     crate::game::spell_change::create(engine.rules_query(), effect_ids, &origin, requested)
+}
+
+/// Adds the zone batches of the effects to the batches that are staged before
+/// the other mutations. A random order of cards that a batch moves was made
+/// from the cards as they are now, so it is recorded before that batch. Any
+/// other random record keeps its place, after the batches. The work is linear
+/// in the mutations, the requests and the candidates of the records.
+fn stage_before_requests(
+    before_requests: Vec<Vec<ZoneChangeRequest>>,
+    mutations: &mut Vec<MagicEventKind>,
+    source_plan: &mut crate::game::payment::ManaSourcePaymentPlan,
+) {
+    if before_requests.is_empty() {
+        return;
+    }
+    let moved: std::collections::BTreeSet<ObjectId> = before_requests
+        .iter()
+        .flatten()
+        .map(|request| request.object)
+        .collect();
+    let (orders, rest) = std::mem::take(mutations)
+        .into_iter()
+        .partition::<Vec<_>, _>(|mutation| {
+            matches!(
+                mutation,
+                MagicEventKind::RegionRandomSelection(record)
+                    if record.candidates.iter().any(|card| moved.contains(card))
+            )
+        });
+    *mutations = rest;
+    source_plan.mutations.extend(orders);
+    source_plan.zone_change_batches.extend(before_requests);
 }

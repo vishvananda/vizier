@@ -379,7 +379,6 @@ fn read(
         players::lower_player(lowering, scope, caster)
     })?;
     let mut conditions = Vec::new();
-    let arrivals = play_grant::moved_by(offered_group(cards)).is_some();
     let cards = lowering.field("cards", |lowering| {
         offered_cards(lowering, scope, caster, cards, &mut conditions)
     })?;
@@ -402,15 +401,6 @@ fn read(
                 NodeCapability::Engine("condition on a spell cast during a resolution"),
             ));
         }
-    }
-    // The engine faults where such an offer of the cards that this
-    // resolution exiled leaves the rest to a random order.
-    if spell.subtype.is_some() && arrivals {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("rest of an offer of exiled cards with a subtype"),
-        ));
     }
     offered_terms.lands = lands && !spell.excludes_lands;
     offered_terms.copies = copies.as_ref().map_or(0, |copies| copies.times);
@@ -520,15 +510,6 @@ pub(super) fn copied_cards(
         ));
     }
     Ok(set)
-}
-
-/// The group under the conditions of an offered set.
-fn offered_group(cards: &ir::ObjectSet) -> &ir::ObjectSet {
-    let mut group = cards;
-    while let ir::ObjectSet::Matching { objects, .. } = group {
-        group = objects;
-    }
-    group
 }
 
 /// The set of the offered cards. A condition on the cards of a zone or of a
