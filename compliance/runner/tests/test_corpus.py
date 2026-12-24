@@ -342,11 +342,22 @@ class CorpusTests(unittest.TestCase):
                 Corpus.load(copied)
 
     def test_persistence_family_has_one_owner(self) -> None:
-        relative = "cases/foundation/04-mana/drain-power-chooses-each-land.mtg"
-        source = (self.portable_root / relative).read_text().replace(
-            "persistence:mana-ability", "persistence:variables"
-        )
-        with self.changed_file(relative, source) as copied:
+        # The rule is read before any suite, so the two owners are corpus enough.
+        folder = Path("cases/foundation/04-mana")
+        changed = "drain-power-chooses-each-land"
+        with tempfile.TemporaryDirectory() as directory:
+            copied = Path(directory).resolve() / "compliance"
+            (copied / folder).mkdir(parents=True)
+            shutil.copy(ROOT / "corpus.conf", copied)
+            for stem in (changed, "bounded-x-counter-activation-payment"):
+                for suffix in (".mtg", ".check"):
+                    shutil.copy(ROOT / folder / f"{stem}{suffix}", copied / folder)
+            path = copied / folder / f"{changed}.mtg"
+            source = path.read_text()
+            self.assertIn("persistence:mana-ability", source)
+            path.write_text(
+                source.replace("persistence:mana-ability", "persistence:variables")
+            )
             with self.assertRaisesRegex(CorpusError, "owned by both"):
                 Corpus.load(copied)
 
