@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.2ED.camouflage-one-pile-each";
+case = "A creature without an extra block goes into one pile and the other pile stays empty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["set:2ED", "Camouflage"];
+covers = ["509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9cf44db4-627a-4197-9588-6da72e41f03d" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$a1, $a2] at B hold;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = $b2;
+  B choose for $card choice 0 = [];
+  B choose for $card choice 0 = [];
+}

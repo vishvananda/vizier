@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ARN.old-man-of-the-sea-takes";
+case = "A creature with power 2 is a legal target and changes its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Old Man of the Sea"];
+covers = ["601.2c", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cce84cf1-5574-43b0-9d75-72e6451403a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $memnite;
+  A activate $card ability printed 2 targeting $creature;
+}

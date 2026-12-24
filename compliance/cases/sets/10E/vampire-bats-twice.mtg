@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.10E.vampire-bats-twice";
+case = "Vampire Bats fly over a Tremor and get +1/+0 for each of two activations";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Vampire Bats"];
+covers = ["702.9a", "602.2b", "611.2a", "602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 3 };
+  mana B = {};
+  card oracle "da66f1db-0fde-4112-ae8e-0e63fc686835" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $tremor;
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

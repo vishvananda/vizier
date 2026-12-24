@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.DKA.stormbound-geist-undying";
+case = "A flying attack, then undying returns the Geist once with a counter and not a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Stormbound Geist"];
+covers = ["702.9b", "702.93a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b5027d79-83e9-437a-baae-03cc3a13a608" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s6 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$sprite -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $m1 targeting $card;
+  A pass priority;
+  B cast $m2 targeting $card;
+}

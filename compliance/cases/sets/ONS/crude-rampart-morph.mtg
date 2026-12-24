@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONS.crude-rampart-morph";
+case = "Cast face down for three and turned face up for four and a white, it is a 4/5 without a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Crude Rampart"];
+covers = ["702.37a", "702.37e", "116.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 7};
+  mana B = {};
+  card oracle "c9823e5f-d0f8-4d28-8b3b-55f94ea9d76f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

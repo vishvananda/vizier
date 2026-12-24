@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KLD.propeller-pioneer-ground-blocker";
+case = "A creature without flying cannot block the Pioneer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Propeller Pioneer"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d17a9750-a89f-4ad1-9c15-7ccffc554ee5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+}

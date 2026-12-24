@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FEM.orcish-veteran-white-two";
+case = "The Veteran cannot block a white creature with power 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Orcish Veteran"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3b66180-ee08-4bef-90aa-7859dc77cb10" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $attacker];
+}

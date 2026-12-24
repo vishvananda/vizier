@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TDM.sandskitter-outrider-endure-counters";
+case = "Endure 2 can put two +1/+1 counters on the entering Outrider";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Sandskitter Outrider"];
+covers = ["701.63a", "603.6a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "eae480fe-d9fe-4dbe-8b78-b65f398b0af3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

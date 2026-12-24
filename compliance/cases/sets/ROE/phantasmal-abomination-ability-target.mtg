@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ROE.phantasmal-abomination-ability-target";
+case = "An ability that targets Phantasmal Abomination makes its controller sacrifice it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Phantasmal Abomination"];
+covers = ["603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f4925e05-1332-4466-b2ea-9f6f4ccf7db4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $tim ability printed 1 targeting $card;
+}

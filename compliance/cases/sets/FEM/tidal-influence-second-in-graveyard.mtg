@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FEM.tidal-influence-second-in-graveyard";
+case = "Tidal Influence can be cast while the only other Tidal Influence is in a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Tidal Influence"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b1393388-b8b3-4c54-a086-f5e6d9908972" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mite { owner = A; zone = hand; }
+  card oracle "b1393388-b8b3-4c54-a086-f5e6d9908972" as $other { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $mite;
+  A cast $card;
+}

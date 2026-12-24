@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FEM.vodalian-knights-flying-blocked-by-sprite";
+case = "After the blue activation Cloud Sprite, which blocks only flyers, can block Vodalian Knights and dies to first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Vodalian Knights"];
+covers = ["702.9b", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f6daa28f-e5ce-440c-8dc2-b36f59ae0d4f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A activate $card ability printed 4;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$sprite -> $card];
+}

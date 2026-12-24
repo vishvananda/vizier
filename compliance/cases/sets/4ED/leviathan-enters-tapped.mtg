@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.4ED.leviathan-enters-tapped";
+case = "Leviathan enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:4ED", "Leviathan"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 5 };
+  mana B = {};
+  card oracle "d8c49932-9b4f-4cb0-a7e9-4b7eb12203ee" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

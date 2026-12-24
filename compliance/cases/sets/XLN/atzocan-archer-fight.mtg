@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.XLN.atzocan-archer-fight";
+case = "One Archer fights the Bear it targets, a second one declines to fight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Atzocan Archer"];
+covers = ["603.6a", "701.14a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 2, colorless: 4};
+  mana B = {};
+  card oracle "aed10a6c-ef93-46a7-a5d7-c9cd2a4fd91a" as $card { owner = A; zone = hand; }
+  card oracle "aed10a6c-ef93-46a7-a5d7-c9cd2a4fd91a" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = $other;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = false;
+}

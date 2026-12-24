@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LRW.bog-hoodlums-clash";
+case = "The first Hoodlums wins its clash and gets one counter, and the second one loses its clash and gets none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Bog Hoodlums"];
+covers = ["701.30a", "701.30d", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 10 };
+  mana B = {};
+  card oracle "c48ce36d-46c3-4432-8711-1b10f12efc90" as $first { owner = A; zone = hand; }
+  card oracle "c48ce36d-46c3-4432-8711-1b10f12efc90" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_low; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_mid; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a_top; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_low; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b_mid; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_top; }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = [$a_top];
+  B choose for $first choice 0 = [$b_top];
+  A cast $second;
+  A choose for $second choice 0 = [];
+  B choose for $second choice 0 = [];
+}

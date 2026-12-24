@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ARB.sewn-eye-drake-ground-blocker";
+case = "The Drake attacks on the turn it is cast and flies past a creature without flying or reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Sewn-Eye Drake"];
+covers = ["702.9b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "994cf8bb-c900-448f-b055-ecc2ee6cf9e2" as $card { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$ogre -> $card];
+}

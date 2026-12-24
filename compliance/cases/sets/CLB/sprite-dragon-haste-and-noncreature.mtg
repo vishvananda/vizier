@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLB.sprite-dragon-haste-and-noncreature";
+case = "The Dragon gets one counter only for its controller noncreature spell, is missed by Tremor and attacks the turn it came";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Sprite Dragon"];
+covers = ["702.9a", "702.10b", "603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 2 };
+  mana B = { red: 1 };
+  card oracle "a9d8ab76-70a4-475e-b87e-4737c090553a" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $memnite;
+  A pass priority;
+  B cast $shock targeting A;
+  A cast $tremor;
+  A attack [$card] at B;
+}

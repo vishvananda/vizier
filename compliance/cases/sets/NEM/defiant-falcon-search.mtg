@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NEM.defiant-falcon-search";
+case = "Defiant Falcon flies over a Tremor, taps and finds a Rebel permanent of mana value 3, not one of mana value 5 and no Bear";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Defiant Falcon"];
+covers = ["702.9a", "602.2b", "701.23a", "701.24a", "110.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "dc206e6a-e447-48d4-a91a-7c746320e2b4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "84750c9a-ddf7-4ee1-b93b-3dc9ab73e4d5" as $a_rider; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear; card oracle "b8cee34a-710d-4c09-b475-0e4754eccd66" as $b_bound; }
+}
+
+actions {
+  A cast $tremor;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $card;
+}

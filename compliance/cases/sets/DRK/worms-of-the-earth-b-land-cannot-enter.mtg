@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DRK.worms-of-the-earth-b-land-cannot-enter";
+case = "A land that Sakura-Tribe Scout would put onto the battlefield for player B stays in the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Worms of the Earth"];
+covers = ["101.2", "614.17", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9638ec0c-c8bf-4aa5-a7ca-8677e4b9f241" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $scout ability printed 1;
+  B choose for $scout choice 0 = true;
+  B choose for $scout choice 0 = $land;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LRW.scion-of-oona-noncreature-faerie-partner";
+case = "Without Scion of Oona the Faerie enchantment can be destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Scion of Oona"];
+covers = ["702.18a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1 };
+  card oracle "b34601d2-2aeb-4649-9d73-d0895611bd69" as $card { owner = A; zone = hand; }
+  card oracle "5c5d1a62-3b83-4812-82bb-d95b39b990b4" as $taunt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $dem { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $dem targeting $taunt;
+}

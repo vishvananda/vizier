@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.RNA.trollbred-guardian-adapt-theirs";
+case = "Adapt adds nothing to a Guardian that has a counter, and a creature of the opponent with a counter gets no trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Trollbred Guardian"];
+covers = ["701.46a", "613.1f", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "e9c756a5-f4d4-4b84-be60-ad4bc0d1acf9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1;
+  B attack [$theirs] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$m1 -> $theirs];
+  B pass priority;
+  A pass priority;
+}

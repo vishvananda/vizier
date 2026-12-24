@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SNC.public-enemy-dies-draw";
+case = "The death of the enchanted creature makes the controller of the Aura draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Public Enemy"];
+covers = ["603.6c", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "c5f360dc-fe4e-4796-b5c1-468cbd0f6d24" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $top; }
+}
+
+actions {
+  A cast $card targeting $theirs;
+  A cast $murder targeting $theirs;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HML.clockwork-swarm-attacks";
+case = "Attacking past a creature that is no Wall, it loses one counter at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Clockwork Swarm"];
+covers = ["511.2", "603.4", "122.1", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a6091c3e-b227-4e84-b75d-69512a0bddfb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+0": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blk -> $card];
+}

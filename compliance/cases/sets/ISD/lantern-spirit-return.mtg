@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ISD.lantern-spirit-return";
+case = "Lantern Spirit flies over a Tremor and returns to the hand of its owner, not of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Lantern Spirit"];
+covers = ["702.9a", "602.2b", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1 };
+  mana B = {};
+  card oracle "cf590bb7-2ea4-446a-9ca2-1e0706c2c41e" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $tremor;
+  A activate $card ability printed 2;
+}

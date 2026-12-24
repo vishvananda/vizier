@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GRN.barging-sergeant-mentor-larger";
+case = "Mentor cannot target an attacking creature whose power is not less than the power of the Sergeant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Barging Sergeant"];
+covers = ["702.134a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "af422a4b-087c-4753-9288-c31fb3457740" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $wurm, $bear] at B hold;
+  A choose for $card choice 0 = $wurm;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ICE.illusions-of-grandeur-upkeep-paid";
+case = "With a second age counter the controller pays four mana and keeps Illusions of Grandeur";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Illusions of Grandeur"];
+covers = ["702.24a", "503.1a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 30; }
+  card oracle "d7c81b3e-8082-4aaf-8979-2717d118234c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"age": 1}; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

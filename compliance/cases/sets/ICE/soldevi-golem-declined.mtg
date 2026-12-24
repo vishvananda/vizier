@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ICE.soldevi-golem-declined";
+case = "The Golem does not untap in the untap step and stays tapped when its controller declines to untap the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Soldevi Golem"];
+covers = ["502.3", "118.12"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd444267-712c-450f-a349-e27faf4f4c7c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = $theirs;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

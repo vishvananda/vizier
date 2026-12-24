@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.2ED.rock-hydra-other-upkeep-refused";
+case = "Rock Hydra's counter ability cannot be activated in the opponent's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Rock Hydra"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "aff84707-f5f8-4f53-869e-feec78da8d8d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 4;
+}

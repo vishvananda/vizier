@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PCY.quicksilver-wall-opponent-returns";
+case = "The opponent activates the ability and Quicksilver Wall returns to the hand of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Quicksilver Wall"];
+covers = ["602.2", "602.2b", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { colorless: 4 };
+  card oracle "82372776-bedd-4893-92ad-f1272f9c3250" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $card ability printed 2;
+}

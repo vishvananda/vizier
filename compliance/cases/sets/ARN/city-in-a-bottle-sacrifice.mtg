@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ARN.city-in-a-bottle-sacrifice";
+case = "Once the Bottle is on the battlefield each player sacrifices their permanents with Arabian Nights names, and the Bottle and other permanents stay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "City in a Bottle"];
+covers = ["603.8", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "a83f25e3-4d84-4c9b-ab12-19b8d326e459" as $card { owner = A; zone = hand; }
+  card oracle "b5666c68-059d-4e32-9b04-548b3058430d" as $men { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

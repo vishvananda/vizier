@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TSP.liege-of-the-pit-morph";
+case = "The Liege is cast face down as a 2/2 and turned face up for four black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Liege of the Pit"];
+covers = ["702.37a", "702.37e", "708.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 3, black: 4};
+  mana B = {};
+  card oracle "fd775874-0182-46b1-8624-267bdc4e8075" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $card ability printed 3;
+}

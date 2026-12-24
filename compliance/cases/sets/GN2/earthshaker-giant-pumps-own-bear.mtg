@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GN2.earthshaker-giant-pumps-own-bear";
+case = "The entering Giant gives only the other own creature +3/+3 and trample, and the Bear tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GN2", "Earthshaker Giant"];
+covers = ["603.6a", "611.2c", "613.4c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "cd6250ae-9079-4a62-8a70-0d94fbac21bc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $bear];
+  A assign combat_damage from $bear = [$theirs: 2, B: 3];
+}

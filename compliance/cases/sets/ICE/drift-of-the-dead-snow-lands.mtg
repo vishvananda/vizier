@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ICE.drift-of-the-dead-snow-lands";
+case = "Drift of the Dead counts only the snow lands of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Drift of the Dead"];
+covers = ["604.3", "208.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bcea5e7e-655d-48ea-871e-28ca49e5c574" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ca9f660b-e07d-4f42-a46e-abd0ca72510c" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b925e9-1e98-471c-9b23-e0372ac86485" as $golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $theirs1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $theirs2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A play $new;
+}

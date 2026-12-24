@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MIR.locust-swarm-second-untap-refused";
+case = "The untap ability cannot be activated twice in one turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Locust Swarm"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "9963b6a9-d715-430e-9b5e-576fb688d944" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $card ability printed 3;
+}

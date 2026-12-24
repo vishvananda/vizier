@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.NEM.blastoderm-fourth-upkeep-sacrifice";
+case = "On the fourth upkeep no fade counter can be removed and Blastoderm is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Blastoderm"];
+covers = ["702.32a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, A, A, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d6ee8bd6-0207-46ee-9892-c1d1b23b934e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l6; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

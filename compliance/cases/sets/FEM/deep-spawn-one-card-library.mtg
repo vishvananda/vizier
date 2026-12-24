@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FEM.deep-spawn-one-card-library";
+case = "With one card in the library A cannot mill two and Deep Spawn is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Deep Spawn"];
+covers = ["701.17b", "118.3"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "d1aba343-d85a-4829-bdfe-db31fcb3c320" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; }
+
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DTK.sprinting-warbrute-dash";
+case = "A dashed Warbrute has haste, attacks at once and returns to its hand at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Sprinting Warbrute"];
+covers = ["702.109a", "702.10b", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e680f3e9-5c76-41e6-a4a5-662ee05ac3af" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

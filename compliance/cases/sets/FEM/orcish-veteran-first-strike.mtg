@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FEM.orcish-veteran-first-strike";
+case = "The Veteran blocks a red 2/2, gains first strike and kills it before it deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Orcish Veteran"];
+covers = ["602.2b", "702.7b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3b66180-ee08-4bef-90aa-7859dc77cb10" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2;
+  B attack [$ogre] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $ogre];
+}

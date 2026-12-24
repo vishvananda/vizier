@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FDN.sire-of-seven-deaths-ward";
+case = "An opponent who does not pay 7 life loses the spell, and one who pays it deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Sire of Seven Deaths"];
+covers = ["702.21a", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "a15547d0-bbcb-41ee-a9ae-8325a9e7fe1f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A pass priority;
+  B cast $s2 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BOK.crawling-filth-mana-value-six-refused";
+case = "A Spirit card with mana value 6 cannot be the target of soulshift 5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Crawling Filth"];
+covers = ["702.46a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "d76522e0-324f-4ec9-b36e-0fe7448aae69" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $x { owner = A; zone = hand; }
+  card oracle "da790c72-63e7-4955-9435-d073767f9bb5" as $o { owner = A; zone = graveyard; }
+  card oracle "2efd1c86-41ba-4b86-bf63-e60e3263cb06" as $k { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb { owner = A; zone = graveyard; }
+  card oracle "da790c72-63e7-4955-9435-d073767f9bb5" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $x targeting $card;
+  A choose for $card choice 0 = $k;
+}

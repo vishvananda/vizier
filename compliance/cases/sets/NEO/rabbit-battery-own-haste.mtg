@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NEO.rabbit-battery-own-haste";
+case = "Rabbit Battery attacks on the turn it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Rabbit Battery"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "c739e180-2f14-41ed-8e7e-50b7df985f35" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

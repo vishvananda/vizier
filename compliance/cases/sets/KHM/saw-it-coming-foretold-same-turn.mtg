@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KHM.saw-it-coming-foretold-same-turn";
+case = "A foretold Saw It Coming cannot be cast in the turn in which it was foretold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Saw It Coming"];
+covers = ["702.143a", "702.143c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "90edaf33-d0ab-47e0-8f6a-6fba38286e6e" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $own hold;
+  A cast $card targeting $own;
+}

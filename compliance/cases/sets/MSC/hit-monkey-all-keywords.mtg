@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.MSC.hit-monkey-all-keywords";
+case = "Hit-Monkey survives a Counterspell, attacks at once without tapping and then blocks and destroys a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Hit-Monkey"];
+covers = ["101.2", "702.10b", "702.20b", "702.17b", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = { blue: 2 };
+  card oracle "e27d1993-8d83-449d-8a64-8b66086db995" as $card { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B cast $counter targeting $card;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $flyer];
+}

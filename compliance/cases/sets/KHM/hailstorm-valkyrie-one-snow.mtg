@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KHM.hailstorm-valkyrie-one-snow";
+case = "Hailstorm Valkyrie cannot pay snow mana from a Swamp that is not snow";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Hailstorm Valkyrie"];
+covers = ["107.4h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d42ecab7-f6ce-4e50-97de-7aa1ced64ebe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $snow1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

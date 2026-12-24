@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.FEM.spirit-shield-holds-then-releases";
+case = "The kept Shield lets a Bear survive two damage on the next turn, and untapping the Shield ends the bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Spirit Shield"];
+covers = ["502.3", "611.2b", "602.2b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "db53fad4-03b8-47bb-9459-b1eb6cca961c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l4; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $creature;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = tap;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting $creature;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = untap;
+}

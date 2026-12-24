@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOI.scourge-wolf-three-types-two-wolves";
+case = "With three card types of its own the Wolf has first strike but no double strike, whatever the other graveyard holds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Scourge Wolf"];
+covers = ["702.7b", "604.1", "205.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fd74d0f6-bbe5-47f6-af15-a127489ca7f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd74d0f6-bbe5-47f6-af15-a127489ca7f3" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $g_mem { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g_shock { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bg_forest { owner = B; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bg_mem { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bg_shock { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+}

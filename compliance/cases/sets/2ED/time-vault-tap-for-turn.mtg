@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.2ED.time-vault-tap-for-turn";
+case = "Tapping Time Vault gives its controller an extra turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Time Vault"];
+covers = ["602.2b", "500.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "99d4d99d-cf56-45aa-aa39-a250695612f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

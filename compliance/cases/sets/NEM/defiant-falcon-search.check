@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.damage = 0;
+$card.tapped = true;
+$b_bound.zone = battlefield;
+$a_rider.zone = A.library;
+$a_bear.zone = A.library;
+A.library.identity_epoch = 1;
+$ground.damage = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

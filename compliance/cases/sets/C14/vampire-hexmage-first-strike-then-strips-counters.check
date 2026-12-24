@@ -1,0 +1,8 @@
+legal;
+$card.zone = A.graveyard;
+$blocker.zone = B.graveyard;
+$target.counter["+1/+1"] = absent;
+$target.counter["charge"] = absent;
+$target.power = 1;
+$other.counter["+1/+1"] = 1;
+turn.phase = postcombat_main;

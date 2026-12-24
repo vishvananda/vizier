@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PLC.piracy-charm-pump-and-discard";
+case = "Piracy Charm gives plus two minus one and makes the target player discard exactly one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Piracy Charm"];
+covers = ["700.2", "613.4c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "dffde884-15bc-4985-90e2-a0888ef4cb48" as $k1 { owner = A; zone = hand; }
+  card oracle "dffde884-15bc-4985-90e2-a0888ef4cb48" as $k2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $k1 choosing { mode_group 1 = [mode 2]; target_group 1 = [$crab]; };
+  A cast $k2 choosing { mode_group 1 = [mode 3]; target_group 1 = [B]; };
+  B choose for $k2 choice 0 = $f1;
+}

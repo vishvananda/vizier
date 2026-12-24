@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.TSP.spiketail-drakeling-one-countered-one-paid";
+case = "Spiketail Drakeling flies over Fault Line, then one copy counters an unpaid Shock and another lets a paid Shock resolve";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Spiketail Drakeling"];
+covers = ["702.9b", "118.12a", "701.6a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 4, colorless: 4 };
+  card oracle "989e390d-f86c-4468-a9ad-5970a571dcc7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "989e390d-f86c-4468-a9ad-5970a571dcc7" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $fault choosing { variable x = 2; };
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A activate $card ability printed 2 targeting $s1 hold;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+  B cast $s2 targeting A hold;
+  B pass priority;
+  A activate $second ability printed 2 targeting $s2 hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

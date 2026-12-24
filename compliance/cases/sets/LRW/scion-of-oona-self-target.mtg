@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LRW.scion-of-oona-self-target";
+case = "Scion of Oona itself has no shroud and its controller can target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Scion of Oona"];
+covers = ["702.18a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "b34601d2-2aeb-4649-9d73-d0895611bd69" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $sprite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twid { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $twid targeting $card;
+  A choose for $twid choice 0 = tap;
+}

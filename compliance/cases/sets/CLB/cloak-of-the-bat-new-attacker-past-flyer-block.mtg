@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CLB.cloak-of-the-bat-new-attacker-past-flyer-block";
+case = "A creature cast this turn and equipped with the Cloak has haste and flying, and a flying creature blocks it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Cloak of the Bat"];
+covers = ["702.6a", "702.9b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ecd28e2a-e172-4f4c-8416-b9a0d97ee497" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bear;
+  A activate $card ability printed 2 targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$drake -> $bear];
+}

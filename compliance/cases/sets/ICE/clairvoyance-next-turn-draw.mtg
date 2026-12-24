@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ICE.clairvoyance-next-turn-draw";
+case = "Clairvoyance aimed at the opponent draws one card at the upkeep of the next turn and not before";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Clairvoyance"];
+covers = ["115.1a", "603.7a", "603.7b", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "851333be-d7d5-472a-95cb-0a28da09ce24" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $known { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bdraw; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $mists;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

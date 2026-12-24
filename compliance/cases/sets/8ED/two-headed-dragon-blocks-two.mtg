@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.8ED.two-headed-dragon-blocks-two";
+case = "Two-Headed Dragon blocks two attacking creatures in one combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Two-Headed Dragon"];
+covers = ["509.1a", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a4fa3052-d1ec-4442-a832-15ba36c500ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$m1, $m2] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $m1, $card -> $m2];
+  A assign combat_damage from $card = [$m1: 2, $m2: 2];
+}

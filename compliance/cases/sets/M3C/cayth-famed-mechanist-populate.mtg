@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M3C.cayth-famed-mechanist-populate";
+case = "An opponent's creature does not fabricate, and Cayth taps to populate a Soldier token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Cayth, Famed Mechanist"];
+covers = ["702.123a", "701.36a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d18a014e-16a0-4641-9546-ff3729437eed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $theirs;
+  B pass priority;
+  A cast $alarm;
+  B pass priority;
+  A activate $card ability printed 3 choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = $created_token_1;
+}

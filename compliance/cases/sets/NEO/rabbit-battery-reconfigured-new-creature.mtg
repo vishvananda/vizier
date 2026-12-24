@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEO.rabbit-battery-reconfigured-new-creature";
+case = "Reconfigure attaches to a new creature, which gets +1/+1 and haste, and the Battery stops being a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Rabbit Battery"];
+covers = ["702.151a", "702.10b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "c739e180-2f14-41ed-8e7e-50b7df985f35" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B;
+}

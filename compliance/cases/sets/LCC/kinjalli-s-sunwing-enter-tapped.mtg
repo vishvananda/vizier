@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LCC.kinjalli-s-sunwing-enter-tapped";
+case = "Kinjalli's Sunwing makes the creature of the opponent enter tapped, and not the tokens of its controller or a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Kinjalli's Sunwing"];
+covers = ["614.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "b9243163-b726-432e-830f-86132aa7f34a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+  B play $land;
+  B cast $goblin;
+  B pass priority;
+  A cast $raise;
+}

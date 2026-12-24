@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MMQ.cateran-slaver-recruits";
+case = "The tap ability finds a Mercenary of mana value five, not one of six or another creature, and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Cateran Slaver"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "e7989ef3-d2a5-41c6-944c-f969d850f557" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a2722c6-04a0-4790-be45-dafb7832bb41" as $chosen { owner = A; zone = library; }
+  card oracle "e7989ef3-d2a5-41c6-944c-f969d850f557" as $a0 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = library; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 1;
+}

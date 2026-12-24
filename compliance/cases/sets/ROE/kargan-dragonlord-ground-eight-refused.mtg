@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ROE.kargan-dragonlord-ground-eight-refused";
+case = "A creature without flying cannot block Kargan Dragonlord at level 8";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Kargan Dragonlord"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eb4e6d97-f5df-4290-b193-912f44f43a67" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 8}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [$b -> $card];
+}

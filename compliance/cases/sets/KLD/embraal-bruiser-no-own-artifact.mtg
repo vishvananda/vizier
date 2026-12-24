@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.KLD.embraal-bruiser-no-own-artifact";
+case = "Without an artifact of its controller Embraal Bruiser has no menace, although the opponent has one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Embraal Bruiser"];
+covers = ["604.1", "611.3a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f432998f-7737-4f41-86b5-a4372bc5db2b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f432998f-7737-4f41-86b5-a4372bc5db2b" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $second;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$one -> $card];
+}

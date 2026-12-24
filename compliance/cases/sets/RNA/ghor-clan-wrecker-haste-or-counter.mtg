@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.RNA.ghor-clan-wrecker-haste-or-counter";
+case = "One Wrecker takes haste and attacks past two blockers, the other one enters with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Ghor-Clan Wrecker"];
+covers = ["702.136a", "702.10b", "702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "b113285c-80b2-46dd-874e-201d26979518" as $card { owner = A; zone = hand; }
+  card oracle "b113285c-80b2-46dd-874e-201d26979518" as $second { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 0;
+  A cast $second;
+  A choose for $second choice 0 = 1;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$one -> $card, $two -> $card];
+  A assign combat_damage from $card = [$one: 2, $two: 0];
+}

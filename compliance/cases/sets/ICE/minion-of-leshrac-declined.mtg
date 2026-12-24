@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ICE.minion-of-leshrac-declined";
+case = "When A declines to sacrifice another creature in the upkeep the Minion deals five damage to A and is tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Minion of Leshrac"];
+covers = ["603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "8af3b981-6eda-46b0-a7b8-226bc719d137" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A cancel decision;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.sawblade-scamp-oil-shot";
+case = "Only the noncreature spell gives Sawblade Scamp an oil counter and tapping it with that counter deals one damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Sawblade Scamp"];
+covers = ["603.2", "602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "8cac286c-1a17-4ee1-9858-d7a2f8c09037" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mite { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mite;
+  A cast $shock targeting B;
+  A activate $card ability printed 3;
+}

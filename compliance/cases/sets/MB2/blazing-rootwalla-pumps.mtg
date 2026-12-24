@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MB2.blazing-rootwalla-pumps";
+case = "One activation gives +2/+0 and the attack deals three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Blazing Rootwalla"];
+covers = ["602.2b", "611.2a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "d43f5977-0532-4653-bc57-ce29f9a531c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card] at B;
+}

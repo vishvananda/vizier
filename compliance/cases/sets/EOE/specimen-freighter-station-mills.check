@@ -1,0 +1,16 @@
+legal;
+$card.counter["charge"] = 9;
+$card.card_types = ["Artifact", "Creature"];
+$card.power = 4;
+$card.toughness = 7;
+$card.damage = 1;
+$crew.tapped = true;
+$sprite.zone = B.graveyard;
+$c6.zone = B.graveyard;
+$c5.zone = B.graveyard;
+$c4.zone = B.graveyard;
+$c3.zone = B.graveyard;
+$c2.zone = B.library;
+$c1.zone = B.library;
+B.library.objects = [$c1, $c2];
+B.life = 20;

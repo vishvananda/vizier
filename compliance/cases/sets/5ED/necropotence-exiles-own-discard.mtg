@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.5ED.necropotence-exiles-own-discard";
+case = "A card that the controller discards is exiled from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5ED", "Necropotence"];
+covers = ["603.2", "603.10", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "94a844d2-0574-45a7-b347-e0e329767c42" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $junk; };
+}

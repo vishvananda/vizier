@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ICE.minion-of-tevesh-szat-pump";
+case = "The Minion taps to give a creature plus three minus two, which ends with the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Minion of Tevesh Szat"];
+covers = ["602.2", "613.4c", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "93fbf4a7-4283-4eec-afde-6780149b56df" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $lib { owner = B; zone = library; }
+
+}
+
+actions {
+  A activate $card ability printed 2 targeting $spider;
+  A attack [$spider] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LEG.wall-of-light-blocks-black";
+case = "It blocks a black creature, and the damage of that creature is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Wall of Light"];
+covers = ["702.16e", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d0c05cad-6e14-4726-b7fc-8f2fc7df7267" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$zombie] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $zombie];
+}

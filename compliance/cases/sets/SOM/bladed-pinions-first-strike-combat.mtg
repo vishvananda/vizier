@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOM.bladed-pinions-first-strike-combat";
+case = "The equipped Bears strikes first and kills a flying Drake without taking damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Bladed Pinions"];
+covers = ["702.6a", "702.7b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "c8cdc08a-975b-475f-8e30-85d61f6f3a9b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $a;
+  A attack [$a] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$drake -> $a];
+}

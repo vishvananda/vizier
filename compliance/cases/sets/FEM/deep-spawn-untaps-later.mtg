@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.FEM.deep-spawn-untaps-later";
+case = "Saved from Murder by its shroud, Deep Spawn stays tapped once and untaps at the untap step after that";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Deep Spawn"];
+covers = ["502.3", "611.2a", "702.18a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { blue: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "d1aba343-d85a-4829-bdfe-db31fcb3c320" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c7; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c8; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+
+}
+
+actions {
+  B cast $murder targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 3;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+}

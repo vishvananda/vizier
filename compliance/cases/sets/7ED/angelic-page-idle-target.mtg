@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.7ED.angelic-page-idle-target";
+case = "Angelic Page cannot target a creature that neither attacks nor blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Angelic Page"];
+covers = ["115.1a", "601.2c", "508.1k"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f7f76abc-8656-4e97-9b7f-7f89ca3e6d93" as $page { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A activate $page ability printed 2 targeting $idle hold;
+}

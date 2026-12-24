@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.WWK.bojuka-brigand-allies";
+case = "The Brigand gets one counter for itself and one for another Ally of its controller, and none for a Bear, a declined trigger or the Allies of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Bojuka Brigand"];
+covers = ["603.2", "603.6a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, white: 2, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "a1d82070-3198-4ead-9431-d90661e29741" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $envoy1 { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $envoy2 { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinforce { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A cast $bear;
+  A cast $envoy1;
+  A choose for $card choice 0 = true;
+  A cast $envoy2;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B cast $reinforce;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.7ED.cloudchaser-eagle-enters";
+case = "Cloudchaser Eagle destroys the chosen enchantment when it enters, and Tremor misses the flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Cloudchaser Eagle"];
+covers = ["603.6a", "701.8a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "add18787-2329-4355-a524-66fefda8d06e" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A cast $tremor;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FEM.icatian-moneychanger-enters";
+case = "It enters with three credit counters and deals three damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Icatian Moneychanger"];
+covers = ["614.1c", "603.6a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "9b81aa32-e0f7-493f-92b8-85c2c46aef91" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority; B pass priority;
+}

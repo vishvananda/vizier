@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ARN.elephant-graveyard-saves-armodon";
+case = "Elephant Graveyard regenerates an Elephant that Murder would destroy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Elephant Graveyard"];
+covers = ["701.19a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "8ada7388-fd8b-434c-a17a-bce19cf3e615" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $elephant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $elephant;
+  A cast $murder targeting $elephant;
+}

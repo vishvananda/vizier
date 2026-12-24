@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.IKO.umori-the-collector-opponent-pays-in-full";
+case = "A creature spell of the opponent keeps its full cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Umori, the Collector"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "913383a1-9c0d-40a1-8c5a-b0a8a95c09a6" as $card { owner = A; zone = hand; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Creature;
+  A pass priority;
+  B cast $viper;
+}

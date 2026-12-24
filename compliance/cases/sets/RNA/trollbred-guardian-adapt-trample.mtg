@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.RNA.trollbred-guardian-adapt-trample";
+case = "Adapt 2 puts two counters once, and only your creatures with a +1/+1 counter trample over their blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Trollbred Guardian"];
+covers = ["701.46a", "702.19b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e9c756a5-f4d4-4b84-be60-ad4bc0d1acf9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card, $bear, $giant] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $m1 -> $bear, $m2 -> $giant];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$b1: 2, B: 5];
+  A assign combat_damage from $bear = [$m1: 1, B: 2];
+}

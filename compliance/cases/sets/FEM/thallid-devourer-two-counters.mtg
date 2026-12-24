@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FEM.thallid-devourer-two-counters";
+case = "Two spore counters are not enough for a Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Thallid Devourer"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b7326fd9-7648-4db3-b506-61a7de8a4094" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"spore": 2}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

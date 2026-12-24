@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TDM.devoted-duelist-second-spell";
+case = "The Duelist pings on the second spell of its controller and attacks in the turn it was cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Devoted Duelist"];
+covers = ["702.10b", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 1};
+  mana B = {};
+  card oracle "f7620c46-b3d8-4694-ac7c-a43933c86c22" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $one { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $one;
+  A attack [$card] at B;
+}

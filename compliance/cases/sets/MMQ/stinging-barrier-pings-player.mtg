@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MMQ.stinging-barrier-pings-player";
+case = "Stinging Barrier taps and pays blue mana to deal one damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Stinging Barrier"];
+covers = ["602.2b", "120.3a", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "b56f375f-35b3-4d96-9749-c059c2d29c8b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

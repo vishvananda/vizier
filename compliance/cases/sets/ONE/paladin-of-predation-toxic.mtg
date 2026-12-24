@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.paladin-of-predation-toxic";
+case = "An unblocked Paladin deals six damage and gives six poison counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Paladin of Predation"];
+covers = ["702.164c", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fb5a02ce-6080-47f9-815a-fef3758d753b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

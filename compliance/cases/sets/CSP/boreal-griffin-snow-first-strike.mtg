@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CSP.boreal-griffin-snow-first-strike";
+case = "Boreal Griffin flies over Fault Line and with first strike from snow mana kills a blocking Aven Archer unharmed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Boreal Griffin"];
+covers = ["702.9b", "702.7b", "107.4h", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "862ecb4e-7030-48d5-bbdf-655662059430" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ca9f660b-e07d-4f42-a46e-abd0ca72510c" as $snow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "914ce8f6-5e92-436d-8541-1c72da8577dc" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fault choosing { variable x = 2; };
+  A activate $card ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

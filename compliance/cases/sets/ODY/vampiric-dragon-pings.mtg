@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ODY.vampiric-dragon-pings";
+case = "The Dragon deals one damage to a Bear and kills a Hawk, gets one counter for the Hawk and none for an undamaged creature that dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Vampiric Dragon"];
+covers = ["602.2", "603.10a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "e8941499-2b31-417b-b2d2-10a144826703" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A activate $card ability printed 3 targeting $hawk;
+  A pass priority;
+  B cast $murder targeting $other;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.10E.wall-of-fire-pumps-twice";
+case = "Two red activations give Wall of Fire +2/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Wall of Fire"];
+covers = ["602.2b", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "f38c8b47-e8e0-4d2f-b1da-d8d986805a48" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.4ED.ashnod-s-battle-gear-raise";
+case = "The ability taps the artifact and changes the target by the printed amounts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:4ED", "Ashnod's Battle Gear"];
+covers = ["602.2b", "611.2b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "b5a390fd-2864-4481-84b4-41e8fac91a80" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $creature;
+}

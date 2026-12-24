@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.incorrigible-youths-madness-declined";
+case = "Not cast for its madness cost, the discarded card goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Incorrigible Youths"];
+covers = ["702.35a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9c239027-c5cb-43c6-b4f3-93c269a1d853" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $t ability printed 1 hold choosing { discard = $card; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.3ED.island-fish-jasconius-sacrificed";
+case = "Island Fish Jasconius is sacrificed when its controller has no Island left, although the opponent has one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:3ED", "Island Fish Jasconius"];
+covers = ["603.8", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 2 };
+  card oracle "bb217f12-532f-4833-a27a-99e290aa47d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $woods { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $boom targeting $a1 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

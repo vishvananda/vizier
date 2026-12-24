@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CHK.vine-kami-target-six";
+case = "A Spirit card with mana value six is a legal target for soulshift 6";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Vine Kami"];
+covers = ["702.46a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "e77923b9-7c72-4cc3-96dd-084908593a98" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $six { owner = A; zone = graveyard; }
+  card oracle "e77923b9-7c72-4cc3-96dd-084908593a98" as $seven { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = $six;
+}

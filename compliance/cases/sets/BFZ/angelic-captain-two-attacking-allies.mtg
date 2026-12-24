@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BFZ.angelic-captain-two-attacking-allies";
+case = "The attacking Captain gets +2/+2 for two other attacking Allies, not for itself, a Bear or an Ally at home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Angelic Captain"];
+covers = ["508.1m", "603.2", "608.2h", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ffc56a2e-f3bd-493b-9b7b-5f04fad69382" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $envoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18fe834f-4417-4df8-a49c-98e9bf2f87d2" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $envoy, $guard, $bear] at B;
+}

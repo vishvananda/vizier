@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FEM.spore-flower-ends-with-turn";
+case = "The prevention ends with the turn, so combat damage is dealt in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Spore Flower"];
+covers = ["615.1a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f352ec62-bf09-45f2-b5b7-75931177b15f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"spore": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib { owner = B; zone = library; }
+
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$mine] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$theirs] at A;
+}

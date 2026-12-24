@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONE.sawblade-scamp-haste";
+case = "Sawblade Scamp attacks in the turn it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Sawblade Scamp"];
+covers = ["702.10b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "8cac286c-1a17-4ee1-9858-d7a2f8c09037" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

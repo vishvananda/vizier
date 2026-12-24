@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ICE.illusions-of-grandeur-enters";
+case = "Illusions of Grandeur gives its controller twenty life when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Illusions of Grandeur"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d7c81b3e-8082-4aaf-8979-2717d118234c" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

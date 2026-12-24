@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TSP.stormcloud-djinn-pump-attack";
+case = "Stormcloud Djinn gets +2/+0, deals 1 damage to its controller and hits for 5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Stormcloud Djinn"];
+covers = ["602.2b", "608.2c", "613.4c", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "e0209690-71f1-41f3-860a-a0737edaf1f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$card] at B;
+}

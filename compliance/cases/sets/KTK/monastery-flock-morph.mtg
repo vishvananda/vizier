@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KTK.monastery-flock-morph";
+case = "Cast face down for three and turned face up for one blue, it is a 0/5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Monastery Flock"];
+covers = ["702.37a", "702.37e", "116.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 3};
+  mana B = {};
+  card oracle "fd05f23e-8974-445d-9059-d706a3740d89" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

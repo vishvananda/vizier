@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.IKO.umori-the-collector-companion-discount";
+case = "Umori is paid for as a companion, cast, names creature, and makes a creature spell cheaper";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Umori, the Collector"];
+covers = ["702.139a", "116.2g", "614.12a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 5 };
+  mana B = {};
+  player A { outside_game = [oracle "913383a1-9c0d-40a1-8c5a-b0a8a95c09a6"]; companion = oracle "913383a1-9c0d-40a1-8c5a-b0a8a95c09a6"; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A take special_action;
+  A cast oracle "913383a1-9c0d-40a1-8c5a-b0a8a95c09a6" as $card;
+  A choose for $card choice 0 = Creature;
+  A cast $bear;
+}

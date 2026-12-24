@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DRK.festival-own-upkeep";
+case = "Festival cannot be cast in the upkeep of its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Festival"];
+covers = ["601.3", "307.1"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "8e594801-4a8d-4dcd-b328-7eb3de65cf90" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

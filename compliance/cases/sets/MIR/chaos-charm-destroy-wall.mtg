@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MIR.chaos-charm-destroy-wall";
+case = "Chaos Charm destroys a Wall";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Chaos Charm"];
+covers = ["115.1", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "b81e5dbd-47a5-4994-91b7-e2a50c8e098d" as $k1 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $k1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$wall]; };
+}

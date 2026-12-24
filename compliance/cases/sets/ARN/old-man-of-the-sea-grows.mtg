@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ARN.old-man-of-the-sea-grows";
+case = "Control ends when the power of the taken creature becomes greater than the power of the Old Man";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "Old Man of the Sea"];
+covers = ["611.2b", "613.1b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { green: 1 };
+  card oracle "cce84cf1-5574-43b0-9d75-72e6451403a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $creature;
+  A pass priority;
+  B cast $growth targeting $creature;
+}

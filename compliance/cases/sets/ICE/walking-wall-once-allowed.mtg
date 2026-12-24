@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ICE.walking-wall-once-allowed";
+case = "One activation in the turn changes power and toughness once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Walking Wall"];
+covers = ["602.2b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "909201e5-5599-442a-9e4f-ff61f187e957" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

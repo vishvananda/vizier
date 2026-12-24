@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2ED.rock-hydra-counter-runs-out";
+case = "With one counter only the first of two damage is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Rock Hydra"];
+covers = ["615.1a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1};
+  mana B = { red: 1 };
+  card oracle "aff84707-f5f8-4f53-869e-feec78da8d8d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $card;
+  A pass priority;
+  B cast $shock targeting $card;
+}

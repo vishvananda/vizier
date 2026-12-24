@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.AFC.swiftfoot-boots-haste-own-target";
+case = "A creature that entered this turn attacks with haste, and its controller can target it in spite of hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Swiftfoot Boots"];
+covers = ["301.5", "702.6a", "702.10b", "702.11a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, green: 1 };
+  mana B = {};
+  card oracle "c8b143ad-43ec-4e0d-a440-e348daa31391" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $host { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $host;
+  A activate $card ability printed 2 targeting $host;
+  A cast $growth targeting $host;
+  A attack [$host] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

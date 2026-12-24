@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.4ED.tetravus-flies";
+case = "Tetravus enters with three +1/+1 counters and Tremor deals it no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:4ED", "Tetravus"];
+covers = ["614.1c", "702.9a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6, red: 1 };
+  mana B = {};
+  card oracle "85255c26-4e74-4cf0-91a6-78ddba5abdc6" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $tremor;
+}

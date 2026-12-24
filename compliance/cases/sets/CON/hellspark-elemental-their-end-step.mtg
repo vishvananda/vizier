@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CON.hellspark-elemental-their-end-step";
+case = "It is also sacrificed at the end step of the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Hellspark Elemental"];
+covers = ["603.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a7ba88c6-81e7-4ab7-9c9b-308831e56833" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

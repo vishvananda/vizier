@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ARN.city-in-a-bottle-opponent-land";
+case = "The opponent of the Bottle cannot play a Desert, a name from Arabian Nights";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "City in a Bottle"];
+covers = ["101.2", "601.3", "305.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a83f25e3-4d84-4c9b-ab12-19b8d326e459" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; zone = hand; }
+}
+
+actions {
+  B play $desert;
+}

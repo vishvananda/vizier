@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FEM.elvish-farmer-two-counters";
+case = "Two spore counters are not enough for a Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FEM", "Elvish Farmer"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "91fe1075-e170-4575-ae28-8d692f051637" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"spore": 2}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

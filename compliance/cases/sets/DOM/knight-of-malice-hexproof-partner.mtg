@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DOM.knight-of-malice-hexproof-partner";
+case = "The opponent can cast the same white spell on another creature, which turns the Knight bonus on";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Knight of Malice"];
+covers = ["702.11d", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1 };
+  card oracle "b89d912a-65a0-4bc9-9e1d-ff8317458a72" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3773001a-8868-49ec-a406-298cf72359c2" as $lace { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $lace targeting $bear;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DRK.festival-opponent-main";
+case = "Festival cannot be cast in the main phase of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Festival"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "8e594801-4a8d-4dcd-b328-7eb3de65cf90" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+}

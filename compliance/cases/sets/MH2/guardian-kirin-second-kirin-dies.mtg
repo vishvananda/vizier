@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH2.guardian-kirin-second-kirin-dies";
+case = "When a second Kirin dies, only the surviving Kirin triggers and gets one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Guardian Kirin"];
+covers = ["603.2", "603.10a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e9dbfda3-e162-49f0-b9bf-f8213e27c17d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e9dbfda3-e162-49f0-b9bf-f8213e27c17d" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting $second;
+}

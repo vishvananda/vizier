@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDM.shocking-sharpshooter-blocks-a-flyer";
+case = "The Sharpshooter blocks a flying Hawk with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Shocking Sharpshooter"];
+covers = ["702.17b", "509.1b", "510.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fbb7735f-ec91-4ed4-b735-d94a76e68a80" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$hawk] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $hawk];
+}

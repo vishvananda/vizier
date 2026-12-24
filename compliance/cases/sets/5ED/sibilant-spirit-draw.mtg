@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.5ED.sibilant-spirit-draw";
+case = "Tremor misses the flying Spirit, and when it attacks the defending player draws exactly one card while its controller draws none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5ED", "Sibilant Spirit"];
+covers = ["702.9b", "508.3a", "608.2d", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "9798d307-a44a-4f44-94c7-03e499b94962" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine; }
+}
+
+actions {
+  A cast $tremor;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = true;
+}

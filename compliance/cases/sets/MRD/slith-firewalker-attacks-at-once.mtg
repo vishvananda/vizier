@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MRD.slith-firewalker-attacks-at-once";
+case = "The Firewalker attacks the turn it came and gets one +1/+1 counter for its combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Slith Firewalker"];
+covers = ["702.10b", "510.1b", "603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "ea1af948-686d-4b40-ad4e-cb48a0258269" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

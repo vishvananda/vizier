@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BOK.phantom-wings-tremor-and-return";
+case = "The enchanted creature flies past Tremor, and sacrificing the Aura returns it to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Phantom Wings"];
+covers = ["702.9a", "602.2b", "400.3", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "9da74f0f-143d-4db2-81eb-c7873744a2d0" as $card { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $host { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A cast $tremor;
+  A activate $card ability printed 3;
+}

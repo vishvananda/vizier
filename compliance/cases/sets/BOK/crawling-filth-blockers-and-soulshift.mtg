@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BOK.crawling-filth-blockers-and-soulshift";
+case = "An artifact creature and a black creature block Crawling Filth, it dies and returns a Spirit card with mana value 5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Crawling Filth"];
+covers = ["702.36b", "702.46a", "603.6c", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d76522e0-324f-4ec9-b36e-0fe7448aae69" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "72e9a207-dad9-4c51-8040-e90a36bd35e6" as $r { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da790c72-63e7-4955-9435-d073767f9bb5" as $o { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$m -> $card, $r -> $card];
+  A assign combat_damage from $card = [$m: 1, $r: 1];
+  A choose for $card choice 0 = $o;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

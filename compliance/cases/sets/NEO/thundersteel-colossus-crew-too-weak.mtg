@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEO.thundersteel-colossus-crew-too-weak";
+case = "A creature with power 1 cannot crew 2 alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Thundersteel Colossus"];
+covers = ["702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "9cef3013-6a84-4edd-9a47-e842df2200e3" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $crew { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { sacrifice = $crew; };
+}

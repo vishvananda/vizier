@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSC.abomination-world-ravager-mayhem";
+case = "Discarded this turn, it is cast from the graveyard for its mayhem cost of four and a red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Abomination, World Ravager"];
+covers = ["702.187a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 4};
+  mana B = {};
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0b12c48-7234-40b5-a84c-6901d2b4e5b0" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $card; };
+  A cast $card;
+}

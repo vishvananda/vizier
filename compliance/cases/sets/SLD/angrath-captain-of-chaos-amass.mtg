@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SLD.angrath-captain-of-chaos-amass";
+case = "The minus two ability creates a black Zombie Army and puts two counters on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Angrath, Captain of Chaos"];
+covers = ["701.47a", "606.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "de08f5d4-8868-4d0f-8c0e-d0d3a2105581" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

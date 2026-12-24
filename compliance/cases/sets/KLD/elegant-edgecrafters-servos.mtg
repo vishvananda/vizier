@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KLD.elegant-edgecrafters-servos";
+case = "Declining the counters of fabricate 2 creates two colorless Servo artifact creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Elegant Edgecrafters"];
+covers = ["702.123a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "eeb3d282-97df-4df2-8bea-9432e21b6d62" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

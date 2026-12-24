@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PTK.yellow-scarves-cavalry-rider-blocks";
+case = "A creature with horsemanship can block Yellow Scarves Cavalry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Yellow Scarves Cavalry"];
+covers = ["702.31b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8ff7e8e9-11b4-4a77-a423-70777f00482b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d9180f63-c745-41a1-9f01-273e7ee13176" as $shu { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$shu -> $card];
+}

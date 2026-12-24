@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M3C.cayth-famed-mechanist-fabricate";
+case = "Cayth makes a Servo by fabricate, and a later nontoken creature of its controller fabricates a counter while a noncreature artifact and the Servo token do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Cayth, Famed Mechanist"];
+covers = ["702.123a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, white: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d18a014e-16a0-4641-9546-ff3729437eed" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A cast $bear;
+  A choose for $bear choice 0 = true;
+  A cast $bauble;
+}

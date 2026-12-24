@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MMQ.cateran-enforcer-recruits";
+case = "The tap ability finds a Mercenary of mana value 4 or less, not a bigger Mercenary or another creature, and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Cateran Enforcer"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "a2f3139e-80f6-43fb-bdb7-d45d6eb2a652" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a24f4198-2412-4b73-8e20-4ced3a826301" as $chosen { owner = A; zone = library; }
+  card oracle "7a2722c6-04a0-4790-be45-dafb7832bb41" as $a0 { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = library; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 1;
+}

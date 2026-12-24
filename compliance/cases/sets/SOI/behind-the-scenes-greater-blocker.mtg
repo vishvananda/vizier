@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOI.behind-the-scenes-greater-blocker";
+case = "A power 2 creature cannot block a power 1 attacker that has skulk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Behind the Scenes"];
+covers = ["509.1b", "702.118b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e84837bd-4f94-43e1-876e-d82cae6ee247" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$crab] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $crab];
+}

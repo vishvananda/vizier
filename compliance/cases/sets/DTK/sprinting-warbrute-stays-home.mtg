@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DTK.sprinting-warbrute-stays-home";
+case = "A Warbrute that is able to attack must attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Sprinting Warbrute"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e680f3e9-5c76-41e6-a4a5-662ee05ac3af" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+}

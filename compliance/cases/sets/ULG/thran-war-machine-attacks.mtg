@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ULG.thran-war-machine-attacks";
+case = "Thran War Machine attacks as it must";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Thran War Machine"];
+covers = ["508.1d", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b3b8fe34-4f69-4555-bcac-04563d02c99f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HOU.granitic-titan-cycling";
+case = "Cycling the Titan costs two mana, discards it and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Granitic Titan"];
+covers = ["702.29a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d398868b-7574-40d5-8915-6393ee489067" as $card { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

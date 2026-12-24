@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DMU.shivan-devastator-hasty-attack";
+case = "Shivan Devastator cast with X 3 enters with three counters and attacks in the air at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Shivan Devastator"];
+covers = ["107.3m", "702.9b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

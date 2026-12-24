@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HML.clockwork-swarm-refill-their-upkeep";
+case = "The refill cannot be activated in the upkeep of the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Clockwork Swarm"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "a6091c3e-b227-4e84-b75d-69512a0bddfb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+0": 1}; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 4 choosing { variable x = 2; };
+}

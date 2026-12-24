@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SLD.teyo-the-shieldmage-opponent-targets-you";
+case = "Teyo gives its controller hexproof, so the opponent cannot target that player with Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Teyo, the Shieldmage"];
+covers = ["702.11c", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock choosing { target_group 1 = [A]; };
+}

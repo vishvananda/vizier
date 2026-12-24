@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SLD.samut-tyrant-smasher-own-samut-new-attacker";
+case = "The same creature attacks at once when its own controller has Samut";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Samut, Tyrant Smasher"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 1 };
+  card oracle "80405d7a-f533-44bd-ac85-890476cf2b78" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $x;
+  B attack [$x] at A;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SLD.samut-tyrant-smasher-new-attacker";
+case = "Creatures of the Samut player have haste and attack on the turn they are cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Samut, Tyrant Smasher"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "80405d7a-f533-44bd-ac85-890476cf2b78" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A attack [$bear] at B;
+}

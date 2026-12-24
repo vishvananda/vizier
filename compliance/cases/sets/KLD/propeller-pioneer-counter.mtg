@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KLD.propeller-pioneer-counter";
+case = "Fabricate 1 puts one +1/+1 counter on the Pioneer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Propeller Pioneer"];
+covers = ["702.123a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d17a9750-a89f-4ad1-9c15-7ccffc554ee5" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

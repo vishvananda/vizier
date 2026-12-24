@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ARN.city-in-a-bottle-opponent-spell";
+case = "The opponent of the Bottle cannot cast Flying Men, a name from Arabian Nights";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARN", "City in a Bottle"];
+covers = ["101.2", "601.3", "305.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1 };
+  card oracle "a83f25e3-4d84-4c9b-ab12-19b8d326e459" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5666c68-059d-4e32-9b04-548b3058430d" as $men { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $memnite;
+  B cast $men;
+}

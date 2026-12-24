@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.RAV.benevolent-ancestor-only-the-target";
+case = "Damage to a player who was not chosen is not prevented and leaves the shield whole";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Benevolent Ancestor"];
+covers = ["615.7", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "ee414d20-b18e-4bed-97fc-3c7535089ec1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $steel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $steel;
+  A pass priority;
+  B cast $first targeting A;
+  A pass priority;
+  B cast $second targeting $steel;
+}

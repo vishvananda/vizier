@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLU.helium-squirter-graft";
+case = "Graft enters with three counters, may move one to an entering creature, and the ability gives a countered creature flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Helium Squirter"];
+covers = ["702.58a", "122.1", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "a65ba9bd-1bc6-41c1-a2a4-04b97a5e9541" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $m1;
+  A choose for $card choice 0 = true;
+  A cast $m2;
+  A choose for $card choice 0 = false;
+  A activate $card ability printed 2 targeting $m1;
+  A cast $tremor;
+}

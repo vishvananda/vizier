@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ICE.illusions-of-grandeur-bounced";
+case = "Its controller loses twenty life when Illusions of Grandeur is returned to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Illusions of Grandeur"];
+covers = ["603.6c", "603.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  player A { life = 30; }
+  card oracle "d7c81b3e-8082-4aaf-8979-2717d118234c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $boom targeting $card;
+}

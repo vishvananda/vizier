@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TSP.aspect-of-mongoose-destroyed";
+case = "The destroyed Aura returns to the hand of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Aspect of Mongoose"];
+covers = ["603.6c", "603.10a", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "dcc55415-216e-4e18-83d6-43f301359f84" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $demystify { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A pass priority;
+  B cast $demystify targeting $card;
+}

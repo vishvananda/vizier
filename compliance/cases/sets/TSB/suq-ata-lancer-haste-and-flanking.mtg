@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TSB.suq-ata-lancer-haste-and-flanking";
+case = "A Lancer attacks on the turn it is cast and flanking shrinks a blocker without flanking but not one with flanking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Suq'Ata Lancer"];
+covers = ["702.10b", "702.25a", "509.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f348b326-8a73-4df9-8faf-e271a36ce373" as $card { owner = A; zone = hand; }
+  card oracle "f348b326-8a73-4df9-8faf-e271a36ce373" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $s { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0edf5bac-36a9-4f35-afd1-73f7e1aab51b" as $h { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$s -> $card, $h -> $old];
+}
