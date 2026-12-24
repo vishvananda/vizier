@@ -406,6 +406,7 @@ mod tests {
                 .map(|slot| ObjectId::from_parts(slot, 1))
                 .collect(),
             library_owner: None,
+            search: false,
             policy: vizier_rules::LibrarySelectionPolicy {
                 require_count: true,
                 ordered: false,

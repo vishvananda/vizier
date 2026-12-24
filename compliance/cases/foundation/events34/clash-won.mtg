@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.events34.clash_won";
+case = "Sylvan Echoes triggers when its controller wins a clash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-clash", "persistence:events34-clash-won"];
+covers = ["603.2", "701.30a", "701.30d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 1 };
+  card oracle "6d19e2bb-2e5f-4e55-bb86-de01ea35263d" as $echoes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "398d57bb-4653-4652-aa42-7cea4317be0a" as $lash { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "8c612741-2b30-43b3-bd3f-7df19662d298" as $mine;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs;
+  }
+}
+
+actions {
+  A cast $lash hold choosing { target_group 1 = [$bears]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $lash choice 0 = [];
+  B choose for $lash choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A choose for $echoes choice 0 = true;
+}

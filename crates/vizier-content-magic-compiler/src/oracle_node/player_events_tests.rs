@@ -126,8 +126,8 @@ fn near_misses_stay_refused() {
         "Whenever an opponent plays a nonbasic land, you gain 1 life.",
         // Two observers would need one tally.
         "Whenever you play a card, draw a card. This ability triggers only once each turn.",
-        // No single commit point records a search.
-        "Whenever an opponent searches their library, you gain 1 life.",
+        // No commit point records a forage.
+        "Whenever you forage, you gain 1 life.",
     ] {
         let rows = audit("Enchantment", text);
         assert!(!rows[0].admitted(), "{text}");

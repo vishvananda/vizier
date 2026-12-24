@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events34.search_finds_nothing";
+case = "A search that finds no card is still a search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-search", "persistence:events34-search-finds-nothing"];
+covers = ["603.2", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "08b13e1f-27ca-40a8-b5ed-88ac933d24bf" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8539f295-5d58-4436-a73a-b9277c4c7795" as $growth { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = library; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn { owner = B; zone = library; }
+}
+
+actions {
+  A cast $growth;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -304,6 +304,7 @@ pub(super) fn apply_answer(
         evaluation.requests.pop_front();
         return Ok(plan);
     }
+    let bottomed = u64::try_from(bottom.len()).unwrap_or(u64::MAX);
     let mut after = bottom;
     after.extend_from_slice(&before[..before.len() - inspected.len()]);
     after.extend(ordered_top.iter().rev().copied());
@@ -313,8 +314,18 @@ pub(super) fn apply_answer(
         .ok_or(EngineFault::ProgramEvaluation)?;
     let scried = scried(engine, request.player, inspected.len());
     evaluation.requests.pop_front();
+    let mut performed = vec![scried];
+    if bottomed > 0 {
+        performed.push(MagicEventKind::KeywordActionPerformed {
+            game: engine.state.active_game_id(),
+            player: request.player,
+            action: PerformedKeywordAction::BottomWhileScry,
+            amount: bottomed,
+            object: None,
+        });
+    }
     Ok(BoundaryPlan {
-        after: vec![scried],
+        after: performed,
         before: vec![MagicEventKind::RegionReordered(RegionReorderEvent {
             game: engine.state.active_game_id(),
             region: region_id,
@@ -334,6 +345,7 @@ fn scried(engine: &MagicEngine, player: PlayerId, looked: usize) -> MagicEventKi
         player,
         action: PerformedKeywordAction::Scry,
         amount: u64::try_from(looked).unwrap_or(u64::MAX),
+        object: None,
     }
 }
 

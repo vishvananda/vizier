@@ -26,7 +26,7 @@ use crate::state::{
     CardSubstrate, CommittedEvent, DesignationState, EXERTED_DESIGNATION, GameInt,
     MONARCH_DESIGNATION, MagicEventKind, MagicState, ObjectReference, ObjectRole, ObjectState,
     PerformedKeywordAction, PlayerParticipation, RegionId, Representation, RulesSource,
-    StackChoices, TypedValue, ZoneKind,
+    SOLVED_DESIGNATION, StackChoices, TypedValue, ZoneKind,
 };
 
 /// One action of one player that the committed event completes.
@@ -78,12 +78,23 @@ pub(super) fn collect(
     }
     let mut performed = performed(state, pack, &event.kind);
     performed.retain(|action| pack.watches_player_action(action.action));
-    if performed.is_empty() {
+    let solved =
+        solved_case(&event.kind).filter(|_| pack.watches_player_action(PlayerAction::SolveCase));
+    if performed.is_empty() && solved.is_none() {
         return Ok(());
     }
     let query = queries
         .for_flow(state, state.active_flow_address())
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    // The player who solves a Case is the one who controls it now, after
+    // every control effect (rules 109.4 and 719.3).
+    if let Some(case) = solved {
+        let player = query.controller(case).ok_or(EngineFault::TriggerPlayer)?;
+        performed.push(Performed {
+            object: Some(case),
+            ..Performed::new(player, PlayerAction::SolveCase)
+        });
+    }
     // Test each crime at most once, and only when an ability waits for one.
     let mut crimes: SmallVec<[Option<bool>; 2]> = smallvec::smallvec![None; performed.len()];
     let battlefield = query.location(ZoneKind::Battlefield, None);
@@ -192,6 +203,7 @@ fn performed(
             player,
             action,
             amount,
+            object,
             ..
         } => {
             let count = i64::try_from(*amount).ok();
@@ -200,8 +212,22 @@ fn performed(
                 PerformedKeywordAction::Proliferate => (PlayerAction::Proliferate, None),
                 PerformedKeywordAction::RingTempts => (PlayerAction::RingTempts, None),
                 PerformedKeywordAction::RollDie => (PlayerAction::RollDie, count),
+                PerformedKeywordAction::SearchLibrary => (PlayerAction::SearchLibrary, None),
+                PerformedKeywordAction::ManifestDread => (PlayerAction::ManifestDread, None),
+                PerformedKeywordAction::Clash => (PlayerAction::Clash, None),
+                PerformedKeywordAction::WinClash => (PlayerAction::WinClash, None),
+                PerformedKeywordAction::PayCumulativeUpkeep => {
+                    (PlayerAction::PayCumulativeUpkeep, None)
+                }
+                PerformedKeywordAction::DeclineCumulativeUpkeep => {
+                    (PlayerAction::DeclineCumulativeUpkeep, None)
+                }
+                PerformedKeywordAction::BottomWhileScry => {
+                    (PlayerAction::BottomWhileScrying, count)
+                }
             };
             performed.push(Performed {
+                object: *object,
                 amount,
                 ..Performed::new(*player, action)
             });
@@ -314,6 +340,7 @@ fn performed(
                 });
             }
             performed.extend(targeted_announcement(object));
+            performed.extend(modal_announcement(object));
         }
         // A spell that was already a spell is not cast again.
         MagicEventKind::ZoneChanged(batch) => {
@@ -327,25 +354,27 @@ fn performed(
                         ..Performed::new(player, PlayerAction::Expend)
                     },
                 ));
-                performed.extend(
-                    transition
-                        .successors
-                        .iter()
-                        .filter(|row| matches!(row.object.role, ObjectRole::Spell(_)))
-                        .filter_map(|row| targeted_announcement(&row.object)),
-                );
+                for row in &transition.successors {
+                    if matches!(row.object.role, ObjectRole::Spell(_)) {
+                        performed.extend(targeted_announcement(&row.object));
+                        performed.extend(modal_announcement(&row.object));
+                    }
+                }
             }
         }
-        // A triggered ability takes its first targets as it is put on the
-        // stack. A later change of targets is no new crime.
-        MagicEventKind::StackChoicesChanged { object, before, .. }
-            if before.target_groups.is_empty() =>
-        {
+        // A triggered ability takes its modes and first targets as it is put
+        // on the stack. A later change of targets is no new crime.
+        MagicEventKind::StackChoicesChanged { object, before, .. } => {
             if let Some(object) = state.objects().get(*object)
                 && let ObjectRole::StackAbility(ability) = &object.role
                 && super::trigger_placement::takes_targets_after_placement(pack, ability)
             {
-                performed.extend(targeted_announcement(object));
+                if before.target_groups.is_empty() {
+                    performed.extend(targeted_announcement(object));
+                }
+                if before.modes.is_empty() {
+                    performed.extend(modal_announcement(object));
+                }
             }
         }
         _ => {}
@@ -410,6 +439,35 @@ fn targeted_announcement(object: &ObjectState) -> Option<Performed> {
     })
 }
 
+/// A player faces a dilemma as they choose one or more modes of a spell or
+/// ability. A copy chooses none.
+fn modal_announcement(object: &ObjectState) -> Option<Performed> {
+    let (player, choices): (PlayerId, &StackChoices) = super::crime_audit::announced(object)?;
+    (!choices.modes.is_empty()).then(|| Performed::new(player, PlayerAction::FaceDilemma))
+}
+
+/// The Case that the event solved. A Case is solved once.
+fn solved_case(kind: &MagicEventKind) -> Option<ObjectId> {
+    let MagicEventKind::ObjectDesignationsChanged {
+        object,
+        before,
+        after,
+    } = kind
+    else {
+        return None;
+    };
+    newly_solved(before, after).then_some(*object)
+}
+
+fn newly_solved(before: &[DesignationState], after: &[DesignationState]) -> bool {
+    let solved = |records: &[DesignationState]| {
+        records.iter().any(|record| {
+            record.kind == SOLVED_DESIGNATION && record.value == TypedValue::Bool(true)
+        })
+    };
+    !solved(before) && solved(after)
+}
+
 fn commits_crime(query: RulesQuery<'_>, stack: ObjectId) -> Result<bool, EngineFault> {
     let object = query.object(stack).ok_or(EngineFault::StackObject)?;
     let (player, choices) =
@@ -434,7 +492,13 @@ fn matches(
     // "One or more tokens": one trigger for the tokens of one change.
     let grouped = trigger.subject == TriggerSubject::SimultaneousMatching
         && performed.action == PlayerAction::CreateToken;
-    if trigger.subject != TriggerSubject::Any && !grouped
+    // "This enchantment's cumulative upkeep": the act names its permanent.
+    let about_source = trigger.subject == TriggerSubject::Source
+        && matches!(
+            performed.action,
+            PlayerAction::PayCumulativeUpkeep | PlayerAction::DeclineCumulativeUpkeep
+        );
+    if trigger.subject != TriggerSubject::Any && !grouped && !about_source
         || trigger.step.is_some()
         || trigger.from_zone.is_some()
         || trigger.to_zone.is_some()
@@ -462,7 +526,16 @@ fn matches(
                     | PlayerAction::BecomeMonarch
                     | PlayerAction::LoseGame
                     | PlayerAction::WinCoinFlip
-                    | PlayerAction::LoseCoinFlip,
+                    | PlayerAction::LoseCoinFlip
+                    | PlayerAction::SearchLibrary
+                    | PlayerAction::FaceDilemma
+                    | PlayerAction::ManifestDread
+                    | PlayerAction::Clash
+                    | PlayerAction::WinClash
+                    | PlayerAction::SolveCase
+                    | PlayerAction::PayCumulativeUpkeep
+                    | PlayerAction::DeclineCumulativeUpkeep
+                    | PlayerAction::BottomWhileScrying,
                 None | Some(TriggerObservationCondition::OnlyOnceEachTurn)
             ) | (
                 PlayerAction::Expend,
@@ -499,6 +572,9 @@ fn matches(
         let before = super::player_facts::expended(query, performed.player);
         let amount = i64::from(amount);
         return Ok(before < amount && amount <= before.saturating_add(performed.spent));
+    }
+    if about_source && performed.object != Some(source) {
+        return Ok(false);
     }
     match (trigger.object_filter.as_ref(), performed.object) {
         (None, _) => Ok(true),

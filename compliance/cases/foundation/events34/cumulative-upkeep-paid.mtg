@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.events34.cumulative_upkeep_paid";
+case = "Hibernation's End searches after its cumulative upkeep is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-cumulative", "persistence:events34-cumulative-upkeep-paid"];
+covers = ["603.2", "701.23a", "702.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cf032b80-00d5-42fc-9e1a-16072b5fed55" as $end { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $tap { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_two;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_one;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_two;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_one;
+  }
+}
+
+actions {
+  A attack [] at B;
+  checkpoint;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A choose for $end choice 0 = true;
+  A choose for $end choice 0 = [$elf];
+}

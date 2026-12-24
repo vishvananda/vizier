@@ -64,11 +64,13 @@ fn encode_standard_event(value: &MagicEventKind) -> wire::magic_event_kind::Kind
             player,
             action,
             amount,
+            object,
         } => Kind::KeywordActionPerformed(wire::KeywordActionPerformed {
             game: Some(super::encode_game_id(*game)),
             player: Some(super::encode_player(*player)),
             action: u32::from(action.tag()),
             amount: *amount,
+            object: object.map(super::encode_object_id),
         }),
         MagicEventKind::Surveilled {
             game,

@@ -697,6 +697,14 @@ impl MagicEngine {
         let Some(payment) = definition.resolution_payment.as_ref() else {
             return faulted(EngineFault::AbilityDefinition);
         };
+        context
+            .payment_change
+            .extend(super::cumulative_upkeep_act::performed(
+                self,
+                &ability,
+                &definition,
+                outcome,
+            ));
         if let Some(event) = resolve_or_fault!(super::resolution_reflexive_payment::consequence(
             self,
             &ability,

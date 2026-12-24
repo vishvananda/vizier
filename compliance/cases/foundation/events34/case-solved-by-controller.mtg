@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.events34.case_solved_by_controller";
+case = "A Case under another player's control is solved by that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-case", "persistence:events34-case-controller"];
+covers = ["109.4", "603.3a", "719.3a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { blue: 6 };
+  card oracle "955504bc-050a-42a2-b2e4-ab213183b2be" as $case { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8c612741-2b30-43b3-bd3f-7df19662d298" as $owners { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8c612741-2b30-43b3-bd3f-7df19662d298" as $takers { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d599a38c-7719-443e-bb59-55bd43a8fee6" as $confiscate { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "6d19e2bb-2e5f-4e55-bb86-de01ea35263d" as $ownersprize;
+  }
+  zone B.library bottom_to_top {
+    card oracle "6d19e2bb-2e5f-4e55-bb86-de01ea35263d" as $takersprize;
+  }
+}
+
+actions {
+  B cast $confiscate targeting $case;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $takers choice 0 = $takersprize;
+}

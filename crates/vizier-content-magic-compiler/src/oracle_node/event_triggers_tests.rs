@@ -373,8 +373,8 @@ fn an_exert_is_a_player_action_on_a_creature() {
 #[test]
 fn actions_without_one_committed_record_stay_refused() {
     for text in [
-        "Whenever you clash and you win, draw a card.",
-        "Whenever an opponent searches their library, draw a card.",
+        "Whenever you forage, draw a card.",
+        "Whenever you investigate, draw a card.",
         "Whenever you give a gift, draw a card.",
         "Whenever a player mills a nonland card, you gain 1 life.",
     ] {

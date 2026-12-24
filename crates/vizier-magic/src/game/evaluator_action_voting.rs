@@ -114,6 +114,7 @@ fn evaluate_object_selection(
             },
             by_chance,
             test,
+            search: false,
         },
     ));
     Ok(())
@@ -128,7 +129,17 @@ fn evaluate_zone_search(
     item_bound: u16,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
-    let [player, shown, count, required, ordered, owner, library, include] = inputs else {
+    let [
+        player,
+        shown,
+        count,
+        required,
+        ordered,
+        owner,
+        library,
+        include,
+    ] = inputs
+    else {
         return Err(EvaluationError::UnsupportedAction(
             ActionKind::BindLibrarySelection,
         ));
@@ -150,6 +161,7 @@ fn evaluate_zone_search(
             },
             by_chance: false,
             test: None,
+            search: bool_value(registers, include.index)?,
         },
     ));
     Ok(())

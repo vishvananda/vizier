@@ -170,6 +170,15 @@ pub(super) fn unobserved_act(event: ir::PlayerEvent) -> &'static str {
             "observer of entries for the player who controls them"
         }
         ir::PlayerEvent::GainsLife
+        | ir::PlayerEvent::SearchesLibrary
+        | ir::PlayerEvent::Clashes
+        | ir::PlayerEvent::WinsClash
+        | ir::PlayerEvent::SolvesCase
+        | ir::PlayerEvent::PaysCumulativeUpkeep
+        | ir::PlayerEvent::DeclinesCumulativeUpkeep
+        | ir::PlayerEvent::ManifestsDread
+        | ir::PlayerEvent::FacesDilemma
+        | ir::PlayerEvent::BottomsWhileScrying
         | ir::PlayerEvent::LosesLife
         | ir::PlayerEvent::RollsDice
         | ir::PlayerEvent::RollsADie
@@ -194,7 +203,6 @@ pub(super) fn unobserved_act(event: ir::PlayerEvent) -> &'static str {
             "this player relation or object at the observer of the act"
         }
         ir::PlayerEvent::Investigates
-        | ir::PlayerEvent::SearchesLibrary
         | ir::PlayerEvent::LosesGame
         | ir::PlayerEvent::UnlocksDoor
         | ir::PlayerEvent::FullyUnlocksRoom
@@ -204,11 +212,8 @@ pub(super) fn unobserved_act(event: ir::PlayerEvent) -> &'static str {
         | ir::PlayerEvent::RingTempts
         | ir::PlayerEvent::Seeks
         | ir::PlayerEvent::Discovers
-        | ir::PlayerEvent::Clashes
-        | ir::PlayerEvent::WinsClash
         | ir::PlayerEvent::CollectsEvidence
         | ir::PlayerEvent::ChoosesRingBearer
-        | ir::PlayerEvent::SolvesCase
         | ir::PlayerEvent::SelectsTargetsAtRandom
         | ir::PlayerEvent::SelectsModeAtRandom
         | ir::PlayerEvent::Forages
@@ -217,12 +222,7 @@ pub(super) fn unobserved_act(event: ir::PlayerEvent) -> &'static str {
         | ir::PlayerEvent::GivesGift
         | ir::PlayerEvent::TurnsFaceUp
         | ir::PlayerEvent::SacrificesForEmerge
-        | ir::PlayerEvent::PaysCumulativeUpkeep
-        | ir::PlayerEvent::DeclinesCumulativeUpkeep
-        | ir::PlayerEvent::ManifestsDread
-        | ir::PlayerEvent::FacesDilemma
         | ir::PlayerEvent::DiscardsAtRandom
-        | ir::PlayerEvent::BottomsWhileScrying
         | ir::PlayerEvent::UntapsDuringUntapStep
         | ir::PlayerEvent::Guesses
         | ir::PlayerEvent::GroupsIntoPiles

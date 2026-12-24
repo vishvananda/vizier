@@ -295,6 +295,7 @@ fn selection(
         library_owner: None,
         by_chance: false,
         test: None,
+        search: false,
         policy: vizier_rules::LibrarySelectionPolicy {
             require_count: true,
             ordered: false,

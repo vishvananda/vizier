@@ -7,9 +7,10 @@ use vizier_engine::work::spend as spend_slice;
 mod validation;
 
 use super::{
-    EvaluationError, EvaluationState, Operation, Program, ProgramEffect, RegisterFile, Ruleset,
-    RuntimeQueries, RuntimeValue, ValueType, effect_group::Group, has_invalid_register,
-    object_set_value, operation, player_set_value, require, target_set_value, work,
+    CoreActionEffect, EvaluationError, EvaluationState, Operation, Program, ProgramEffect,
+    RegisterFile, Ruleset, RuntimeQueries, RuntimeValue, ValueType, effect_group::Group,
+    has_invalid_register, object_set_value, operation, player_set_value, require, target_set_value,
+    work,
 };
 
 #[derive(Debug, Clone, Copy)]
@@ -634,6 +635,7 @@ impl Continuation {
         let stop = result.inspect_err(|_| {
             self.failed = true;
         })?;
+        self.mark_library_search(program, &mut effects);
         let complete = self.cursor.complete;
         let fizzled = complete
             && !self.state.validated_targets.is_empty()
@@ -648,6 +650,28 @@ impl Continuation {
             fizzled,
             stop,
         })
+    }
+
+    /// Say whether the selection that the cursor ran last is a search (rule
+    /// 701.23). A search of several zones says it itself.
+    fn mark_library_search(&self, program: &Program, effects: &mut [ProgramEffect]) {
+        if let [
+            ProgramEffect::CoreAction(CoreActionEffect::ObjectSelection {
+                library_owner: Some(_),
+                search,
+                ..
+            }),
+        ] = effects
+            && let Some(Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::BindLibrarySelection,
+                inputs,
+                ..
+            }) = self.previous_instruction(program)
+            && inputs.len() != 8
+            && let Some(candidates) = inputs.get(1)
+        {
+            *search = vizier_rules::library_sight::reads_whole_library(program, *candidates);
+        }
     }
 
     #[cfg(test)]

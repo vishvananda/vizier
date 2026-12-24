@@ -307,13 +307,18 @@ message Surveilled {
 }
 
 // A completed keyword action with no other record. action: 1 scry,
-// 2 proliferate. Other values are refused.
+// 2 proliferate, 3 roll a die, 4 the Ring tempts, 5 search a library,
+// 6 manifest dread, 7 clash, 8 win a clash, 9 pay a cumulative upkeep,
+// 10 decline a cumulative upkeep, 11 bottom cards while scrying. Other
+// values are refused.
 message KeywordActionPerformed {
   GameInstanceId game = 1;
   vizier.core.v1.PlayerId player = 2;
   uint32 action = 3;
   // The result of a roll, or the number of cards that a scry looked at.
   uint64 amount = 4;
+  // The permanent that the action is about.
+  optional vizier.core.v1.ObjectId object = 5;
 }
 
 message EvidenceCollected {

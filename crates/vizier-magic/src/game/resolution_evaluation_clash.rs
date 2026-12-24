@@ -8,7 +8,8 @@ use crate::game::in_flight::{
 use crate::game::{EngineFault, MagicEngine, ObjectGroupChoiceKind};
 use crate::state::{
     CauseRef, ClashCard, ClashInstruction, EvaluationRequest, EvaluationValue, MagicEventKind,
-    ObjectReference, ProgramEvaluation, RegionReorderEvent, RulesSource, ZoneKind,
+    ObjectReference, PerformedKeywordAction, ProgramEvaluation, RegionReorderEvent, RulesSource,
+    ZoneKind,
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{CLASH_WIN_CAPTURE, wins_clash};
@@ -301,6 +302,7 @@ pub(super) fn step(
             ));
         } else {
             place(view, &request, &mut plan)?;
+            performed(view, &request, &mut plan)?;
             evaluation.requests.pop_front();
             if request.repeat_process
                 && evaluation
@@ -448,6 +450,39 @@ fn place(
                     .checked_add(1)
                     .ok_or(EngineFault::ProgramEvaluation)?,
             }));
+    }
+    Ok(())
+}
+
+/// Both players of a clash have clashed when the revealed cards are placed,
+/// and at most one of them won it (rules 701.30a, 701.30d).
+fn performed(
+    view: &MagicEngine,
+    request: &ClashInstruction,
+    plan: &mut BoundaryPlan,
+) -> Result<(), EngineFault> {
+    let opponent = request.opponent.ok_or(EngineFault::InvalidInFlightCursor)?;
+    let mana = |player| {
+        request
+            .cards
+            .iter()
+            .find(|card| card.player == player)
+            .map(|card| card.mana_value)
+    };
+    for (player, other) in [
+        (request.controller, opponent),
+        (opponent, request.controller),
+    ] {
+        let won = wins_clash(mana(player), mana(other)).then_some(PerformedKeywordAction::WinClash);
+        for action in std::iter::once(PerformedKeywordAction::Clash).chain(won) {
+            plan.after.push(MagicEventKind::KeywordActionPerformed {
+                game: view.state.active_game_id(),
+                player,
+                action,
+                amount: 0,
+                object: None,
+            });
+        }
     }
     Ok(())
 }

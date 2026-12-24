@@ -25,6 +25,7 @@ pub(super) fn encode(request: &ObjectSelectionInstruction) -> private::evaluatio
             .filter(|owner| *owner != request.player)
             .map(encode_player),
         by_chance: request.by_chance,
+        search: request.search,
         set_test: request.test.as_ref().map_or(0, |test| {
             u32::try_from(code(test).code().unsigned_abs()).unwrap_or(u32::MAX)
         }),
@@ -125,6 +126,9 @@ pub(super) fn decode(
     if request.by_chance && (library_owner.is_some() || !request.require_count || request.ordered) {
         return Err(super::super::invalid());
     }
+    if request.search && library_owner.is_none() {
+        return Err(super::super::invalid());
+    }
     Ok(EvaluationRequest::ObjectSelection(
         ObjectSelectionInstruction {
             player,
@@ -140,6 +144,7 @@ pub(super) fn decode(
                 ordered: request.ordered,
             },
             by_chance: request.by_chance,
+            search: request.search,
             test: decode_test(request.set_test, request.set_bound, request.set_groups)?,
         },
     ))

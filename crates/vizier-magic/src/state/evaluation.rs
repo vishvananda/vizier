@@ -672,6 +672,8 @@ pub struct ObjectSelectionInstruction {
     pub by_chance: bool,
     /// What the whole answer meets.
     pub test: Option<super::SelectionTest>,
+    /// The selection searches its library (rule 701.23).
+    pub search: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

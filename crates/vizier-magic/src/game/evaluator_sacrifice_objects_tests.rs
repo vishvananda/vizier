@@ -71,6 +71,7 @@ fn filtered_selection_preserves_candidates() {
                 library_owner: None,
                 by_chance: false,
                 test: None,
+                search: false,
                 policy: vizier_rules::LibrarySelectionPolicy {
                     require_count: true,
                     ordered: false

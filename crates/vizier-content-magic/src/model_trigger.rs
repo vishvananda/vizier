@@ -159,6 +159,29 @@ pub enum PlayerAction {
     WinCoinFlip,
     /// One coin flip that its caller lost (rule 705.2).
     LoseCoinFlip,
+    /// One search by a player of their own library (CR 701.23).
+    SearchLibrary,
+    /// A player chose the modes of a spell or ability that they put on the
+    /// stack: they faced a dilemma.
+    FaceDilemma,
+    /// CR 701.62.
+    ManifestDread,
+    /// One clash of one of its two players (CR 701.30).
+    Clash,
+    /// A player won a clash (CR 701.30d).
+    WinClash,
+    /// A Case that the player controls became solved, which is the event
+    /// object (CR 719.3).
+    SolveCase,
+    /// A player paid the cumulative upkeep of a permanent, which is the event
+    /// object (CR 702.24).
+    PayCumulativeUpkeep,
+    /// A player did not pay the cumulative upkeep of a permanent, which is
+    /// the event object (CR 702.24).
+    DeclineCumulativeUpkeep,
+    /// A player put one or more cards on the bottom of their library while
+    /// scrying (CR 701.22).
+    BottomWhileScrying,
 }
 
 impl PlayerAction {
@@ -167,7 +190,11 @@ impl PlayerAction {
     #[must_use]
     pub const fn has_amount(self) -> bool {
         match self {
-            Self::Scry | Self::Surveil | Self::GetEnergy | Self::RollDie => true,
+            Self::Scry
+            | Self::Surveil
+            | Self::GetEnergy
+            | Self::RollDie
+            | Self::BottomWhileScrying => true,
             Self::Proliferate
             | Self::Exert
             | Self::CommitCrime
@@ -181,7 +208,15 @@ impl PlayerAction {
             | Self::BecomeMonarch
             | Self::LoseGame
             | Self::WinCoinFlip
-            | Self::LoseCoinFlip => false,
+            | Self::LoseCoinFlip
+            | Self::SearchLibrary
+            | Self::FaceDilemma
+            | Self::ManifestDread
+            | Self::Clash
+            | Self::WinClash
+            | Self::SolveCase
+            | Self::PayCumulativeUpkeep
+            | Self::DeclineCumulativeUpkeep => false,
         }
     }
 
@@ -206,6 +241,15 @@ impl PlayerAction {
             Self::LoseGame => 16,
             Self::WinCoinFlip => 17,
             Self::LoseCoinFlip => 18,
+            Self::SearchLibrary => 19,
+            Self::FaceDilemma => 20,
+            Self::ManifestDread => 21,
+            Self::Clash => 22,
+            Self::WinClash => 23,
+            Self::SolveCase => 24,
+            Self::PayCumulativeUpkeep => 25,
+            Self::DeclineCumulativeUpkeep => 26,
+            Self::BottomWhileScrying => 27,
         }
     }
 
@@ -230,6 +274,15 @@ impl PlayerAction {
             16 => Some(Self::LoseGame),
             17 => Some(Self::WinCoinFlip),
             18 => Some(Self::LoseCoinFlip),
+            19 => Some(Self::SearchLibrary),
+            20 => Some(Self::FaceDilemma),
+            21 => Some(Self::ManifestDread),
+            22 => Some(Self::Clash),
+            23 => Some(Self::WinClash),
+            24 => Some(Self::SolveCase),
+            25 => Some(Self::PayCumulativeUpkeep),
+            26 => Some(Self::DeclineCumulativeUpkeep),
+            27 => Some(Self::BottomWhileScrying),
             _ => None,
         }
     }

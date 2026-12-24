@@ -335,14 +335,17 @@ pub(super) fn plan_ability_search(
     action: &CoreActionEffect,
     chosen: &[ObjectReference],
 ) -> Result<AbilitySearchPlan, EngineFault> {
+    let searched;
     let (source, destination, count) = match action {
         CoreActionEffect::SearchRegion {
             library_owner,
             source,
             destination,
             count,
-            ..
+            decision_player,
         } => {
+            searched = (decision_player == library_owner)
+                .then(|| super::library_search_act::event(engine.address().game, *library_owner));
             if *source != engine.location(ZoneKind::Library, Some(*library_owner)) {
                 return Err(EngineFault::InvalidResolutionEffect);
             }
@@ -400,7 +403,7 @@ pub(super) fn plan_ability_search(
             .ok_or(EngineFault::InvalidResolutionEffect)?,
         );
     }
-    let after = if choice.is_some_and(|choice| choice.reveal) && !requests.is_empty() {
+    let mut after = if choice.is_some_and(|choice| choice.reveal) && !requests.is_empty() {
         let movements = requests
             .iter()
             .map(|request| {
@@ -434,6 +437,7 @@ pub(super) fn plan_ability_search(
     } else {
         Vec::new()
     };
+    after.extend(searched);
     Ok(AbilitySearchPlan { requests, after })
 }
 
@@ -689,6 +693,12 @@ fn finish(
             }
             Err(error) => return faulted(error),
         }
+    }
+    if plan.decision_player == plan.shuffle_player {
+        after.push(super::library_search_act::performed(
+            engine,
+            plan.shuffle_player,
+        ));
     }
     let mut before = vec![start_resolving(engine, spell_object)];
     if let Some((

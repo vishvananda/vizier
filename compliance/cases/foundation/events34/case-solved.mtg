@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.events34.case_solved";
+case = "Case File Auditor triggers when its controller solves a Case";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-case", "persistence:events34-case-solved"];
+covers = ["603.2", "719.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8c612741-2b30-43b3-bd3f-7df19662d298" as $auditor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "955504bc-050a-42a2-b2e4-ab213183b2be" as $express { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "6d19e2bb-2e5f-4e55-bb86-de01ea35263d" as $prize;
+  }
+}
+
+actions {
+  A pass priority;
+  checkpoint;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $auditor choice 0 = $prize;
+}

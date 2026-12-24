@@ -3,7 +3,8 @@ use super::{Choice, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::game::command::{BoundaryPlan, faulted};
 use crate::game::resolve::{InstantResolutionEffects, start_resolving, stop_resolving};
 use crate::state::{
-    ObjectReference, ObjectRole, RegionPlacement, RulesSource, ZoneChangeRequest, ZoneKind,
+    MagicEventKind, ObjectReference, ObjectRole, PerformedKeywordAction, RegionPlacement,
+    RulesSource, ZoneChangeRequest, ZoneKind,
 };
 use vizier_core::ObjectId;
 
@@ -54,6 +55,13 @@ pub(super) fn finish(
             )
         })
         .collect::<Vec<_>>();
+    let manifested_dread = MagicEventKind::KeywordActionPerformed {
+        game: query.address().game,
+        player: choice.controller,
+        action: PerformedKeywordAction::ManifestDread,
+        amount: 0,
+        object: None,
+    };
     let before_zone_change_batches = (!manifested.is_empty())
         .then_some(manifested)
         .into_iter()
@@ -68,6 +76,7 @@ pub(super) fn finish(
                     mutations,
                     before_zone_change_batches,
                     requests: remainder,
+                    after: vec![manifested_dread],
                     ..Default::default()
                 },
             )
@@ -79,7 +88,7 @@ pub(super) fn finish(
                 batches.push(remainder);
             }
             batches.push(vec![ZoneChangeRequest::retire(stack)]);
-            let after = vec![stop_resolving(engine, stack)];
+            let after = vec![manifested_dread, stop_resolving(engine, stack)];
             engine.commit_with_state_based_plan(
                 meta,
                 source,

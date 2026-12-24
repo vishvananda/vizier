@@ -21,6 +21,10 @@ impl CanonicalEncode for ObjectSelectionInstruction {
             hash.bytes(b"objects-by-chance-v1");
         }
         // Written only with a test, so another choice keeps its hash.
+        // Written only for a search, so another choice keeps its hash.
+        if self.search {
+            hash.bytes(b"objects-search-v1");
+        }
         if let Some(test) = &self.test {
             hash.bytes(b"objects-set-test-v1");
             hash.value(test);

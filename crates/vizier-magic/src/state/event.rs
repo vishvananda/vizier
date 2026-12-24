@@ -254,6 +254,20 @@ pub enum PerformedKeywordAction {
     RollDie,
     /// CR 701.54d: the Ring tempted the player.
     RingTempts,
+    /// CR 701.23: the player searched their own library.
+    SearchLibrary,
+    /// CR 701.62.
+    ManifestDread,
+    /// CR 701.30.
+    Clash,
+    /// CR 701.30d.
+    WinClash,
+    /// CR 702.24: the player paid the cumulative upkeep of the object.
+    PayCumulativeUpkeep,
+    /// CR 702.24: the player did not pay the cumulative upkeep of the object.
+    DeclineCumulativeUpkeep,
+    /// CR 701.22: a scry put one or more cards on the bottom.
+    BottomWhileScry,
 }
 
 impl PerformedKeywordAction {
@@ -264,6 +278,13 @@ impl PerformedKeywordAction {
             Self::Proliferate => 2,
             Self::RollDie => 3,
             Self::RingTempts => 4,
+            Self::SearchLibrary => 5,
+            Self::ManifestDread => 6,
+            Self::Clash => 7,
+            Self::WinClash => 8,
+            Self::PayCumulativeUpkeep => 9,
+            Self::DeclineCumulativeUpkeep => 10,
+            Self::BottomWhileScry => 11,
         }
     }
 
@@ -274,6 +295,13 @@ impl PerformedKeywordAction {
             2 => Some(Self::Proliferate),
             3 => Some(Self::RollDie),
             4 => Some(Self::RingTempts),
+            5 => Some(Self::SearchLibrary),
+            6 => Some(Self::ManifestDread),
+            7 => Some(Self::Clash),
+            8 => Some(Self::WinClash),
+            9 => Some(Self::PayCumulativeUpkeep),
+            10 => Some(Self::DeclineCumulativeUpkeep),
+            11 => Some(Self::BottomWhileScry),
             _ => None,
         }
     }
@@ -311,6 +339,9 @@ pub enum MagicEventKind {
         /// The result of a roll, or the number of cards that a scry looked
         /// at (rules 706.2 and 701.22a). Another action has none.
         amount: u64,
+        /// The permanent that the action is about, as for the payment of a
+        /// cumulative upkeep.
+        object: Option<ObjectId>,
     },
     /// A public instruction inspected hidden cards. Identities are disclosed
     /// only by the separate recipient-scoped knowledge event.

@@ -57,6 +57,7 @@ pub(super) fn open(
             library_owner: None,
             by_chance: false,
             test: None,
+            search: false,
             policy: vizier_rules::LibrarySelectionPolicy {
                 require_count: false,
                 ordered: false,

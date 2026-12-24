@@ -129,6 +129,7 @@ pub(crate) fn decode_event_kind(
                     WireError::new(WireErrorKind::UnknownTag, "keyword_action_performed.action")
                 })?,
             amount: value.amount,
+            object: value.object.map(decode_object_id).transpose()?,
         }),
         Kind::Surveilled(value) => {
             if value.looked > value.requested {

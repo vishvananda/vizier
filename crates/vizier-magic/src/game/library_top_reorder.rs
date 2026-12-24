@@ -995,7 +995,17 @@ fn finish_with_bottom(
             player: choice.controller,
             action: PerformedKeywordAction::Scry,
             amount: u64::try_from(choice.top.len()).unwrap_or(u64::MAX),
+            object: None,
         });
+        if bottom_count > 0 {
+            mutations.push(MagicEventKind::KeywordActionPerformed {
+                game: query.address().game,
+                player: choice.controller,
+                action: PerformedKeywordAction::BottomWhileScry,
+                amount: u64::try_from(bottom_count).unwrap_or(u64::MAX),
+                object: None,
+            });
+        }
     }
     finish_reorder_tail(engine, meta, stack_object, choice, mutations, false)
 }

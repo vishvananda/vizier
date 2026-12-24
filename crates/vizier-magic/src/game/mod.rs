@@ -43,6 +43,7 @@ mod aura_reattachment;
 mod aura_reincarnation;
 mod cast_record;
 mod crime_history;
+mod cumulative_upkeep_act;
 pub use attack_defenders::{AttackerDefender, VisibleDefender};
 mod artifact_name_group_win;
 mod attack_requirement;
@@ -516,6 +517,7 @@ mod legend_rule_tests;
 mod leveler_tests;
 mod library_inspection;
 mod library_search;
+mod library_search_act;
 mod library_top_exile;
 mod library_top_permission;
 #[cfg(test)]

@@ -5,8 +5,8 @@ use crate::game::evaluator::{CoreActionEffect, ProgramEffect};
 use crate::game::in_flight::{InFlightAction, InFlightStage, ObjectGroupChoiceSpec};
 use crate::game::{EngineFault, MagicEngine, ObjectGroupChoiceKind};
 use crate::state::{
-    CauseRef, EvaluationRequest, EvaluationValue, ObjectReference, ObjectSelectionInstruction,
-    ProgramEvaluation,
+    CauseRef, EvaluationRequest, EvaluationValue, MagicEventKind, ObjectReference,
+    ObjectSelectionInstruction, ProgramEvaluation,
 };
 use vizier_core::ObjectId;
 use vizier_engine::mode_selection::SelectionPolicy;
@@ -31,6 +31,7 @@ pub(super) fn evaluated_request(effects: &[ProgramEffect]) -> Option<EvaluationR
             policy,
             by_chance,
             test,
+            search,
         }),
     ] = effects
     else {
@@ -54,6 +55,7 @@ pub(super) fn evaluated_request(effects: &[ProgramEffect]) -> Option<EvaluationR
             policy: *policy,
             by_chance: *by_chance,
             test: test.clone(),
+            search: *search,
             count: u16::try_from((*count).min(i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)))
                 .ok()?,
         },
@@ -302,6 +304,7 @@ pub(super) fn step(
     let sole_order = choice.maximum == 1
         && choice.candidates.len() == 1
         && super::ordered_observation::pending(view, evaluation);
+    let mut searched = Vec::new();
     let decision = if choice.maximum == 0 || all_required || sole_order {
         let selected = if all_required || sole_order {
             choice.candidates.as_slice()
@@ -309,6 +312,7 @@ pub(super) fn step(
             &[]
         };
         store_selection(evaluation, selected);
+        searched.extend(searched_event(view, request));
         None
     } else {
         Some((
@@ -323,8 +327,9 @@ pub(super) fn step(
             },
         ))
     };
-    let (state, initial, events) =
-        super::stage_prepared(view, object, cause, super::resolution_prefix(view, object))?;
+    let mut plan = super::resolution_prefix(view, object);
+    plan.after.extend(searched);
+    let (state, initial, events) = super::stage_prepared(view, object, cause, plan)?;
     Ok(Step {
         state,
         initial,
@@ -371,8 +376,21 @@ pub(super) fn apply_answer(
         evaluation.requests.pop_front();
         return Ok(plan);
     }
+    let searched = searched_event(engine, request);
     store_selection(evaluation, selected);
-    Ok(super::resolution_prefix(engine, object))
+    let mut plan = super::resolution_prefix(engine, object);
+    plan.after.extend(searched);
+    Ok(plan)
+}
+
+/// A player who searches their own library has searched it when the search is
+/// answered, whether or not a card was found (rule 701.23).
+fn searched_event(
+    engine: &MagicEngine,
+    request: &ObjectSelectionInstruction,
+) -> Option<MagicEventKind> {
+    (request.search && request.library_owner == Some(request.player))
+        .then(|| crate::game::library_search_act::performed(engine, request.player))
 }
 
 /// Whether an answer meets the condition that the selection puts on the

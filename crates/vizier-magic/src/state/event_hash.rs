@@ -95,6 +95,7 @@ fn hash_event_kind(hash: &mut CanonicalHasher, value: &MagicEventKind) {
             player,
             action,
             amount,
+            object,
         } => {
             hash.tag(57);
             hash.u32(game.index());
@@ -102,6 +103,9 @@ fn hash_event_kind(hash: &mut CanonicalHasher, value: &MagicEventKind) {
             hash.tag(action.tag());
             if *amount > 0 {
                 hash.u64(*amount);
+            }
+            if let Some(object) = object {
+                hash_object_id(hash, *object);
             }
         }
         MagicEventKind::CardsLookedAt {

@@ -39,6 +39,18 @@ pub(super) fn valid_trigger_subject(
     if trigger.watches_counters() {
         return counter_placement(trigger);
     }
+    // "This permanent's cumulative upkeep": the act names the source.
+    if trigger.subject == crate::TriggerSubject::Source
+        && matches!(
+            trigger.event,
+            crate::TriggerEventKind::PlayerAction(
+                crate::PlayerAction::PayCumulativeUpkeep
+                    | crate::PlayerAction::DeclineCumulativeUpkeep
+            )
+        )
+    {
+        return trigger.additional_events.is_empty() && trigger.object_filter.is_none();
+    }
     if trigger.observes(crate::TriggerEventKind::BecomesMonstrous) {
         return becomes_monstrous(ability, trigger);
     }

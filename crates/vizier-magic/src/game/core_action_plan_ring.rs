@@ -90,6 +90,7 @@ pub(super) fn plan(
         player,
         action: PerformedKeywordAction::RingTempts,
         amount: 0,
+        object: None,
     });
     Ok(())
 }

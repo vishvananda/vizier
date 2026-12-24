@@ -384,6 +384,7 @@ fn object_selection() -> EvaluationRequest {
         candidates: vec![],
         count: 1,
         library_owner: Some(PlayerId(2)),
+        search: true,
         by_chance: false,
         test: None,
         policy: vizier_rules::LibrarySelectionPolicy {

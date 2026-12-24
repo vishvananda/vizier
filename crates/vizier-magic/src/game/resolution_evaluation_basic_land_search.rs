@@ -125,8 +125,13 @@ pub(super) fn step(
     request: BasicLandSearchInstruction,
 ) -> Result<super::Step, EngineFault> {
     let choice = choice(view, object, request);
+    let mut searched = Vec::new();
     let decision = if choice.candidates.is_empty() {
         evaluation.requests.pop_front();
+        searched.push(crate::game::library_search_act::performed(
+            view,
+            request.player,
+        ));
         None
     } else {
         Some((
@@ -141,8 +146,9 @@ pub(super) fn step(
             },
         ))
     };
-    let (state, initial, events) =
-        super::stage_prepared(view, object, cause, super::resolution_prefix(view, object))?;
+    let mut plan = super::resolution_prefix(view, object);
+    plan.after.extend(searched);
+    let (state, initial, events) = super::stage_prepared(view, object, cause, plan)?;
     Ok(super::Step {
         state,
         initial,
@@ -177,8 +183,10 @@ pub(super) fn apply_answer(
         .into_iter()
         .flatten()
         .collect::<Vec<_>>();
+    let searched = crate::game::library_search_act::performed(engine, request.player);
     evaluation.requests.pop_front();
     Ok(BoundaryPlan {
+        after: vec![searched],
         zone_change_batches: (!requests.is_empty())
             .then_some(requests)
             .into_iter()

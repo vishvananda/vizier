@@ -60,7 +60,14 @@ fn records_history(event: &MagicEventKind) -> bool {
             PerformedKeywordAction::Scry => true,
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
-            | PerformedKeywordAction::RingTempts => false,
+            | PerformedKeywordAction::RingTempts
+            | PerformedKeywordAction::SearchLibrary
+            | PerformedKeywordAction::ManifestDread
+            | PerformedKeywordAction::Clash
+            | PerformedKeywordAction::WinClash
+            | PerformedKeywordAction::PayCumulativeUpkeep
+            | PerformedKeywordAction::DeclineCumulativeUpkeep
+            | PerformedKeywordAction::BottomWhileScry => false,
         },
         MagicEventKind::Surveilled { requested, .. } => *requested > 0,
         MagicEventKind::DungeonProgressChanged { .. }

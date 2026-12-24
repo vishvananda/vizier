@@ -164,6 +164,7 @@ fn apply_answer(
         player: request.controller,
         action: PerformedKeywordAction::Proliferate,
         amount: 0,
+        object: None,
     });
     request.remaining = request
         .remaining

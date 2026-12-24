@@ -29,6 +29,16 @@ pub(super) fn lower(
 ) -> Lowered<Option<NodeTrigger>> {
     let action = match player_event {
         ir::PlayerEvent::Scries => PlayerAction::Scry,
+        // Rules 701.23, 701.62, 701.30, 719.3, 702.24 and 701.22.
+        ir::PlayerEvent::SearchesLibrary => PlayerAction::SearchLibrary,
+        ir::PlayerEvent::FacesDilemma => PlayerAction::FaceDilemma,
+        ir::PlayerEvent::ManifestsDread => PlayerAction::ManifestDread,
+        ir::PlayerEvent::Clashes => PlayerAction::Clash,
+        ir::PlayerEvent::WinsClash => PlayerAction::WinClash,
+        ir::PlayerEvent::SolvesCase => PlayerAction::SolveCase,
+        ir::PlayerEvent::PaysCumulativeUpkeep => PlayerAction::PayCumulativeUpkeep,
+        ir::PlayerEvent::DeclinesCumulativeUpkeep => PlayerAction::DeclineCumulativeUpkeep,
+        ir::PlayerEvent::BottomsWhileScrying => PlayerAction::BottomWhileScrying,
         ir::PlayerEvent::Surveils => PlayerAction::Surveil,
         ir::PlayerEvent::Proliferates => PlayerAction::Proliferate,
         ir::PlayerEvent::CommitsCrime => PlayerAction::CommitCrime,
@@ -110,7 +120,6 @@ pub(super) fn lower(
         }
         ir::PlayerEvent::Draws
         | ir::PlayerEvent::Attacks
-        | ir::PlayerEvent::SearchesLibrary
         | ir::PlayerEvent::Sacrifices
         | ir::PlayerEvent::UnlocksDoor
         | ir::PlayerEvent::ChaosEnsues
@@ -135,8 +144,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::Conjures
         | ir::PlayerEvent::ConjuresOther
         | ir::PlayerEvent::Discovers
-        | ir::PlayerEvent::Clashes
-        | ir::PlayerEvent::WinsClash
         | ir::PlayerEvent::Investigates
         | ir::PlayerEvent::CollectsEvidence
         | ir::PlayerEvent::PutsSticker
@@ -146,7 +153,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::PlacesSticker
         | ir::PlayerEvent::RollsToVisit
         | ir::PlayerEvent::Bends
-        | ir::PlayerEvent::SolvesCase
         | ir::PlayerEvent::SelectsTargetsAtRandom
         | ir::PlayerEvent::SelectsModeAtRandom
         | ir::PlayerEvent::FlipsCoins
@@ -159,16 +165,11 @@ pub(super) fn lower(
         | ir::PlayerEvent::GivesGift
         | ir::PlayerEvent::TurnsFaceUp
         | ir::PlayerEvent::SacrificesForEmerge
-        | ir::PlayerEvent::PaysCumulativeUpkeep
-        | ir::PlayerEvent::DeclinesCumulativeUpkeep
         | ir::PlayerEvent::MillsCard
         | ir::PlayerEvent::Mills
-        | ir::PlayerEvent::ManifestsDread
-        | ir::PlayerEvent::FacesDilemma
         | ir::PlayerEvent::OpensAttraction
         | ir::PlayerEvent::ClaimsPrize
         | ir::PlayerEvent::DiscardsAtRandom
-        | ir::PlayerEvent::BottomsWhileScrying
         | ir::PlayerEvent::PlaneswalksAway
         | ir::PlayerEvent::BecomesTarget
         | ir::PlayerEvent::UntapsDuringUntapStep
@@ -187,8 +188,23 @@ pub(super) fn lower(
     } else {
         observer_scope(lowering, event, players)?
     };
-    let filter = action_object(lowering, event, action, objects)?;
-    let mut trigger = spec(TriggerEventKind::PlayerAction(action), TriggerSubject::Any);
+    // The cumulative upkeep of this permanent is an act about the source.
+    let about_source = matches!(
+        action,
+        PlayerAction::PayCumulativeUpkeep | PlayerAction::DeclineCumulativeUpkeep
+    ) && matches!(
+        objects,
+        Some(ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
+    ) && lowering.battlefield_only();
+    let (subject, filter) = if about_source {
+        (TriggerSubject::Source, None)
+    } else {
+        (
+            TriggerSubject::Any,
+            action_object(lowering, event, action, objects)?,
+        )
+    };
+    let mut trigger = spec(TriggerEventKind::PlayerAction(action), subject);
     trigger.controller_scope = scope;
     trigger.object_filter = filter;
     Ok(Some(NodeTrigger::single(trigger, true)))
@@ -264,7 +280,11 @@ PlayerAction::Scry | PlayerAction::Surveil | PlayerAction::Proliferate |
 PlayerAction::CommitCrime | PlayerAction::CompleteDungeon |
 PlayerAction::GetEnergy | PlayerAction::ShuffleLibrary | PlayerAction::RollDie
 | PlayerAction::BecomeMonarch | PlayerAction::LoseGame |
-PlayerAction::WinCoinFlip | PlayerAction::LoseCoinFlip, None) => Some(None),
+PlayerAction::WinCoinFlip | PlayerAction::LoseCoinFlip |
+PlayerAction::SearchLibrary | PlayerAction::FaceDilemma |
+PlayerAction::ManifestDread | PlayerAction::Clash | PlayerAction::WinClash |
+PlayerAction::SolveCase | PlayerAction::PayCumulativeUpkeep |
+PlayerAction::DeclineCumulativeUpkeep | PlayerAction::BottomWhileScrying, None) => Some(None),
         (
             PlayerAction::Scry
             | PlayerAction::Surveil
@@ -285,7 +305,16 @@ PlayerAction::WinCoinFlip | PlayerAction::LoseCoinFlip, None) => Some(None),
             | PlayerAction::BecomeMonarch
             | PlayerAction::LoseGame
             | PlayerAction::WinCoinFlip
-            | PlayerAction::LoseCoinFlip,
+            | PlayerAction::LoseCoinFlip
+            | PlayerAction::SearchLibrary
+            | PlayerAction::FaceDilemma
+            | PlayerAction::ManifestDread
+            | PlayerAction::Clash
+            | PlayerAction::WinClash
+            | PlayerAction::SolveCase
+            | PlayerAction::PayCumulativeUpkeep
+            | PlayerAction::DeclineCumulativeUpkeep
+            | PlayerAction::BottomWhileScrying,
             _,
         ) => None,
     };

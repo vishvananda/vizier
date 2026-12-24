@@ -217,3 +217,53 @@ impl Sight {
         true
     }
 }
+
+/// Whether the candidates of a selection come from a look through a whole
+/// library, which makes the selection a search (rule 701.23). A look at the
+/// top cards is no search. Work: one visit of each operation.
+#[must_use]
+pub fn reads_whole_library(program: &Program, candidates: Register) -> bool {
+    let mut libraries = BTreeSet::new();
+    let mut whole = BTreeSet::new();
+    // Blocks are read in program order, so a set is known before its readers.
+    let mut pending = vec![program.operations.iter()];
+    while let Some(operations) = pending.last_mut() {
+        let Some(operation) = operations.next() else {
+            pending.pop();
+            continue;
+        };
+        if let Operation::ResolveRegion {
+            out,
+            kind: RegionKind::Library,
+            ..
+        } = operation
+        {
+            libraries.insert(out.index);
+        } else if let Operation::Select {
+            out,
+            selector,
+            inputs,
+            ..
+        } = operation
+        {
+            // These two read cards that another instruction showed.
+            if !matches!(
+                *selector,
+                SelectorKind::TopObjectsInRegion | SelectorKind::ObjectsInSetInRegion
+            ) && inputs
+                .iter()
+                .any(|input| libraries.contains(&input.index) || whole.contains(&input.index))
+            {
+                whole.insert(out.index);
+            }
+        } else if let Operation::SelectMatching { out, objects, .. } = operation
+            && whole.contains(&objects.index)
+        {
+            whole.insert(out.index);
+        }
+        for block in blocks(operation).into_iter().rev() {
+            pending.push(block.iter());
+        }
+    }
+    whole.contains(&candidates.index)
+}

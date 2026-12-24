@@ -578,6 +578,8 @@ pub(in crate::game) enum CoreActionEffect {
         policy: vizier_rules::LibrarySelectionPolicy,
         by_chance: bool,
         test: Option<crate::state::SelectionTest>,
+        /// The selection searches its library (rule 701.23).
+        search: bool,
     },
     ConductVote {
         player: PlayerId,

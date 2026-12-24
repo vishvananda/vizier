@@ -309,7 +309,7 @@ fn an_event_without_an_observer_names_what_is_missing() {
             "declaration in which every matching creature attacks",
         ),
         (
-            "Whenever you clash and win, draw a card.",
+            "Whenever you forage, draw a card.",
             "observer of this player act",
         ),
     ] {

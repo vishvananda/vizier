@@ -304,7 +304,14 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             }
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
-            | PerformedKeywordAction::RingTempts => {}
+            | PerformedKeywordAction::RingTempts
+            | PerformedKeywordAction::SearchLibrary
+            | PerformedKeywordAction::ManifestDread
+            | PerformedKeywordAction::Clash
+            | PerformedKeywordAction::WinClash
+            | PerformedKeywordAction::PayCumulativeUpkeep
+            | PerformedKeywordAction::DeclineCumulativeUpkeep
+            | PerformedKeywordAction::BottomWhileScry => {}
         }
     } else if let MagicEventKind::Surveilled {
         game,

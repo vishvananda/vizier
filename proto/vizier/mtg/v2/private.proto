@@ -1180,6 +1180,8 @@ message EvaluationObjectSelection {
   uint32 set_test = 9;
   int64 set_bound = 10;
   repeated EvaluationObjectGroup set_groups = 11;
+  // The selection searches its library.
+  bool search = 12;
 }
 
 message EvaluationObjectGroup {
