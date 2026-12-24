@@ -113,8 +113,16 @@ fn a_search_takes_the_zones_of_another_player() {
 fn a_search_follows_an_earlier_choice() {
     for text in [
         "Search your library for a basic land card and put it onto the battlefield tapped. Search your library and graveyard for a card named Nissa, Nature's Artisan, reveal it, put it into your hand, then shuffle.",
+        "Discard any number of cards. Search your library for up to that many basic land cards, reveal them, put them into your hand, then shuffle.",
         "Target opponent reveals their hand. You choose up to X nonland cards from it and exile them. For each card exiled this way, search that player's graveyard, hand, and library for any number of cards with the same name as that card and exile them. Then that player shuffles.",
     ] {
         compile("Sorcery", text).unwrap();
     }
+}
+
+/// A choice that moves some of the found cards would leave the others behind.
+#[test]
+fn a_split_of_found_cards_after_an_earlier_search_stays_refused() {
+    let text = "Search your library for up to two basic Forest cards, reveal those cards, and put one onto the battlefield tapped and the rest into your hand. Then shuffle.\nSpell mastery — If there are two or more instant and/or sorcery cards in your graveyard, search your library for up to three basic Forest cards instead of two.";
+    compile("Sorcery", text).expect_err(text);
 }

@@ -150,7 +150,23 @@ pub(super) fn lower(
         || scope.search_single.is_some()
         || !scope.selections.is_empty()
     {
-        return refuse(lowering, UNRESUMABLE);
+        // A choice among the found cards that moves some of them would
+        // leave the others behind.
+        if rest.iter().any(|next| {
+            matches!(
+                next,
+                ir::Instruction::Effect {
+                    operation: ir::Operation::ChooseObjects {
+                        objects: ir::ObjectSet::Selected(found),
+                        ..
+                    },
+                    ..
+                } if found.0 == result.0
+            )
+        }) {
+            return refuse(lowering, UNRESUMABLE);
+        }
+        return super::super::open_search::lower(lowering, scope, result, operation);
     }
     let Some((maximum, required, None)) = quantity(choice) else {
         return super::super::open_search::lower(lowering, scope, result, operation);

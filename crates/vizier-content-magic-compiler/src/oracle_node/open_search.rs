@@ -49,7 +49,6 @@ pub(super) fn lower(
     // A repeated spell mode cannot resume a private choice, and a fixed
     // search shape keeps the found set to itself.
     if scope.spell_mode
-        || scope.object_choice.is_some()
         || scope.instruction_library.is_some()
         || scope.compound_search.is_some()
         || scope.search_single.is_some()
