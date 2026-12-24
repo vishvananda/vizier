@@ -145,9 +145,6 @@ pub(super) fn unobserved_act(event: ir::PlayerEvent) -> &'static str {
         | ir::PlayerEvent::ClaimsPrize
         | ir::PlayerEvent::VisitsAttraction
         | ir::PlayerEvent::RollsToVisit => "sticker and attraction mechanics",
-        ir::PlayerEvent::RollsNatural20 | ir::PlayerEvent::RollsHighestNatural => {
-            "die roll event observer"
-        }
         ir::PlayerEvent::RollsPlanarDie
         | ir::PlayerEvent::RollsPlanarBlank
         | ir::PlayerEvent::ChaosEnsues
@@ -173,6 +170,8 @@ pub(super) fn unobserved_act(event: ir::PlayerEvent) -> &'static str {
         | ir::PlayerEvent::SearchesLibrary
         | ir::PlayerEvent::Clashes
         | ir::PlayerEvent::WinsClash
+        | ir::PlayerEvent::RollsNatural20
+        | ir::PlayerEvent::RollsHighestNatural
         | ir::PlayerEvent::SolvesCase
         | ir::PlayerEvent::PaysCumulativeUpkeep
         | ir::PlayerEvent::DeclinesCumulativeUpkeep

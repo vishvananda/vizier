@@ -211,7 +211,16 @@ fn performed(
                 PerformedKeywordAction::Scry => (PlayerAction::Scry, count),
                 PerformedKeywordAction::Proliferate => (PlayerAction::Proliferate, None),
                 PerformedKeywordAction::RingTempts => (PlayerAction::RingTempts, None),
-                PerformedKeywordAction::RollDie => (PlayerAction::RollDie, count),
+                PerformedKeywordAction::RollDie => {
+                    // A natural 20 is a die that shows 20 (rule 706.2).
+                    if count == Some(20) {
+                        performed.push(Performed::new(*player, PlayerAction::RollNatural20));
+                    }
+                    (PlayerAction::RollDie, count)
+                }
+                PerformedKeywordAction::RollHighestNatural => {
+                    (PlayerAction::RollHighestNatural, None)
+                }
                 PerformedKeywordAction::SearchLibrary => (PlayerAction::SearchLibrary, None),
                 PerformedKeywordAction::ManifestDread => (PlayerAction::ManifestDread, None),
                 PerformedKeywordAction::Clash => (PlayerAction::Clash, None),
@@ -539,7 +548,9 @@ fn matches(
                     | PlayerAction::SolveCase
                     | PlayerAction::PayCumulativeUpkeep
                     | PlayerAction::DeclineCumulativeUpkeep
-                    | PlayerAction::BottomWhileScrying,
+                    | PlayerAction::BottomWhileScrying
+                    | PlayerAction::RollNatural20
+                    | PlayerAction::RollHighestNatural,
                 None | Some(TriggerObservationCondition::OnlyOnceEachTurn)
             ) | (
                 PlayerAction::Expend,

@@ -274,6 +274,9 @@ pub enum PerformedKeywordAction {
     Saddle,
     /// CR 702.154c: the object enlisted the other one.
     Enlist,
+    /// CR 706.2: a die showed the highest number on it. It follows the
+    /// record of the roll, which does not keep the number of sides.
+    RollHighestNatural,
 }
 
 impl PerformedKeywordAction {
@@ -294,6 +297,7 @@ impl PerformedKeywordAction {
             Self::Crew => 12,
             Self::Saddle => 13,
             Self::Enlist => 14,
+            Self::RollHighestNatural => 15,
         }
     }
 
@@ -314,6 +318,7 @@ impl PerformedKeywordAction {
             12 => Some(Self::Crew),
             13 => Some(Self::Saddle),
             14 => Some(Self::Enlist),
+            15 => Some(Self::RollHighestNatural),
             _ => None,
         }
     }

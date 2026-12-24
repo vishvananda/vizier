@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events34.a_lower_natural_result_draws_nothing";
+case = "A three or less on a four-sided die draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 1;
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-die"];
+covers = ["706.2"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { white: 6, blue: 6, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "561e8ecc-1f2b-4fd4-8f92-a0acea449816" as $ward { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $ward choice 0 = ordered [];
+  A choose for $ward choice 0 = ordered [$d, $e, $f];
+}

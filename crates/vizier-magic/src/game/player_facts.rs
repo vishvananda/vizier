@@ -313,6 +313,7 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             }
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
+            | PerformedKeywordAction::RollHighestNatural
             | PerformedKeywordAction::RingTempts
             | PerformedKeywordAction::ManifestDread
             | PerformedKeywordAction::Clash

@@ -60,6 +60,7 @@ fn records_history(event: &MagicEventKind) -> bool {
             PerformedKeywordAction::Scry | PerformedKeywordAction::SearchLibrary => true,
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
+            | PerformedKeywordAction::RollHighestNatural
             | PerformedKeywordAction::RingTempts
             | PerformedKeywordAction::ManifestDread
             | PerformedKeywordAction::Clash

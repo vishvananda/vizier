@@ -235,6 +235,10 @@ pub enum PlayerAction {
     /// A player put one or more cards on the bottom of their library while
     /// scrying (CR 701.22).
     BottomWhileScrying,
+    /// A player rolled a die that shows 20 (CR 706.2).
+    RollNatural20,
+    /// A player rolled the highest natural result of a die (CR 706.2).
+    RollHighestNatural,
 }
 
 impl PlayerAction {
@@ -269,7 +273,9 @@ impl PlayerAction {
             | Self::WinClash
             | Self::SolveCase
             | Self::PayCumulativeUpkeep
-            | Self::DeclineCumulativeUpkeep => false,
+            | Self::DeclineCumulativeUpkeep
+            | Self::RollNatural20
+            | Self::RollHighestNatural => false,
         }
     }
 
@@ -303,6 +309,8 @@ impl PlayerAction {
             Self::PayCumulativeUpkeep => 25,
             Self::DeclineCumulativeUpkeep => 26,
             Self::BottomWhileScrying => 27,
+            Self::RollNatural20 => 28,
+            Self::RollHighestNatural => 29,
         }
     }
 
@@ -336,6 +344,8 @@ impl PlayerAction {
             25 => Some(Self::PayCumulativeUpkeep),
             26 => Some(Self::DeclineCumulativeUpkeep),
             27 => Some(Self::BottomWhileScrying),
+            28 => Some(Self::RollNatural20),
+            29 => Some(Self::RollHighestNatural),
             _ => None,
         }
     }

@@ -49,6 +49,8 @@ pub(super) fn lower(
         ir::PlayerEvent::Exerts => PlayerAction::Exert,
         // Several dice in one roll refuse, so each roll is one die.
         ir::PlayerEvent::RollsDice | ir::PlayerEvent::RollsADie => PlayerAction::RollDie,
+        ir::PlayerEvent::RollsNatural20 => PlayerAction::RollNatural20,
+        ir::PlayerEvent::RollsHighestNatural => PlayerAction::RollHighestNatural,
         ir::PlayerEvent::TapsForMana => {
             return tapped_for_mana(lowering, event, players, objects).map(Some);
         }
@@ -157,8 +159,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::SelectsModeAtRandom
         | ir::PlayerEvent::FlipsCoins
         | ir::PlayerEvent::Forages
-        | ir::PlayerEvent::RollsNatural20
-        | ir::PlayerEvent::RollsHighestNatural
         | ir::PlayerEvent::RollsPlanarBlank
         | ir::PlayerEvent::Foretells
         | ir::PlayerEvent::PaysLife
@@ -284,7 +284,8 @@ PlayerAction::WinCoinFlip | PlayerAction::LoseCoinFlip |
 PlayerAction::SearchLibrary | PlayerAction::FaceDilemma |
 PlayerAction::ManifestDread | PlayerAction::Clash | PlayerAction::WinClash |
 PlayerAction::SolveCase | PlayerAction::PayCumulativeUpkeep |
-PlayerAction::DeclineCumulativeUpkeep | PlayerAction::BottomWhileScrying, None) => Some(None),
+PlayerAction::DeclineCumulativeUpkeep | PlayerAction::BottomWhileScrying |
+PlayerAction::RollNatural20 | PlayerAction::RollHighestNatural, None) => Some(None),
         (
             PlayerAction::Scry
             | PlayerAction::Surveil
@@ -314,7 +315,9 @@ PlayerAction::DeclineCumulativeUpkeep | PlayerAction::BottomWhileScrying, None) 
             | PlayerAction::SolveCase
             | PlayerAction::PayCumulativeUpkeep
             | PlayerAction::DeclineCumulativeUpkeep
-            | PlayerAction::BottomWhileScrying,
+            | PlayerAction::BottomWhileScrying
+            | PlayerAction::RollNatural20
+            | PlayerAction::RollHighestNatural,
             _,
         ) => None,
     };

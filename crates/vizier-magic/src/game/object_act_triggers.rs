@@ -309,6 +309,7 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
                 PerformedKeywordAction::Scry
                 | PerformedKeywordAction::Proliferate
                 | PerformedKeywordAction::RollDie
+                | PerformedKeywordAction::RollHighestNatural
                 | PerformedKeywordAction::RingTempts
                 | PerformedKeywordAction::SearchLibrary
                 | PerformedKeywordAction::ManifestDread

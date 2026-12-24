@@ -49,6 +49,9 @@ pub(super) fn step(
         object: None,
         other: None,
     });
+    if result == i64::from(sides) {
+        plan.before.push(highest_natural(view, player, sides));
+    }
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;
     let continuation = &mut evaluation.continuation.state;
     continuation
@@ -122,6 +125,9 @@ pub(super) fn several(
             object: None,
             other: None,
         });
+        if *result == i64::from(sides) {
+            plan.before.push(highest_natural(view, player, sides));
+        }
     }
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;
     let continuation = &mut evaluation.continuation.state;
@@ -150,6 +156,18 @@ pub(super) fn several(
         complete: false,
         work_required: None,
     })
+}
+
+/// A die of `sides` sides showed its highest number (rule 706.2).
+fn highest_natural(view: &MagicEngine, player: PlayerId, sides: u32) -> MagicEventKind {
+    MagicEventKind::KeywordActionPerformed {
+        game: view.state.active_game_id(),
+        player,
+        action: PerformedKeywordAction::RollHighestNatural,
+        amount: u64::from(sides),
+        object: None,
+        other: None,
+    }
 }
 
 /// The dice that the player's permanents add to one roll.

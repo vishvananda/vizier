@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events34.natural_twenty_returns_the_card";
+case = "A die that shows 20 returns Critical Hit from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+seed = 7;
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-die"];
+covers = ["706.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 6, blue: 6, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "992e6845-1c6c-4b74-839c-317823bde15b" as $hit { owner = A; controller = A; zone = graveyard; }
+  card oracle "d37e37d7-ce66-42cb-862e-fc5c414cfeb6" as $drive { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $drive;
+}
