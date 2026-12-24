@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.OTC.kaza-roil-chaser-instant";
+case = "Kaza makes only the next instant cost two less with two Wizards and a creature that is no Wizard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Kaza, Roil Chaser"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "0b8517c0-0441-4fd9-99ec-2274e57c3cb6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $wiz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $up1 { owner = A; zone = hand; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $up2 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $up1 targeting $l1;
+  A cast $up2 targeting $l2;
+}

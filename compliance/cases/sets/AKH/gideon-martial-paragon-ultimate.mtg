@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AKH.gideon-martial-paragon-ultimate";
+case = "Gideon's minus ten gives only his controller's creatures plus two plus two and taps only the opponent's creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Gideon, Martial Paragon"];
+covers = ["606.4", "611.2c", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4cbce730-7b70-41bd-b463-bfec46afe3b0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 11}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.M15.nissa-worldwaker-search";
+case = "Nissa's minus seven puts the searched basic lands onto the battlefield as 4/4 Elemental creatures with trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Nissa, Worldwaker"];
+covers = ["606.4", "701.23a", "701.24a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "468f9b8e-4423-4131-8611-d34b0aa3d96f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $block { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $t; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [$m, $p];
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$m] at B hold;
+  A pass priority; B pass priority;
+  B block [$block -> $m];
+  A pass priority; B pass priority;
+  A assign combat_damage from $m = [$block: 1, B: 3];
+}

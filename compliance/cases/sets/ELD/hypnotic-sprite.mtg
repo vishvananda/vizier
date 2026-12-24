@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ELD.hypnotic-sprite";
+case = "Mesmeric Glare counters a spell of mana value 3, the Sprite is cast from exile and flies over Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Hypnotic Sprite // Mesmeric Glare"];
+covers = ["715.3d", "701.6a", "702.9a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 3, colorless: 5, red: 2 };
+  mana B = {};
+  card oracle "1f9efad1-9f51-47aa-a5a7-9c8103435a01" as $card { owner = A; zone = hand; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $three { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $three hold;
+  A cast $card targeting $three choosing { mode_group 1 = [mode 2]; };
+  A cast $card;
+  A cast $fault choosing { variable x = 1; };
+}

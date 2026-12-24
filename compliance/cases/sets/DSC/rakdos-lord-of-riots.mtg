@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSC.rakdos-lord-of-riots";
+case = "After the opponent lost three life Rakdos flies over red damage and a creature spell costs three less while another spell costs full";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Rakdos, Lord of Riots"];
+covers = ["601.3", "601.2f", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 3, green: 2, colorless: 2, white: 2 };
+  mana B = { red: 2, colorless: 1 };
+  card oracle "143a269a-b9ee-48ba-bd7b-4aa46eb36778" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $card;
+  A pass priority;
+  B cast $fault choosing { variable x = 1; };
+  A cast $wurm;
+  A cast $anthem;
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.THB.elspeth-conquers-death-tax-short";
+case = "the opponent with only one untapped land cannot cast the noncreature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Elspeth Conquers Death"];
+covers = ["714.2b", "601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "40c88392-2aa7-4e12-86a4-8d680219e670" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $o1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib5; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib5; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $s1 targeting A;
+}

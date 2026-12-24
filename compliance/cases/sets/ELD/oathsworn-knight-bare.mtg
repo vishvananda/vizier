@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ELD.oathsworn-knight-bare";
+case = "The first Shock takes the only counter of Oathsworn Knight and the second one is not prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Oathsworn Knight"];
+covers = ["615.1", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "16c293c8-bd1d-4db9-b197-da14f2f37cb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $again { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $card;
+  A cast $again targeting $card;
+}

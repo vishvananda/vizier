@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FIN.noctis-prince-of-lucis-creature";
+case = "A creature card that is no artifact cannot be cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Noctis, Prince of Lucis"];
+covers = ["601.2a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2d44bdd2-aa31-415a-be71-d9e98ef12334" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $x;
+}

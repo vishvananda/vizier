@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WOE.disdainful-stroke-three";
+case = "Disdainful Stroke cannot target a spell with mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Disdainful Stroke"];
+covers = ["202.3", "601.2c", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "11e02134-7b1a-46a4-a89e-7539dd1efada" as $card { owner = A; zone = hand; }
+  card oracle "c377c3e0-2b91-43c6-9f49-5dd6fbf94308" as $four { owner = B; zone = hand; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $three { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $three hold;
+  B pass priority;
+  A cast $card targeting $three;
+}

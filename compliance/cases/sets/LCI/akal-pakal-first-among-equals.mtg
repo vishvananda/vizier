@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.LCI.akal-pakal-first-among-equals";
+case = "Only an artifact that entered under your control counts, and a creature that is no artifact does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Akal Pakal, First Among Equals"];
+covers = ["513.1a", "603.4", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "53bfe54e-9b97-4113-97d9-3c5dbc85e7cf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $aorn { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $born { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a4; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailor { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $born;
+  B pass priority;
+  A cast $sailor;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $aorn;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $a2;
+}

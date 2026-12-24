@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.STH.pursuit-of-knowledge";
+case = "One draw of Divination is taken and one becomes a study counter, and the draw of the opponent is not replaced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Pursuit of Knowledge"];
+covers = ["614.1a", "614.6", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { blue: 1 };
+  card oracle "7f5124a4-9ffd-475a-8b77-3ff59a9871a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l4; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; }
+}
+
+actions {
+  A cast $div;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B cast $mists;
+}

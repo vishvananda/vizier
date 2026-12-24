@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SCG.form-of-the-dragon-attack";
+case = "A creature without flying cannot attack the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Form of the Dragon"];
+covers = ["508.1c", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7b389f2b-fddc-46fb-85d5-4470565323f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$ground] at A;
+}

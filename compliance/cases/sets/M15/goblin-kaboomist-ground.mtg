@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.M15.goblin-kaboomist-ground";
+case = "The Land Mine can target the attacking creature without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Goblin Kaboomist"];
+seed = 1;
+covers = ["602.2b", "115.1", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5209e1da-aeed-45b3-9640-c2db121d6612" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$crab, $orni] at B hold;
+  A activate $created_token_1 ability printed 1 targeting $crab;
+}

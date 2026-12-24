@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ONE.evolved-spinoderm";
+case = "Evolved Spinoderm enters with four oil counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Evolved Spinoderm"];
+covers = ["614.1c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "482ec736-7d4a-49c6-a757-e134123329ca" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

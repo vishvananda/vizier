@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.C19.thought-sponge";
+case = "Thought Sponge enters with two counters and draws three when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Thought Sponge"];
+covers = ["702.8a", "614.1c", "603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 4, colorless: 3 };
+  mana B = { blue: 1, colorless: 2, red: 1 };
+  card oracle "256e094a-a9e8-42d9-90e2-7a24ed85e426" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m2 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a8; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  B cast $div;
+  B pass priority;
+  A cast $m1;
+  B pass priority;
+  A cast $m2;
+  B pass priority;
+  A cast $m3;
+  B pass priority;
+  A cast $card;
+  B cast $bolt targeting $card;
+}

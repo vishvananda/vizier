@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RTR.splatter-thug";
+case = "One Splatter Thug is unleashed with a counter and the other one enters without it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Splatter Thug"];
+covers = ["702.98a", "614.1c", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "3baee36b-d64f-448c-ae45-c1ec124c92ec" as $card { owner = A; zone = hand; }
+  card oracle "3baee36b-d64f-448c-ae45-c1ec124c92ec" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $plain;
+  A choose for $plain choice 0 = 0;
+}

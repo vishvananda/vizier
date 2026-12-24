@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.POR.taunt-walker";
+case = "The creature must attack the caster and not a planeswalker of the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Taunt"];
+covers = ["508.1d", "611.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "24cf7fad-233b-49fd-b2a1-a29e3e30041c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a1; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$foe -> $jace] at A;
+}

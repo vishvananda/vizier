@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DGM.rakdos-drake-plain";
+case = "Rakdos Drake may enter without the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Rakdos Drake"];
+covers = ["702.98a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0715167b-00b1-45a4-94a0-60d4097a1428" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 0;
+}

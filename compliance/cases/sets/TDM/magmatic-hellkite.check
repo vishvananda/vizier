@@ -1,0 +1,16 @@
+legal;
+$card.zone = battlefield;
+$card.damage = 0;
+$bear.damage = 1;
+A.life = 19;
+B.life = 19;
+$target.zone = B.graveyard;
+$mine.zone = battlefield;
+$mountain.zone = battlefield;
+$forest.zone = battlefield;
+$forest.controller = B;
+$forest.tapped = true;
+$forest.counter["stun"] = 1;
+$a_nonbasic.zone = B.library;
+B.library.identity_epoch = 1;
+stack.objects = [];

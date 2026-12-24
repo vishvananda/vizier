@@ -1,0 +1,13 @@
+legal;
+$card.counter["loyalty"] = 2;
+$m.zone = battlefield;
+$m.power = 4;
+$m.toughness = 4;
+$m.subtypes = ["Mountain", "Elemental"];
+$m.card_types = ["Land", "Creature"];
+$p.power = 4;
+$p.card_types = ["Land", "Creature"];
+$p.tapped = false;
+battlefield.objects = [$card, $m, $p];
+A.library.identity_epoch = 1;
+B.life = 17;

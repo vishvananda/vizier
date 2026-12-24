@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LTR.nazg-l";
+case = "When Nazgul enters the Ring tempts A and each Wraith A controls gets exactly one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Nazgûl"];
+covers = ["603.6a", "701.54a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "48a62778-7c11-486f-a0e1-020c283a7ef9" as $card { owner = A; zone = hand; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+}

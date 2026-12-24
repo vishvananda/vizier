@@ -1,0 +1,40 @@
+{
+ "key": "engine/both/no_priority",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/no_priority",
+   "kind": "engine",
+   "card": "5cfd73ab-8509-4e4b-9704-68d8dad3b301",
+   "name": "Discontinuity",
+   "case": "set.M21.discontinuity",
+   "task": "A575",
+   "kit": "K14",
+   "catalog_hash": "510a39477d7ddfa812be0fcc8513e725bc36484a917d06e9790369528ca41c71",
+   "boundary": "both",
+   "rule": "724.1",
+   "note": "Ending the turn skips to the cleanup step, where the active player with 8 cards discards one (514.1, 724.1d). Instead the discard choice opens but the answer is refused natively with no_priority, and the player view faults with Graph(IncompleteKnowledge) while exporting the CleanupDiscard choice. Without the choose line the run ends with an open object group.",
+   "observed": "native: expected legal; adapter returned category 1; no_priority\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 6: Graph(IncompleteKnowledge); native stage: Some((TurnBoundary, ObjectGroupChoice { source: None, kind: CleanupDiscard, minimum: 1, maximum: 1, ordered: false, candidates: [EntityId { slot: 4, generation: 1 }, EntityId { slot: 5, generation: 1 }, EntityId ",
+   "check_sha": "9b2b3df57dce9e06",
+   "mtg_sha": "91334d017492350f",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/no_priority",
+   "kind": "engine",
+   "card": "55bc6a7e-2356-48f0-a93a-8bf19044ee4b",
+   "name": "Time Stop",
+   "case": "set.FDN.time-stop",
+   "task": "A576",
+   "kit": "K14",
+   "catalog_hash": "d519531df0c9376e8d9d231dec521ed8fd5695c9ddec8562d172a3f461d52b20",
+   "boundary": "both",
+   "rule": "724.1d",
+   "note": "By 724.1d and 514.1 the game skips to the cleanup step and the active player with 8 cards discards one, then the turn ends. Native refuses the answer 'A choose for $card choice 0 = [$h1]' (no_priority) while the CleanupDiscard choice is pending; player view fails with PlayerView export Graph(IncompleteKnowledge). The same answer works in a normal cleanup step, and with 7 cards in hand Time Stop plays through.",
+   "observed": "native: expected legal; adapter returned category 1; no_priority\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 10: Graph(IncompleteKnowledge); native stage: Some((TurnBoundary, ObjectGroupChoice { source: None, kind: CleanupDiscard, minimum: 1, maximum: 1, ordered: false, candidates: [EntityId { slot: 7, generation: 1 }, EntityId { slot: 8, generation: 1 }, EntityId",
+   "check_sha": "6a23cc9b72082fae",
+   "mtg_sha": "b7c01ffa4323d3da",
+   "state": "open"
+  }
+ ]
+}

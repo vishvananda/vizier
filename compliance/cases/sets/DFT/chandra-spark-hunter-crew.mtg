@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.chandra-spark-hunter-crew";
+case = "the created Vehicle token is a three power two toughness artifact creature once crewed with one power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Chandra, Spark Hunter"];
+covers = ["702.122a", "208.3", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "30bb01c1-9253-4251-80e7-fb8236b3d858" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $created_token_1 ability printed 1 choosing { sacrifice = $bear; };
+}

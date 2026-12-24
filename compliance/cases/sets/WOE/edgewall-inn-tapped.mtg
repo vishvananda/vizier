@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WOE.edgewall-inn-tapped";
+case = "Edgewall Inn enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Edgewall Inn"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4dfd33e8-7e30-493b-8564-f7df5f0257aa" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = 2;
+}

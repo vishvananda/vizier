@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EVE.fetid-heath-colorless";
+case = "Fetid Heath taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Fetid Heath"];
+covers = ["605.1a", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "42bf259d-4bb9-49c3-b4ec-223dca62f4d6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

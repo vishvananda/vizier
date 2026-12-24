@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.FIC.soldier-military-program";
+case = "Without a commander one mode makes a white Soldier, and with a commander both modes make another one and put one counter on each of two Soldiers of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "SOLDIER Military Program"];
+covers = ["700.2b", "700.2d", "603.2", "122.1a", "903.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3e2034ee-adc5-4a24-9605-c9722bf813c1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0a029c61-b1de-427b-a8e8-36f3a23f001b" as $cmd { owner = A; zone = hand; commander = A; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $b_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $b_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $b_three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $a_theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A cast $cmd;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [1, 2];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [1, 2];
+}

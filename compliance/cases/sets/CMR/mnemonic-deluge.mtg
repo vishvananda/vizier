@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMR.mnemonic-deluge";
+case = "Three copies of an instant in the graveyard of the opponent are cast for free and Mnemonic Deluge is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Mnemonic Deluge"];
+covers = ["707.12", "707.12a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 6 };
+  mana B = {};
+  card oracle "56de4cdc-4db0-48ec-8a16-f66086507233" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $bolt;
+  A choose for $card choice 0 = $created_copy_1;
+  A choose for $created_copy_1 choice 0 = B;
+  A choose for $card choice 0 = $created_copy_2;
+  A choose for $created_copy_2 choice 0 = B;
+  A choose for $card choice 0 = $created_copy_3;
+  A choose for $created_copy_3 choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

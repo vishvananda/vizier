@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TMP.minion-of-the-wastes";
+case = "Minion of the Wastes has the five life paid as its power and toughness and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Minion of the Wastes"];
+covers = ["119.4", "614.12a", "604.3", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 3, colorless: 3 };
+  mana B = {};
+  card oracle "2593944c-1bde-4307-b3ca-f7ecbeb027c1" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 5;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+  A assign combat_damage from $card = [$bear: 2, B: 3];
+}

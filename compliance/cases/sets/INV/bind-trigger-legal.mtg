@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.INV.bind-trigger-legal";
+case = "Bind can target the activated ability that waits beside a triggered ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Bind"];
+covers = ["602.1", "603.3", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "2b9557df-7158-4ada-be77-5c346851a568" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3faab84f-7055-4554-b948-181928d8d4e2" as $cust { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  B cast $cust hold;
+  B pass priority;
+  A pass priority;
+  B activate $seal ability printed 1 targeting A hold creating $ability;
+  B pass priority;
+  A cast $card targeting $ability;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.kargan-intimidator-twice";
+case = "A mode of Kargan Intimidator that was chosen this turn cannot be chosen again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Kargan Intimidator"];
+covers = ["700.2", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "045bf1fd-f375-47a0-9983-7e2ebfed7854" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 1]; };
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 1]; };
+}

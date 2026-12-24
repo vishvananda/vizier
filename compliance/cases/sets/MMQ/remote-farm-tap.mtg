@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MMQ.remote-farm-tap";
+case = "Remote Farm taps and loses one of two counters for two white mana and is not sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Remote Farm"];
+covers = ["602.2b", "605.3b", "106.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2c38f4c7-1b3f-42b4-a175-edab7acd6cc6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"depletion": 2}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.WOE.questing-druid";
+case = "The Druid gets one counter each for a white, blue, black and red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Questing Druid // Seek the Beast"];
+covers = ["603.2", "105.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1 };
+  mana B = {};
+  card oracle "555df32f-f8e9-49af-bc4a-1194ea325a97" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $w { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = A; zone = hand; }
+  card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $b { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $r { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $w targeting $bear;
+  A cast $u targeting $theirs;
+  A cast $b targeting $bear;
+  A cast $r targeting B;
+}

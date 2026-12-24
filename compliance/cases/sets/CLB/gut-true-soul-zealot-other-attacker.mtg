@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.gut-true-soul-zealot-other-attacker";
+case = "Another creature that attacks triggers Gut, which stays back, and a different creature can be sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Gut, True Soul Zealot"];
+covers = ["508.1m", "508.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "60e7130a-d321-4e50-93a4-999013c76054" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$food];
+  A pass priority; B pass priority;
+  B block [];
+}

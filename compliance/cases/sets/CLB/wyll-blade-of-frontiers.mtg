@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CLB.wyll-blade-of-frontiers";
+case = "Wyll makes a six-sided die roll use the higher of two dice and gets one counter for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Wyll, Blade of Frontiers"];
+seed = 6;
+covers = ["706.2", "706.6", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4fb254cf-b60c-4a3e-b753-4213cb572837" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f764d09-bfbf-4222-bd73-46d6cce8b470" as $abom { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $abom ability printed 2;
+}

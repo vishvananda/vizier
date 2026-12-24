@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C19.doomed-artisan-attack-partner";
+case = "A Sculpture of A cannot attack, attacking with bear";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Doomed Artisan"];
+covers = ["508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "70c92f25-32d6-4cda-b961-cf2680bd59ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $auto { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $land;
+  A attack [$bear] at B;
+}

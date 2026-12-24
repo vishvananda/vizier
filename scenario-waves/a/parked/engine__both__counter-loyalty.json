@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/counter-loyalty",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/counter-loyalty",
+   "kind": "engine",
+   "card": "2867d539-6a63-4fae-aae2-a7fdd4dd9f28",
+   "name": "Chandra, Fire Artisan",
+   "case": "set.WAR.chandra-fire-artisan-shock",
+   "task": "A567",
+   "kit": "K14",
+   "catalog_hash": "56e9694252581073cf37123a33b4beb7e0c0ecb6d40cc898212a53928e625dc5",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "Loyalty counters removed by damage (120.3c) must trigger Chandra: she deals 2 damage to the planeswalker that A chooses (Jace 5 to 3). The engine puts no trigger on the stack and asks for no target (loyalty of Chandra does go down). The same with combat damage from two attackers; removal as the -7 cost does trigger.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='jace', key='loyalty'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=5); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='jace', key='loyalty'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=5); ",
+   "check_sha": "da72feae3e4a8f28",
+   "mtg_sha": "a4e3763ba9fdacb7",
+   "state": "open"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONE.blue-sun-s-twilight-too-small";
+case = "A creature with mana value four is no legal target with X three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Blue Sun's Twilight"];
+covers = ["601.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "11e637b4-6ce0-4514-98d6-02a2d073f73b" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [$crab]; };
+}

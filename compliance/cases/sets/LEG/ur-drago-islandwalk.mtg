@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LEG.ur-drago-islandwalk";
+case = "An attacker with islandwalk still cannot be blocked by a defender with an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Ur-Drago"];
+covers = ["702.14c", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "537162d5-a2c2-4ad4-9fae-d2ec7a269dcc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$att] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$bear -> $att];
+}

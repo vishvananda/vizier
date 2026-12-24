@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C19.pristine-angel-red";
+case = "The untapped Angel cannot be targeted by Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Pristine Angel"];
+covers = ["702.16b", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "275f70e9-a5b8-4eeb-935d-8f4cffc3293b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $src { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $src targeting $card;
+}

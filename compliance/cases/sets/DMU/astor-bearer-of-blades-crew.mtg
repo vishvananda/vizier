@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMU.astor-bearer-of-blades-crew";
+case = "A Vehicle of Astor's controller is crewed with total power one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Astor, Bearer of Blades"];
+covers = ["702.122a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "196962f0-6aff-4198-9e0c-eaf42aeaf147" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $sent { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sent ability printed 2 choosing { sacrifice = $mem; };
+}

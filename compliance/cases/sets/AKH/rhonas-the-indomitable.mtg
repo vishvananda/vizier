@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AKH.rhonas-the-indomitable";
+case = "The ability gives another creature plus two and trample, which lets Rhonas attack; Rhonas has deathtouch and is indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Rhonas the Indomitable"];
+covers = ["702.2b", "702.12b", "702.19b", "508.1c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "5d2acd3e-4782-42e3-bcd5-80f8b439cc28" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bears;
+  A pass priority;
+  B cast $murder targeting $card;
+  A attack [$card, $bears] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $card, $m -> $bears];
+  A assign combat_damage from $bears = [$m: 1, B: 3];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.INV.dream-thrush";
+case = "The chosen basic land type replaces Forest, so the land pays for Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Dream Thrush"];
+covers = ["305.7", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "111f3f1c-4387-4e61-8bff-6ebe3b7b9d9f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $forest;
+  A choose for $card choice 0 = mountain;
+  A cast $shock targeting B;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.AFR.drizzt-do-urden";
+case = "Drizzt creates a trampling 4/1 Cat, strikes twice, and gets one counter when the Cat with power four dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Drizzt Do'Urden"];
+covers = ["702.4b", "702.19b", "603.4", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1e939df0-d421-42b7-b642-88b3555fd8df" as $card { owner = A; zone = hand; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $mender { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1, $card] at B hold;
+  A pass priority; B pass priority;
+  B block [$mender -> $created_token_1];
+  A assign combat_damage from $created_token_1 = [$mender: 1, B: 3];
+}

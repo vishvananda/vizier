@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DSK.enduring-vitality-vigilance";
+case = "It attacks and stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Enduring Vitality"];
+covers = ["702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3577c47e-76d3-4659-b922-31c4b74be3a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

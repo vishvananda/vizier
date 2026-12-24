@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.GPT.stitch-in-time-two";
+case = "Of two copies one wins and one loses its flip, so there is exactly one extra turn and the turn after it is that of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Stitch in Time"];
+seed = 1;
+covers = ["705.1", "705.2", "500.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 2, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ag;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bk;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl;
+  }
+  card oracle "59b2a90e-542f-4fb0-b290-ac79dc2892a4" as $card { owner = A; zone = hand; }
+  card oracle "59b2a90e-542f-4fb0-b290-ac79dc2892a4" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $second;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.heliod-god-of-the-sun-four";
+case = "With devotion four Heliod is no creature, and her other creatures still have vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Heliod, God of the Sun"];
+covers = ["700.5", "613.1d", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4ea488b2-5ba0-4565-b928-570c8e03b926" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $horse { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ddc1256-a166-464f-8136-bd111cba6327" as $keepers { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$lions] at B;
+}

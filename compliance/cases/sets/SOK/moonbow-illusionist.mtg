@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOK.moonbow-illusionist";
+case = "The Illusionist returns a land of its controller and turns the Mountain of the opponent into an Island, which then pays for a blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Moonbow Illusionist"];
+covers = ["602.2b", "305.7", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "411137a5-7054-42bc-a731-88a15e5e6b9d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $m choosing { return = [$p]; };
+  A choose for $card choice 0 = Island;
+  A pass priority;
+  B cast $s;
+}

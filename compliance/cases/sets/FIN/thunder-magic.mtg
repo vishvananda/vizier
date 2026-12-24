@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIN.thunder-magic";
+case = "The three tiers deal two, four and eight damage for their three costs";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Thunder Magic"];
+covers = ["702.183a", "601.2f", "120.3e", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 8 };
+  mana B = {};
+  card oracle "623c1873-cd83-4a5f-b391-fd0d2bb89061" as $c1 { owner = A; zone = hand; }
+  card oracle "623c1873-cd83-4a5f-b391-fd0d2bb89061" as $c2 { owner = A; zone = hand; }
+  card oracle "623c1873-cd83-4a5f-b391-fd0d2bb89061" as $c3 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $z { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$x]; };
+  A cast $c2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$y]; };
+  A cast $c3 choosing { mode_group 1 = [mode 3]; target_group 1 = [$z]; };
+}

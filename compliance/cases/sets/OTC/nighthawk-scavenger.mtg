@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.OTC.nighthawk-scavenger";
+case = "The power is one plus the three card types in the graveyard of the opponent, and the damage gains life and destroys a tougher blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Nighthawk Scavenger"];
+covers = ["604.3", "613.4a", "702.2b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "379ed4ec-8f2e-448b-9ed2-a3181e2f877e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $gm { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gs1 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gs2 { owner = B; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $card];
+}

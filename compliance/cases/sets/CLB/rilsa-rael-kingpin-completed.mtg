@@ -1,0 +1,52 @@
+compliance = 5;
+id = "set.CLB.rilsa-rael-kingpin-completed";
+case = "With a completed dungeon the attacking Bear gets five more power, first strike, menace and deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Rilsa Rael, Kingpin"];
+covers = ["603.2", "702.7b", "702.111b", "702.2b", "309.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 16 };
+  mana B = {};
+  card oracle "57f6a8c2-9d84-4640-9b92-8b8611e05773" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a53baf90-8d0c-4900-9f24-893ad31628ec" as $door { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $arachnoid { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+}
+
+actions {
+  A activate $door ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $door choice 0 = dungeon "Lost Mine of Phandelver";
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = [];
+
+  A activate $door ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $door choice 0 = 0;
+  A pass priority; B pass priority;
+
+  A activate $door ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $door choice 0 = 1;
+  A pass priority; B pass priority;
+
+  A activate $door ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $door choice 0 = 0;
+  A pass priority; B pass priority;
+
+  A attack [$bear, $card] at B hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+
+  B block [$arachnoid -> $bear, $spider -> $bear, $second -> $card];
+  A assign combat_damage from $bear = [$arachnoid: 1, $spider: 6];
+}

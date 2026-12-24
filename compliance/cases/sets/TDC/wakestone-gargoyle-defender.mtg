@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDC.wakestone-gargoyle-defender";
+case = "Without the ability the Gargoyle cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Wakestone Gargoyle"];
+covers = ["702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "11284767-7095-4e0e-bc60-c69d58098348" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b4cb111-ecf7-4ff7-a9e3-c944054f3370" as $sentry { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

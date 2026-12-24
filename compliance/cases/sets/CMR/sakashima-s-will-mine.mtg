@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMR.sakashima-s-will-mine";
+case = "A commander of its caster lets Sakashima's Will take both modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Sakashima's Will"];
+covers = ["601.2b", "700.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "2c3c3bec-00f0-4de2-b929-73f1c9276ec4" as $will { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $boss { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $given { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $will choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [B]; };
+  B choose for $will choice 0 = $given;
+  A choose for $will choice 0 = $wurm;
+}

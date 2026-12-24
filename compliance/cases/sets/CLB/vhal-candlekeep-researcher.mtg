@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.vhal-candlekeep-researcher";
+case = "Vhal attacks without tapping, then taps for colorless mana equal to its toughness of 5 and pays an ability with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Vhal, Candlekeep Researcher"];
+covers = ["702.20b", "605.3b", "106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7253e7d1-b1df-4637-bf64-850be7fa5188" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A attack [$card] at B;
+  A activate $card ability printed 2;
+}

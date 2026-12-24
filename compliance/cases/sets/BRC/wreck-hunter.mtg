@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.BRC.wreck-hunter";
+case = "Flashed in, Wreck Hunter makes one tapped Powerstone for each nonland card that went from the battlefield to the targeted graveyard this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Wreck Hunter"];
+covers = ["702.8a", "603.6a", "111.10", "115.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 2 };
+  mana B = { white: 1, red: 2, colorless: 3 };
+  card oracle "08dcda8e-704d-444e-a7ca-34586a7f42a7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d21a89eb-7c5b-459a-acc7-12b20b13bf79" as $strip { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = B; zone = graveyard; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $strip ability printed 2 targeting $forest;
+  B cast $raise;
+  B cast $line choosing { variable x = 2; };
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+}

@@ -1,6 +1,6 @@
 {
  "key": "engine/both/engine-fault-program_evaluation",
- "cards": 6,
+ "cards": 9,
  "rows": [
   {
    "key": "engine/both/engine-fault-program_evaluation",
@@ -102,6 +102,74 @@
    "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
    "check_sha": "3aaff610341ce667",
    "mtg_sha": "43bca79c7f3eceaa",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-program_evaluation",
+   "kind": "engine",
+   "card": "3d038f7c-95fa-4b71-8f74-b9b4dd45cde0",
+   "name": "Ertai Resurrected",
+   "case": "set.DMU.ertai-resurrected-ability",
+   "task": "A570",
+   "kit": "K14",
+   "catalog_hash": "7435759acc892dc42b3bfb500d4b69307f77d4ec4550d5424ef300050c80b90f",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Ertai must counter the Seal of Fire ability and then its controller draws a card. Instead the engine stops with program_evaluation when the trigger resolves.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "0dc6274a9c611d6f",
+   "mtg_sha": "482002537d1ba136",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-program_evaluation",
+   "kind": "engine",
+   "card": "3d038f7c-95fa-4b71-8f74-b9b4dd45cde0",
+   "name": "Ertai Resurrected",
+   "case": "set.DMU.ertai-resurrected-trigger",
+   "task": "A570",
+   "kit": "K14",
+   "catalog_hash": "7435759acc892dc42b3bfb500d4b69307f77d4ec4550d5424ef300050c80b90f",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Ertai must counter the Koala-Sheep triggered ability and then its controller draws a card. Instead the engine stops with program_evaluation when the trigger resolves.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "9e5ca948d4d501fd",
+   "mtg_sha": "e6d5c4edd6cec00e",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-program_evaluation",
+   "kind": "engine",
+   "card": "36a7d1a6-4eb8-4ddc-942c-00fd2acbf2ee",
+   "name": "Sinister Waltz",
+   "case": "set.VOC.sinister-waltz",
+   "task": "A579",
+   "kit": "K14",
+   "catalog_hash": "098e4b902d110e9e376c7933c4818f0583fcf4e5b693e8e8f15d34e89982f1ca",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "By 608.2c two of the three targeted creature cards return at random and the remaining one goes to the bottom of the library. Casting the spell with three targets stops with 'engine fault: program_evaluation' on both boundaries. The case sinister-waltz-legal shows the same fault; the refused cases with 2 and 4 targets pass.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "a76dbd8983a27096",
+   "mtg_sha": "d998d94c7b3ae5f5",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-program_evaluation",
+   "kind": "engine",
+   "card": "0cc38d20-5ae8-413a-9f26-ff13cd92f24c",
+   "name": "Bone Harvest",
+   "case": "set.MIR.bone-harvest",
+   "task": "A583",
+   "kit": "K14",
+   "catalog_hash": "b11f2be75755977ad00d25f6415cad5c5b4fd65944daf095bbe584a2c17298ad",
+   "boundary": "both",
+   "rule": "603.7a",
+   "note": "Bone Harvest must put the target cards on top of the library and create a delayed draw at the next turn's upkeep. Instead casting/resolving it ends in ENGINE FAULT program_evaluation; also with one target (bone-harvest-single) and with no target (bone-harvest-none), so the fault is independent of the order choice.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "36fbb58455f03a74",
+   "mtg_sha": "f609df89666d88fc",
    "state": "open"
   }
  ]

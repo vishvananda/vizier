@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRO.defabricate-thopter";
+case = "The first mode of Defabricate can target an artifact creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Defabricate"];
+covers = ["601.2c", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "60fc5eb0-95d6-49b0-a538-945ef599e484" as $d { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $thing { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $thing hold;
+  B pass priority;
+  A cast $d choosing { mode_group 1 = [mode 1]; target_group 1 = [$thing]; };
+}

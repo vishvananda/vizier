@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EMA.ichorid-two";
+case = "Of two Ichorids in the graveyard the first one exiles the other, whose trigger then does nothing to the second black creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Ichorid"];
+covers = ["603.4", "406.2"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5261ba70-b641-461d-9d9f-fce17764ad67" as $i1 { owner = A; zone = graveyard; }
+  card oracle "5261ba70-b641-461d-9d9f-fce17764ad67" as $i2 { owner = A; zone = graveyard; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $b { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A choose for $i1 choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $i2 choice 0 = [$i1];
+  A pass priority; B pass priority;
+}

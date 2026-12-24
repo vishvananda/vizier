@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DGM.exava-rakdos-blood-witch-no-counter";
+case = "Without a counter the new creature has no haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Exava, Rakdos Blood Witch"];
+covers = ["302.6", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "524249cd-68d9-472a-89cd-5872641ca6de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5cee3505-0291-4f1b-9e5f-2909a31acd8e" as $rev { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rev;
+  A choose for $rev choice 0 = 0;
+  A attack [$rev] at B;
+}

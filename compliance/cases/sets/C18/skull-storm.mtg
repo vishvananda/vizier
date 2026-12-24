@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.C18.skull-storm";
+case = "After two casts of the commander from the command zone Skull Storm resolves three times: two creatures of the opponent are sacrificed and then they lose half of 19 life rounded up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Skull Storm"];
+covers = ["603.6a", "707.10", "701.21a", "903.8", "107.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 1, black: 2, colorless: 9 };
+  mana B = {};
+  card oracle "6f34d70e-7a3a-43f7-b2c9-f89519804d3c" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; zone = command; commander = A; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player B { life = 19; }
+}
+
+actions {
+  A cast $isa;
+  A cast $shock targeting $isa;
+  A choose for $isa choice 0 = [$isa];
+  A cast $isa;
+  A cast $card;
+  B choose for $card choice 0 = [$x];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

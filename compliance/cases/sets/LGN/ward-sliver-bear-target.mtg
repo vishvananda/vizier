@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LGN.ward-sliver-bear-target";
+case = "A red spell can target a creature of B that is no Sliver";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Ward Sliver"];
+covers = ["702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "7c259e83-1d85-4267-a2e6-1a0fbacae3fe" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 4;
+  A cast $shock targeting $bear;
+}

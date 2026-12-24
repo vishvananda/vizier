@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ECL.spell-snare-three";
+case = "Spell Snare cannot target a spell with mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Spell Snare"];
+covers = ["202.3", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "38877c68-b69b-4ee1-8e8f-5137a184a8f7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $one { owner = B; zone = hand; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $three { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $three hold;
+  B pass priority;
+  A cast $card targeting $three;
+}

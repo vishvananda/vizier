@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.THB.purphoros-bronze-blooded-theirs-wait";
+case = "The opponent casts the creature and does not attack with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Purphoros, Bronze-Blooded"];
+covers = ["702.10b", "302.6", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "6728b9d0-d3ab-4ba3-af13-63cb83e0ed99" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $mino { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c63a9a3d-13df-4a94-a8e1-18071c351a8d" as $prowler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $bd { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bdeep;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $btop;
+  }
+}
+
+actions {
+  A cast $dwarf;
+  A attack [$dwarf] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bd;
+  B attack [] at A;
+}

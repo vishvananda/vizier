@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MOM.archangel-elspeth";
+case = "Elspeth's Soldier token gains life when it deals damage on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Archangel Elspeth"];
+covers = ["606.4", "111.4", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0b2481d6-97a0-4f92-b7e5-3451863fd7fb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  zone A.library bottom_to_top {
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $third;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $drawn;
+  }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B;
+}

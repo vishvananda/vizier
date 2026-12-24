@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ROE.gravitational-shift";
+case = "Flying creatures of both players get two more power and creatures without flying of both players get two less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Gravitational Shift"];
+covers = ["611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "0411aead-9f77-435d-a343-635f23221cf7" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $x { owner = A; zone = hand; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $aground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $bground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

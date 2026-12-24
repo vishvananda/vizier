@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDC.steward-of-the-harvest-mine";
+case = "An own creature uses the mana ability of the exiled Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Steward of the Harvest"];
+covers = ["607.2a", "602.2"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1bb7a942-c4b9-47a2-9782-3ec3efcdaff5" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; zone = graveyard; }
+}
+
+actions {
+A cast $card;
+  A choose for $card choice 0 = [$m];
+  A pass priority; B pass priority;
+  A activate $mine ability printed 1;
+}

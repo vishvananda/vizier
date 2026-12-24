@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WAR.finale-of-eternity-equal";
+case = "A creature with toughness 3 is a target for X = 3 and a creature with toughness 5 stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Finale of Eternity"];
+covers = ["107.3a", "601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3113afec-d4ae-46b5-9952-89e2e2c9ae7b" as $card { owner = A; zone = hand; }
+  card oracle "0bb1c704-47f1-4d0c-8158-cfcd0b5e4d06" as $three { owner = B; controller = B; zone = battlefield;  }
+  card oracle "48cc79b8-f7a5-474b-bd88-7cd6ae673086" as $five { owner = B; controller = B; zone = battlefield;  }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [$three]; };
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLB.you-ve-been-caught-stealing";
+case = "Threaten the Merchant makes both creatures of the opponent block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "You've Been Caught Stealing"];
+covers = ["509.1c", "700.2a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "750b61a1-7eb1-4ce2-8a56-fa63f8e48755" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $atk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A attack [$atk] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $atk, $b2 -> $atk];
+  A assign combat_damage from $atk = [$b1: 1, $b2: 0];
+}

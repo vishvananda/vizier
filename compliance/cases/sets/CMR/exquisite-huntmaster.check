@@ -1,0 +1,13 @@
+legal;
+$card.zone = exile;
+B.life = 16;
+C.life = 16;
+$created_token_1.subtypes = ["Elf", "Warrior"];
+$created_token_1.colors = [green];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$created_token_1, $created_token_2, $created_token_3];
+$created_token_2.subtypes = ["Elf", "Warrior"];
+$created_token_3.subtypes = ["Elf", "Warrior"];
+turn.phase = ending;
+stack.objects = [];

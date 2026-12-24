@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DOM.kamahl-s-druidic-vow-no-legend";
+case = "Kamahl's Druidic Vow cannot be cast without a legendary creature or planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Kamahl's Druidic Vow"];
+covers = ["205.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "7d012731-f921-47bf-a2da-ce494650cd4f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark;
+    card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 4; };
+}

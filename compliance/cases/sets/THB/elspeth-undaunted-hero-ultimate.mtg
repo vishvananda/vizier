@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.THB.elspeth-undaunted-hero-ultimate";
+case = "Elspeth's minus eight gives only her controller's creatures flying and plus four, her devotion to white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Elspeth, Undaunted Hero"];
+covers = ["606.4", "700.5", "702.9b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "3f9a797b-85e7-474e-aefe-7e2ec08fc5b7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $fault choosing { variable x = 1; };
+}

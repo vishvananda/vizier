@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HML.irini-sengir";
+case = "Green and white enchantment spells cost two more, a green creature spell and a red enchantment spell do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Irini Sengir"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 1, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "2727a7ec-1cf7-4cd7-b5d4-955db940ddd9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $strength { owner = A; zone = hand; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $clean { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $fire { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $strength;
+  A cast $clean;
+  A cast $bears;
+  A cast $fire;
+}

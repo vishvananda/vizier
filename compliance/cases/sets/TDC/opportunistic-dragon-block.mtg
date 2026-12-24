@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.TDC.opportunistic-dragon-block";
+case = "The stolen Human cannot block for its new controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Opportunistic Dragon"];
+covers = ["509.1b", "611.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "46f46bdd-52b8-436f-9a39-f5360a84b2cd" as $card { owner = A; zone = hand; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $h { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $h;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$m] at A hold;
+  B pass priority; A pass priority;
+  A block [$h -> $m];
+}

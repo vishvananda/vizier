@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MIC.sigarda-s-vanguard";
+case = "Cast with flash in combat, the entering Vanguard gives the blocker with power one double strike, so it destroys a 2/2 attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Sigarda's Vanguard"];
+covers = ["702.8a", "603.6a", "702.4b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "147d8a1f-fe82-4078-a281-29a2eed4c750" as $card { owner = A; zone = hand; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $mender { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$att] at A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = [$mender];
+  B pass priority; A pass priority;
+  A block [$mender -> $att];
+}

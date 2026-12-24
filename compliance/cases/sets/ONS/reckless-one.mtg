@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ONS.reckless-one";
+case = "Reckless One attacks the turn it is cast with power and toughness equal to all Goblins on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Reckless One"];
+covers = ["702.10b", "604.3", "208.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "6c8a8a7a-ee4f-4005-b6a2-fc418e396748" as $card { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $theirs1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $theirs2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

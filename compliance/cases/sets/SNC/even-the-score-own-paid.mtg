@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SNC.even-the-score-own-paid";
+case = "A pays the full price of Even the Score after drawing four cards itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Even the Score"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, blue: 3, colorless: 3 };
+  mana B = {};
+  card oracle "25f5cca6-a414-46d9-82e3-ce2fa21b14ca" as $card { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $s1 { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $s2 { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $s3 { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $s4 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A activate $s1 ability printed 2;
+  A activate $s2 ability printed 2;
+  A activate $s3 ability printed 2;
+  A activate $s4 ability printed 2;
+  A cast $card choosing { variable x = 3; };
+}

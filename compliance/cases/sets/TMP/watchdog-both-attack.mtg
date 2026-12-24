@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.TMP.watchdog-both-attack";
+case = "An attacker of the controller of Watchdog deals full damage, and an attacker of the opponent deals one less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Watchdog"];
+covers = ["508.1b", "613.4c", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6a951d2d-fc5a-4f41-bd77-3e301b76cf47" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c1; }
+}
+
+actions {
+  A attack [$own] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$b1, $b2] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $b1];
+  B pass priority; A pass priority;
+}

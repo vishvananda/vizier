@@ -1,0 +1,75 @@
+compliance = 5;
+id = "set.MKM.delney-streetwise-lookout";
+case = "Small own triggers fire twice and others once, and every block that Delney does not forbid is allowed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Delney, Streetwise Lookout"];
+covers = ["509.1b", "603.2d", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "245d0ccf-87b6-460a-8b99-9e2079f2d375" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f19f28e5-9cad-4398-b2d4-9e7fefb23cb4" as $hart { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = A; zone = hand; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $bbig { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $bwarden { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2; }
+}
+
+actions {
+  A attack [$abear, $big] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bbear -> $abear, $bbig -> $big];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $land;
+  A choose for $hart choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $hart choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $hart choice 0 = true;
+  A cast $koala hold;
+  A pass priority;
+  B pass priority;
+  A choose for $koala choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$bbear2] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$koala -> $bbear2];
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MSH.alien-invasion";
+case = "With two invasion counters the Alien token gets two +1/+1 counters and attacks with haste for three, and the enchantment then has three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Alien Invasion"];
+covers = ["507.1", "603.2", "111.3", "122.1", "702.10b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c854a07-e031-458e-a335-9c31865020b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"invasion": 2, "charge": 1}; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B;
+}

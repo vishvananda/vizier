@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.phyrexian-censor-second";
+case = "A second non-Phyrexian spell of the same turn cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Phyrexian Censor"];
+covers = ["101.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4c77de57-29fd-45ba-b2c7-eef231c6b7c7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $x { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m;
+  A cast $x;
+}

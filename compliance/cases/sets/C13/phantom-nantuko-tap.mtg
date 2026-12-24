@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.C13.phantom-nantuko-tap";
+case = "Tapping puts one +1/+1 counter on Nantuko";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Phantom Nantuko"];
+covers = ["602.2b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0951b529-646c-4dfd-88ad-84ee117ce722" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

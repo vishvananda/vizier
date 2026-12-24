@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SHM.advice-from-the-fae";
+case = "With more creatures than the opponent A puts two of the top five cards into the hand and the other three on the bottom in the chosen order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Advice from the Fae"];
+covers = ["608.2c", "401.4", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3 };
+  mana B = {};
+  card oracle "5063f015-bd1c-4e14-9888-63e202be2ac8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep1;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $e;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$a, $e];
+  A choose for $card choice 0 = ordered [$b, $c, $d];
+}

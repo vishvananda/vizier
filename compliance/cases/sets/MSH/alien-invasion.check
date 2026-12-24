@@ -1,0 +1,11 @@
+legal;
+B.life = 17;
+$card.counter["invasion"] = 3;
+$card.counter["charge"] = 1;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.counter["+1/+1"] = 2;
+$created_token_1.subtypes = ["Alien"];
+$created_token_1.colors = [red];
+$created_token_1.name = "Alien Token";
+battlefield.objects = [$card, $created_token_1];

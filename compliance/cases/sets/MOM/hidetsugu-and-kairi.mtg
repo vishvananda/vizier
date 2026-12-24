@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MOM.hidetsugu-and-kairi";
+case = "Entering draws three and puts two chosen cards on top, and dying exiles the sorcery there, drains its mana value and lets its controller cast it for free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Hidetsugu and Kairi"];
+covers = ["603.6a", "121.1", "603.6c", "608.2g", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 1, colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "18591d9e-c9f5-4ae8-aee1-8580bc8fa600" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h0 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$div, $h0];
+  A choose for $card choice 0 = ordered [$div, $h0];
+  A pass priority;
+  B cast $murder targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $div;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RTR.dead-reveler-block";
+case = "Dead Reveler with a +1/+1 counter cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Dead Reveler"];
+covers = ["702.98a", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5cee3505-0291-4f1b-9e5f-2909a31acd8e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$atk] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $atk];
+}

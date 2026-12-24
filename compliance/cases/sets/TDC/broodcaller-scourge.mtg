@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.TDC.broodcaller-scourge";
+case = "Only damage of its controller's Dragons counts: the opponent's Dragon triggers nothing, and a Bear beside the Scourge adds nothing to the limit of 5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Broodcaller Scourge"];
+covers = ["702.9b", "510.2", "603.2", "202.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "16aa790a-8f7c-401c-9d43-dc9440a6f585" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2392a41a-59d3-4749-be94-4d9df0af9c4c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_shock { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $a_wurm { owner = A; zone = hand; }
+  card oracle "2bddbd7d-9b6b-4166-88de-368d91c7fe4f" as $b_sentinel { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $z_drawn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest; }
+}
+
+actions {
+  B attack [$theirs] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+}

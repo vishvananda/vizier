@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NEO.guardians-of-oboro";
+case = "The Guardians with a charge counter and a Wall with a +1/+1 counter attack although they have defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Guardians of Oboro"];
+covers = ["702.3b", "700.9", "508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "42b28dfb-de4d-4005-b0d7-1db3917cf159" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A attack [$card, $wall] at B;
+}

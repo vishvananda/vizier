@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BRO.awaken-the-woods";
+case = "With X three it creates exactly three green 1/1 Forest Dryad land creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Awaken the Woods"];
+covers = ["608.2c", "107.3a", "111.4", "305.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3cc79d36-1a24-4395-8ad1-915a65db8a60" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.CMM.heliod-god-of-the-sun";
+case = "With devotion five Heliod is an indestructible creature, the other creatures of her controller have vigilance, and the ability makes a Cleric";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Heliod, God of the Sun"];
+covers = ["700.5", "702.12b", "702.20b", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "4ea488b2-5ba0-4565-b928-570c8e03b926" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $horse { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ddc1256-a166-464f-8136-bd111cba6327" as $keepers { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bdeep;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $btop;
+  }
+}
+
+actions {
+  A activate $card ability printed 4;
+  A pass priority;
+  B cast $murder targeting $card;
+  A attack [$card, $horse] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$bears] at A;
+}

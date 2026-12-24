@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.NEO.guardians-of-oboro-counter";
+case = "The Guardians with a counter attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Guardians of Oboro"];
+covers = ["702.3b", "700.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "42b28dfb-de4d-4005-b0d7-1db3917cf159" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A attack [$card] at B;
+}

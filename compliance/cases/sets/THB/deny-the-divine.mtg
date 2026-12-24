@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.THB.deny-the-divine";
+case = "Deny the Divine exiles a countered creature spell and enchantment spell but not a spell that cannot be countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Deny the Divine"];
+covers = ["701.6a", "101.2", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 3, colorless: 6 };
+  mana B = { green: 2, white: 3, colorless: 6 };
+  card oracle "0146de73-29bf-415a-b450-11074553f715" as $card { owner = A; zone = hand; }
+  card oracle "0146de73-29bf-415a-b450-11074553f715" as $card2 { owner = A; zone = hand; }
+  card oracle "0146de73-29bf-415a-b450-11074553f715" as $card3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; zone = hand; }
+  card oracle "82cdd612-3322-4372-810f-1ff106ea8e6a" as $dromoka { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $card targeting $bear;
+  B cast $anthem hold;
+  B pass priority;
+  A cast $card2 targeting $anthem;
+  B cast $dromoka hold;
+  B pass priority;
+  A cast $card3 targeting $dromoka;
+}

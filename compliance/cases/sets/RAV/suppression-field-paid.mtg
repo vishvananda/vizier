@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.RAV.suppression-field-paid";
+case = "Seal of Fire is activated with two mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Suppression Field"];
+covers = ["602.2b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "63439f19-01e5-4ae1-9841-90493d62d0c8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $afire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $afire ability printed 1 targeting B;
+}

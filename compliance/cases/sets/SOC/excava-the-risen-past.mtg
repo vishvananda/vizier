@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOC.excava-the-risen-past";
+case = "Excava attacks in the turn it was cast and returns an enchantment of mana value three as a 1/1 Spirit creature with a finality counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Excava, the Risen Past"];
+covers = ["508.3a", "122.1h", "702.10b", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "77216636-f76d-4c5e-b1ac-ab1844753f05" as $card { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $anthem;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

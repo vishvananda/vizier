@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FIN.blazing-bomb-count";
+case = "Four mana for a noncreature spell put exactly one counter on Blazing Bomb, while three mana and a creature spell of six mana add none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Blazing Bomb"];
+covers = ["603.4", "122.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, green: 2, colorless: 7 };
+  mana B = {};
+  card oracle "088acd15-029b-4091-960a-d5060a364ca9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "07b28ed7-eab8-4560-9994-3befcba876d3" as $four { owner = A; zone = hand; }
+  card oracle "07b28ed7-eab8-4560-9994-3befcba876d3" as $three { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $four choosing { variable x = 2; target_group 1 = [B]; };
+  A cast $three choosing { variable x = 1; target_group 1 = [B]; };
+  A cast $wurm;
+}

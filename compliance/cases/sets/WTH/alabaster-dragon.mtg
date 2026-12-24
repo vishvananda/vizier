@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WTH.alabaster-dragon";
+case = "The flying Dragon is missed by Fault Line, and when it dies it is shuffled into the library of its owner, not of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Alabaster Dragon"];
+covers = ["702.9b", "603.6c", "400.3", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 9 };
+  mana B = {};
+  card oracle "2392a41a-59d3-4749-be94-4d9df0af9c4c" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_island; }
+}
+
+actions {
+  A cast $line choosing { variable x = 5; };
+  A cast $bolt targeting $card;
+  A cast $shock targeting $card;
+}

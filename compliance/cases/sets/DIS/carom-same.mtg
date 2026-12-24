@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DIS.carom-same";
+case = "The same creature cannot be both targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Carom"];
+covers = ["115.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "05775dea-d7f0-4e0b-af4d-ba8d320dc4c0" as $card { owner = A; zone = hand; }
+  card oracle "48cc79b8-f7a5-474b-bd88-7cd6ae673086" as $prot { owner = A; controller = A; zone = battlefield;  }
+  card oracle "0bb1c704-47f1-4d0c-8158-cfcd0b5e4d06" as $other { owner = B; controller = B; zone = battlefield;  }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$prot]; target_group 2 = [$prot]; };
+}

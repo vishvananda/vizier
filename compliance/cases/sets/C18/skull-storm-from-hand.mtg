@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C18.skull-storm-from-hand";
+case = "A commander that was cast from the hand gives no copy, so the opponent sacrifices one creature of their choice and keeps the other one and their life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Skull Storm"];
+covers = ["903.8", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2, colorless: 7 };
+  mana B = {};
+  card oracle "6f34d70e-7a3a-43f7-b2c9-f89519804d3c" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; zone = hand; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  player B { life = 19; }
+}
+
+actions {
+  A cast $isa;
+  A cast $card;
+  B choose for $card choice 0 = [$y];
+}

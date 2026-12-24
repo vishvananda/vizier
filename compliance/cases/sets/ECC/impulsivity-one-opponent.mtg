@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECC.impulsivity-one-opponent";
+case = "Each token of encore must attack its own opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Impulsivity"];
+covers = ["702.141a", "508.1d"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 2, colorless: 7 };
+  mana B = {};
+  mana C = {};
+  card oracle "02b6900b-219f-4832-8f93-6ef27ee76c0c" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $created_token_1 choice 0 = ordered [1, 2];
+  A attack [$created_token_1 -> B, $created_token_2 -> B] at B hold;
+}

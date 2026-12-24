@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ORI.tainted-remedy";
+case = "The opponent who would gain three life loses three life and the controller still gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Tainted Remedy"];
+covers = ["614.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "51b114cd-c174-4d74-a854-07c68b41fc9d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e19c0205-67e3-4e44-995b-751e18fdaafd" as $mine { owner = A; zone = hand; }
+  card oracle "e19c0205-67e3-4e44-995b-751e18fdaafd" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $theirs;
+}

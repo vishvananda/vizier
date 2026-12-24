@@ -1,0 +1,23 @@
+{
+ "key": "engine/native/life",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/native/life",
+   "kind": "engine",
+   "card": "3180ee4f-66d7-4b73-bc10-9ee0c790ec18",
+   "name": "Flameblast Dragon",
+   "case": "set.C18.flameblast-dragon",
+   "task": "A609",
+   "kit": "K14",
+   "catalog_hash": "b6e68597fce8c5c19931f0e8e2be6385ba6d0b5e61de407181f65c4feb5941de",
+   "boundary": "native",
+   "rule": "107.3f",
+   "note": "Attack trigger: A declines once (payment cancel), then on the next attack pays with four named Mountains, so X is 3 and B must lose 3 (B at 12 after the earlier 5 combat damage, Dragon blocked the second time). Player view gives this; native differs in B.life only. The script has no line that states X: 'choose choice 0 = 3' finds no pending choice and 'payment variable x = 3' is unsupported, so the engine never asks the controller for X.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=12); observed TypedValue(kind='integer', value=15); \nplayer-view: ",
+   "check_sha": "dc088dad52883994",
+   "mtg_sha": "c824ffc1f924d173",
+   "state": "open"
+  }
+ ]
+}

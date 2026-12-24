@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TDM.magmatic-hellkite";
+case = "Magmatic Hellkite destroys the nonbasic land of B, B fetches a basic land tapped with a stun counter and shuffles, and the Hellkite flies over Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Magmatic Hellkite"];
+covers = ["603.6a", "701.8a", "701.23a", "701.24a", "122.1d", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 3 };
+  mana B = {};
+  card oracle "2a3b29c3-f69d-4671-8907-600d21528153" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $mine { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $a_nonbasic;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = 1;
+  A cast $fault choosing { variable x = 1; };
+}

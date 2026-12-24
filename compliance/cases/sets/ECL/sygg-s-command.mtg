@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ECL.sygg-s-command";
+case = "Sygg's Command copies a Merfolk, gives its caster's creatures lifelink, makes the opponent draw, and taps a creature with a stun counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Sygg's Command"];
+covers = ["700.2d", "702.15b", "707.2", "111.3", "122.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "7fe5baab-b182-4cd9-bea5-912ce9b1464a" as $first { owner = A; zone = hand; }
+  card oracle "7fe5baab-b182-4cd9-bea5-912ce9b1464a" as $second { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $fish { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $sleeper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$fish]; target_group 2 = [A]; };
+  A cast $second choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [B]; target_group 2 = [$sleeper]; };
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $mine];
+}

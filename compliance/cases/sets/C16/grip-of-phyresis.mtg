@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C16.grip-of-phyresis";
+case = "Grip of Phyresis takes the Sledge of the opponent and puts it on a new black Germ, and keeps it after the turn ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Grip of Phyresis"];
+covers = ["613.1b", "111.4", "701.3a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4c95b2fe-d107-44f9-b877-8bd4799f5a65" as $card { owner = A; zone = hand; }
+  card oracle "00573e77-8ff6-4acb-8683-8827d965288f" as $sledge { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $sledge;
+  A choose for $card choice 0 = $created_token_1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

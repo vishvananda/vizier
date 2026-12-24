@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSH.dark-fortress-entered";
+case = "Dark Fortress adds red mana in the turn in which it entered, without a basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Dark Fortress"];
+covers = ["605.1a", "602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "40760bfa-a423-487c-ba29-043b2d00c736" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A activate $card ability printed 2 producing red;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRO.fade-from-history-one";
+case = "Only the player with an artifact or enchantment gets a Bear, and only one for two such permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Fade from History"];
+covers = ["608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $br { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $be { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $ac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "533767ca-7208-4c88-b160-375479b68285" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

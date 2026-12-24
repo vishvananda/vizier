@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.40K.command-tower";
+case = "Two copies make red and green, the two colors of the color identity of the commander";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Command Tower"];
+covers = ["605.3b", "903.4", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0895c9b7-ae7d-4bb3-af17-3b75deb50a25" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0895c9b7-ae7d-4bb3-af17-3b75deb50a25" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b6fa658-a344-4202-866b-e19997e32ff2" as $general { owner = A; zone = command; commander = A; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $rival { owner = B; zone = command; commander = B; }
+}
+
+actions {
+  A activate $first ability printed 1 producing red;
+  A activate $second ability printed 1 producing green;
+}

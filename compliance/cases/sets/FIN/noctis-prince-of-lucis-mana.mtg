@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FIN.noctis-prince-of-lucis-mana";
+case = "The life is paid in addition to the mana cost of the artifact spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Noctis, Prince of Lucis"];
+covers = ["601.2f", "118.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "2d44bdd2-aa31-415a-be71-d9e98ef12334" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1402c116-194e-49ca-a8c1-09ca659c220c" as $x { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $x;
+}

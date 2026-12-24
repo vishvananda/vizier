@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.NEO.greasefang-okiba-boss";
+case = "At A's combat the Schooner returns with haste, is crewed, attacks for four, and goes back to A's hand at A's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Greasefang, Okiba Boss"];
+covers = ["507.1", "603.3d", "702.10b", "702.122a", "603.7a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0129ffe2-389f-4e05-8a04-96461bac39a5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $pilot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $boat;
+  A pass priority;
+  B pass priority;
+  A activate $boat ability printed 1 hold choosing { sacrifice = $pilot; };
+  A pass priority;
+  B pass priority;
+  A attack [$boat] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

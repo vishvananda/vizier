@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSH.hellcat-undying-vigilante-first";
+case = "Hellcat attacks in the turn in which she is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Hellcat, Undying Vigilante"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "4c27ba61-6812-4dd7-8efc-65435a8df7b5" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

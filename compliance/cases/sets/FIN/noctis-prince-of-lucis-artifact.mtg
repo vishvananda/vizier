@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FIN.noctis-prince-of-lucis-artifact";
+case = "An artifact creature card can be cast from the graveyard for three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Noctis, Prince of Lucis"];
+covers = ["601.2a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2d44bdd2-aa31-415a-be71-d9e98ef12334" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $x { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $x;
+}

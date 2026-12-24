@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.INV.alloy-golem";
+case = "The Golem is the chosen color and stays an artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Alloy Golem"];
+covers = ["614.12", "105.3", "613.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "410b7faf-365c-4b73-a64d-bddbe49cfded" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 5;
+}

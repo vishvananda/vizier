@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.EMA.ichorid";
+case = "Ichorid returns in its owner upkeep for a black creature card, attacks at once, and is sacrificed at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Ichorid"];
+covers = ["603.4", "702.10b", "603.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5261ba70-b641-461d-9d9f-fce17764ad67" as $a_self { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0 { owner = A; zone = graveyard; }
+  card oracle "fb80aaba-352a-4b58-8db2-1e02d542819c" as $a1 { owner = A; zone = graveyard; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $b { owner = A; zone = graveyard; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $a_self choice 0 = [1];
+  A pass priority; B pass priority;
+  A attack [$a_self] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.INV.manipulate-fate";
+case = "Manipulate Fate exiles three chosen library cards, shuffles once and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Manipulate Fate"];
+covers = ["701.23a", "701.23d", "701.24a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "541f13aa-a1ed-453a-b719-82daef1be607" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $f; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $e; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $d; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$a, $b, $d];
+}

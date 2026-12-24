@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTC.impulsive-pilferer-each-opponent";
+case = "The two tokens of encore attack one opponent each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Impulsive Pilferer"];
+covers = ["702.141a", "508.1d"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana B = {};
+  mana C = {};
+  mana A = { red: 1, colorless: 3 };
+  card oracle "7d9fc9e7-d80b-49c3-871c-ed25b3059ae8" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$created_token_1 -> B, $created_token_2 -> C] at B hold;
+}

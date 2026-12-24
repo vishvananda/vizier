@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONE.evolved-spinoderm-last";
+case = "The last oil counter is removed in the upkeep and the creature is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Evolved Spinoderm"];
+covers = ["603.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "482ec736-7d4a-49c6-a757-e134123329ca" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 1}; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

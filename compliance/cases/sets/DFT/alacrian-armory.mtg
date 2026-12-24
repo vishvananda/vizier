@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DFT.alacrian-armory";
+case = "The Armory saddles a Mount, gives own creatures toughness and vigilance, and not the opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Alacrian Armory"];
+covers = ["613.4c", "702.20b", "702.171a", "507.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3fa2d51c-d549-4287-ac3b-76bc72bcd8bc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $lagac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $lagac;
+  A pass priority;
+  B pass priority;
+  A attack [$lagac, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+}

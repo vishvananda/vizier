@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.THS.nylea-god-of-the-hunt";
+case = "With devotion five Nylea is an indestructible creature, other creatures of hers trample, and the ability gives plus two plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Nylea, God of the Hunt"];
+covers = ["700.5", "702.12b", "702.19b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "43674fdf-496f-42dc-8a0a-5c42a7c7d910" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 4 targeting $bears;
+  A pass priority;
+  B cast $murder targeting $card;
+  A attack [$card, $wurm] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$m1 -> $card, $m2 -> $wurm];
+  A assign combat_damage from $wurm = [$m2: 1, B: 5];
+}

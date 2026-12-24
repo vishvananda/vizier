@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECC.belonging-stays-home";
+case = "The token of encore must attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Belonging"];
+covers = ["702.141a", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 6 };
+  mana B = {};
+  card oracle "0ec88e35-191b-411b-9eb0-2dfef7ae4174" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B hold;
+}

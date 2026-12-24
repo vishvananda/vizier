@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RIX.release-to-the-wind-not-owner-partner";
+case = "The caster may cast the exiled card free if the caster owns it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Release to the Wind"];
+covers = ["118.9", "611.2a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "49d6a9be-1d10-4ce4-afa3-aa637f39b898" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $bear;
+}

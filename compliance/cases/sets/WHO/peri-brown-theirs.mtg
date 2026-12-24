@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WHO.peri-brown-theirs";
+case = "A historic spell of the opponent of Peri Brown's controller has no convoke";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Peri Brown"];
+covers = ["702.51a", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2fadf4aa-1b7e-4e72-ad20-809a59ddccf8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $sword;
+}

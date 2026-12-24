@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.hidden-lair-colorless";
+case = "Hidden Lair taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Hidden Lair"];
+covers = ["605.1a", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7069d241-4e66-40bf-afd1-551a4a5457f0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

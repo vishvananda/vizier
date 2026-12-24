@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSC.rakdos-lord-of-riots-attack";
+case = "Rakdos tramples over its flying blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Rakdos, Lord of Riots"];
+covers = ["702.9b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "143a269a-b9ee-48ba-bd7b-4aa46eb36778" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $imp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$imp -> $card];
+  A assign combat_damage from $card = [$imp: 1, B: 5];
+}

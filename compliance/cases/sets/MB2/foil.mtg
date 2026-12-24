@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MB2.foil";
+case = "Foil is cast once by discarding an Island card and another card, and once for its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Foil"];
+covers = ["118.9", "601.2h", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 2 };
+  card oracle "7dde4eb6-e9d7-4259-abc2-3af738e0f00f" as $card { owner = A; zone = hand; }
+  card oracle "7dde4eb6-e9d7-4259-abc2-3af738e0f00f" as $second { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $island { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $extra { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A cast $card targeting $s1 choosing { mode_group 1 = [mode 2]; discard = $island; discard = $extra; };
+  B cast $s2 targeting A hold;
+  B pass priority;
+  A cast $second targeting $s2;
+}

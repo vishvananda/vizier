@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.dark-fortress-colorless";
+case = "Dark Fortress taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Dark Fortress"];
+covers = ["605.1a", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "40760bfa-a423-487c-ba29-043b2d00c736" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

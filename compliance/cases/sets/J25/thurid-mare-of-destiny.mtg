@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.J25.thurid-mare-of-destiny";
+case = "Thurid copies a Pegasus, a Unicorn and a Horse spell, pumps those creatures of its controller, and gains life in combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Thurid, Mare of Destiny"];
+covers = ["707.10", "608.3f", "613.4c", "702.9b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, colorless: 3 };
+  mana B = {};
+  card oracle "0b96cd7a-2132-4ff2-9666-6e2fbd0a2160" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93c35f9e-3346-4269-b1af-df9f216bfd7a" as $peg { owner = A; zone = hand; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $uni { owner = A; zone = hand; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $horse { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $peg;
+  A cast $uni;
+  A cast $horse;
+  A attack [$card] at B hold;
+  B block [$sprite -> $card];
+}

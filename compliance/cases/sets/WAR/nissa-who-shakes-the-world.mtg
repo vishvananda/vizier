@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WAR.nissa-who-shakes-the-world";
+case = "A Forest tapped for mana gives two green, and Nissa's plus one puts three counters on it, untaps it and makes it attack with haste and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Nissa, Who Shakes the World"];
+covers = ["605.4a", "606.4", "702.10b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5aa3abf1-d56b-4f42-8c84-7e5a2c15ee0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand;  }
+}
+
+actions {
+  A play $forest;
+  A cast $bears;
+  A activate $card ability printed 2 targeting $forest;
+  A attack [$forest] at B;
+}

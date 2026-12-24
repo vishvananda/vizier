@@ -1,0 +1,14 @@
+legal;
+$ring.zone = B.graveyard;
+$mount.zone = B.graveyard;
+$b1.zone = battlefield;
+$b1.tapped = true;
+$b1.controller = B;
+$b2.zone = B.library;
+$a0.zone = B.library;
+B.library.identity_epoch = 1;
+A.cards_drawn = 2;
+$d1.zone = A.hand;
+$d2.zone = A.hand;
+$under.zone = A.library;
+stack.objects = [];

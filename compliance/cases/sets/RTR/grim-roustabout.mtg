@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.RTR.grim-roustabout";
+case = "Unleashed Roustabout is a 2/2 and regenerates from the lethal damage of a Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Grim Roustabout"];
+covers = ["702.98a", "701.19a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "1adcc4a8-b2dd-4d9a-bded-188b81c84a10" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 2;
+  A pass priority; B pass priority;
+}

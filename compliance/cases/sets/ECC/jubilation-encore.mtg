@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ECC.jubilation-encore";
+case = "Encore makes a hasty token copy of Jubilation that gets +2/+2, attacks and is sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Jubilation"];
+covers = ["702.141a", "603.6a", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 7 };
+  mana B = {};
+  card oracle "2cf04076-adc4-4831-a3b8-9120d516f204" as $card { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

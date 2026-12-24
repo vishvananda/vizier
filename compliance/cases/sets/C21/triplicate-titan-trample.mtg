@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C21.triplicate-titan-trample";
+case = "The Titan stays untapped when it attacks and tramples over a reach blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Triplicate Titan"];
+covers = ["702.20b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "56e05b17-aa1d-483d-857c-4cab4f12aa8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $card];
+  A assign combat_damage from $card = [$spider: 4, B: 5];
+}

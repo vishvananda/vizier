@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DOM.the-flame-of-keld-two";
+case = "chapter two draws exactly two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "The Flame of Keld"];
+covers = ["714.2b", "714.3b", "121.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "26b41c78-c5ee-4c50-93be-e3acc35ab355" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib5; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib5; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

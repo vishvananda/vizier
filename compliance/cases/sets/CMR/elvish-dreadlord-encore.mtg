@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMR.elvish-dreadlord-encore";
+case = "Encore exiles the card and makes a hasty token copy that attacks the opponent for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Elvish Dreadlord"];
+covers = ["702.141a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "51b9d8ea-b0df-4a57-804e-6d395e301242" as $card { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$created_token_1] at B;
+}

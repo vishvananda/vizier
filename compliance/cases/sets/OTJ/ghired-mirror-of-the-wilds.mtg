@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.ghired-mirror-of-the-wilds";
+case = "Ghired uses its granted ability the turn it is cast, and another nontoken creature uses it too, each copying a token that entered this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Ghired, Mirror of the Wilds"];
+covers = ["702.10b", "602.2b", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, white: 1 };
+  mana B = {};
+  card oracle "34b36022-0d93-48cc-a2cc-90ca4d65dc31" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $sprout;
+  A activate $card ability printed 1 targeting $created_token_1;
+  A activate $bear ability printed 1 targeting $created_token_1;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMR.briarblade-adept-encore";
+case = "Briarblade Adept encore gives a hasty copy attacking each opponent, each copy shrinks a creature, and they are sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Briarblade Adept"];
+covers = ["702.141a", "702.10b", "603.7b"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana B = {};
+  mana C = {};
+  mana A = { black: 1, colorless: 3 };
+  card oracle "6680a5f7-3ac1-4550-a29a-9553ad7ae465" as $card { owner = A; zone = graveyard; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$created_token_1 -> B, $created_token_2 -> C] at B hold;
+  A choose for $created_token_1 choice 0 = ordered [1, 2];
+  A choose for $created_ability_1 choice 0 = $ogre;
+  A choose for $created_ability_2 choice 0 = $ogre;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

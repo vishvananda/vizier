@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMR.kangee-s-lieutenant-stay";
+case = "The encore token cannot stay home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Kangee's Lieutenant"];
+covers = ["702.141a", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "5a040363-dba5-49d2-9756-e14af61cf818" as $card { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [] at B;
+}

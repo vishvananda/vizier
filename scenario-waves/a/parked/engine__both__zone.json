@@ -1,6 +1,6 @@
 {
  "key": "engine/both/zone",
- "cards": 2,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/zone",
@@ -34,6 +34,23 @@
    "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='m1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='m1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
    "check_sha": "d8630a1f09bf6a37",
    "mtg_sha": "96c8d5647f108b1d",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/zone",
+   "kind": "engine",
+   "card": "5c80d39e-f3af-4d24-bca0-19f0bd0f5082",
+   "name": "Heat Shimmer",
+   "case": "set.LRW.heat-shimmer",
+   "task": "A581",
+   "kit": "K14",
+   "catalog_hash": "1272a9ee5fc4c5bbaa79f334489acfac9313a8f00f2b1ded819433660f0f156e",
+   "boundary": "both",
+   "rule": "603.2b",
+   "note": "The token copy must have 'At the beginning of the end step, exile this token' and be exiled in the end step of that turn. In the engine no trigger appears at the end step (stack and pending triggers are empty) and the token is still on the battlefield in the next upkeep. Haste and the copy itself work.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='created_token_1', key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='created_token_1', key=None): expected PRESENCE_ABSENT; observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "c08549b9538e3d53",
+   "mtg_sha": "2e8cebdce2c6c1be",
    "state": "open"
   }
  ]

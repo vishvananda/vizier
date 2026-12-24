@@ -1,0 +1,23 @@
+{
+ "key": "engine/player/PlayerView-autotap-has-no-payment-nodes-N,-candidates-N,-truncated-true",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-autotap-has-no-payment-nodes-N,-candidates-N,-truncated-true",
+   "kind": "engine",
+   "card": "51780f71-bf60-4208-94ea-76fa84790fb6",
+   "name": "Drivnod, Carnage Dominus",
+   "case": "set.ONE.drivnod-carnage-dominus-three",
+   "task": "A592",
+   "kit": "K14",
+   "catalog_hash": "cf8ffa7e54156024c5890141a5458bb12e2ab42142b8a70f9bfa4dc3d2b775a5",
+   "boundary": "player",
+   "rule": "107.4f",
+   "note": "Each {B/P} can be paid with {B} or 2 life. With no mana A may activate by paying 4 life. Native does so (A.life 16), but the player view refuses: 'PlayerView autotap has no payment: nodes=1, candidates=0'.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 3; PlayerView autotap has no payment: nodes=1, candidates=0, truncated=true",
+   "check_sha": "7e50d9adb5debac9",
+   "mtg_sha": "212cdbab761c0cef",
+   "state": "open"
+  }
+ ]
+}

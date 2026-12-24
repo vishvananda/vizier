@@ -1,0 +1,23 @@
+{
+ "key": "grammar/both/illegal_object_decision",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/illegal_object_decision",
+   "kind": "grammar",
+   "card": "25434ea3-bcfa-4dae-a16e-10ab87ce32af",
+   "name": "Mishra's Command",
+   "case": "set.BRO.mishra-s-command",
+   "task": "A569",
+   "kit": "K14",
+   "catalog_hash": "78ff37d459e707785f80dad7e98e3bf3bad5f3f2675e537a460e346a30749959",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "Printed: target player may discard up to X cards, then draws that many. With X = 3 and four cards in hand, B must be able to discard exactly two and draw two. The AST is Optional(Discard amount AnnouncedX) with no 'up to': after two cards the engine still asks for a third and refuses to stop (choice 0 = [] is illegal_object_decision, false needs an object). So B can only discard all X or none.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_object_decision\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(DecisionCancellation { decision_id: DecisionId(2564), decision_revision: StateRevision(13) })",
+   "check_sha": "367b319f8a003102",
+   "mtg_sha": "d5d6f527e31342b3",
+   "state": "open"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.USG.lotus-blossom";
+case = "An added third petal counter makes the sacrificed Lotus Blossom give three green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Lotus Blossom"];
+covers = ["603.2", "122.1", "605.3b", "106.4"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "32e66ea0-5f35-4df8-8d00-580403c51bb5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"petal": 2}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A activate $card ability printed 2 producing green;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WTH.goblin-bomb-player";
+case = "Removing five fuse counters and sacrificing Goblin Bomb deals twenty damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Goblin Bomb"];
+covers = ["602.2b", "118.3", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 25; }
+  mana A = {};
+  mana B = {};
+  card oracle "061e2ef6-ce8d-4319-b525-96b9c2824001" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fuse": 5}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

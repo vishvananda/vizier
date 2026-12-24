@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EVE.indigo-faerie";
+case = "The ability adds blue to a green creature and to a colorless land, and the Faerie attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Indigo Faerie"];
+covers = ["613.1e", "105.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "10ae611f-e56d-47c5-8b6e-d38d95208bba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bears;
+  A activate $card ability printed 2 targeting $forest;
+  A attack [$card] at B;
+}

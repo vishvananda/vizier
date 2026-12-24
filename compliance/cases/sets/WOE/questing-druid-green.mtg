@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WOE.questing-druid-green";
+case = "A green spell and a colorless spell add no counter, after a red spell added one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Questing Druid // Seek the Beast"];
+covers = ["603.2", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "555df32f-f8e9-49af-bc4a-1194ea325a97" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $r { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $g { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $r targeting B;
+  A cast $g;
+  A cast $m;
+}

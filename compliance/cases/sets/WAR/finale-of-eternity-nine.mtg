@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WAR.finale-of-eternity-nine";
+case = "With X = 9 the creature is destroyed and nothing returns from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Finale of Eternity"];
+covers = ["107.3a", "601.2c", "701.8a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 9 };
+  mana B = {};
+  card oracle "3113afec-d4ae-46b5-9952-89e2e2c9ae7b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 9; target_group 1 = [$foe]; };
+}

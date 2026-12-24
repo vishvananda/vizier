@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/choice-source-does-not-match-the-resolving-spell",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/choice-source-does-not-match-the-resolving-spell",
+   "kind": "engine",
+   "card": "17770eeb-ecbf-4510-af2d-acececfbe146",
+   "name": "Multiversal Passage",
+   "case": "set.SPM.multiversal-passage",
+   "task": "A590",
+   "kit": "K14",
+   "catalog_hash": "0986f503ffcce650ef0336a23a03234f3fcc51debde39cf741b99fc0770a6d22",
+   "boundary": "both",
+   "rule": "614.12a",
+   "note": "As the land enters its controller must choose a basic land type and then may pay 2 life. After A play the engine waits, but refuses the answer with 'choice source does not match the resolving spell' (also with 2, true, Island); when the land is put onto the battlefield by Sakura-Tribe Scout, naming the Scout gives ENGINE FAULT decision_routing. The land type cannot be chosen.",
+   "observed": "native: expected legal; adapter returned category 1; choice source does not match the resolving spell\nplayer-view: expected legal; adapter returned category 1; choice source does not match the resolving spell",
+   "check_sha": "f28c9975cafb01e9",
+   "mtg_sha": "135b3fc4b021ea48",
+   "state": "open"
+  }
+ ]
+}

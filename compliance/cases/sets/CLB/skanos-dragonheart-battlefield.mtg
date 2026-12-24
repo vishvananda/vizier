@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.skanos-dragonheart-battlefield";
+case = "The attacking Skanos gets plus X for the greatest power among other Dragons its controller has on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Skanos Dragonheart"];
+covers = ["508.1m", "608.2h", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "250052a7-1ba5-45d2-aa32-b787fd637fa5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0ee41ef9-0b39-4d00-a68e-7914839a7175" as $gy { owner = A; zone = graveyard; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $deadogre { owner = A; zone = graveyard; }
+  card oracle "05a6a571-643e-429e-8e5c-1c3f8b0dc746" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15fef45d-f1a9-49b2-abaa-fe77bb9d1afd" as $foegy { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B;
+}

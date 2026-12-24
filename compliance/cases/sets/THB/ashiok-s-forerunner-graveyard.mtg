@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.THB.ashiok-s-forerunner-graveyard";
+case = "A search of the graveyard only returns the card from there and does not shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Ashiok's Forerunner"];
+covers = ["702.8a", "701.23a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "06d2a96c-4f4d-4a4a-ac48-6f0fbc9d0afd" as $card { owner = A; zone = hand; }
+  card oracle "ce79bbd2-edf0-4d5e-9aaf-717ec3960c48" as $g_ashiok { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest; card oracle "ce79bbd2-edf0-4d5e-9aaf-717ec3960c48" as $b_ashiok; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $g_ashiok;
+}

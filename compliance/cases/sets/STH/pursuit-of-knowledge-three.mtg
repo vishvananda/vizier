@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.STH.pursuit-of-knowledge-three";
+case = "The draw ability needs three study counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Pursuit of Knowledge"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7f5124a4-9ffd-475a-8b77-3ff59a9871a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"study": 3}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l7; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l8; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

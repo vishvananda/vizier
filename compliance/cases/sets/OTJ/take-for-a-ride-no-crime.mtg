@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.take-for-a-ride-no-crime";
+case = "Shock at its own controller is no crime, so there is no flash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Take for a Ride"];
+covers = ["700.13", "702.8a", "307.1"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "4f815ca4-0197-48c7-bfa2-5eb937c615e6" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $shock targeting A;
+  B pass priority;
+  A cast $card targeting $bear;
+}

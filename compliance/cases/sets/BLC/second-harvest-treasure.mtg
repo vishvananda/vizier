@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLC.second-harvest-treasure";
+case = "A token that is no creature is copied too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Second Harvest"];
+covers = ["707.2", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 3 };
+  mana B = {};
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+  card oracle "61a6341e-0d36-44b6-8026-9c87c8ef61cb" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $inn;
+  A cast $card;
+}

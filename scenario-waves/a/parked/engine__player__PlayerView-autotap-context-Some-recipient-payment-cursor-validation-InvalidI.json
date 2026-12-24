@@ -1,0 +1,23 @@
+{
+ "key": "engine/player/PlayerView-autotap-context-Some-recipient-payment-cursor-validation-InvalidI",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-autotap-context-Some-recipient-payment-cursor-validation-InvalidI",
+   "kind": "engine",
+   "card": "68f330ca-8279-46c5-900d-a9b443676104",
+   "name": "Laquatus's Disdain",
+   "case": "set.JUD.laquatus-s-disdain-auto",
+   "task": "A580",
+   "kit": "K14",
+   "catalog_hash": "6c2543ec54feecf77c16d826c6982b6920931a844b769b5d592f07c3357e7559",
+   "boundary": "player",
+   "rule": "601.2h",
+   "note": "A pays {1}{U} with two untapped Islands and counters the flashback spell. Native passes; the player view stops at the automatic payment (recipient payment cursor validation: InvalidInFlightChoices). Paid by hand it passes, and Counterspell with the same target passes too: the limit 'cast from a graveyard' of the target is the cause.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 3; PlayerView autotap; context: Some(\"recipient payment cursor validation: InvalidInFlightChoices\"): InvalidObservation; intent=Some(ChoosePayment { decision_id: DecisionId(771), decision_revision: StateRevision(4), choice: AutoPay { sacrifices: [] } })",
+   "check_sha": "a77501ecd0083836",
+   "mtg_sha": "c5ded968c9c40ee4",
+   "state": "open"
+  }
+ ]
+}

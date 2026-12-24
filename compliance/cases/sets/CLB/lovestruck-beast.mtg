@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.lovestruck-beast";
+case = "Heart's Desire creates a 1/1 white Human and then the Beast on the battlefield can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Lovestruck Beast // Heart's Desire"];
+covers = ["715.3d", "508.1c", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "7e84aff5-2cb6-4214-befd-3d2de31229e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7e84aff5-2cb6-4214-befd-3d2de31229e5" as $card2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card2 choosing { mode_group 1 = [mode 2]; };
+  A cast $card2;
+  A attack [$card] at B;
+}

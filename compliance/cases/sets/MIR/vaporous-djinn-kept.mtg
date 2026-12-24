@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MIR.vaporous-djinn-kept";
+case = "Vaporous Djinn whose upkeep cost was paid can be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Vaporous Djinn"];
+covers = ["118.12a", "702.26b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "66fc64db-7dc4-43fa-8087-281a72286c35" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $uns { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib2; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A payment activate $i1; A payment activate $i2; A payment commit;
+  A pass priority;
+  B cast $uns targeting $card;
+}

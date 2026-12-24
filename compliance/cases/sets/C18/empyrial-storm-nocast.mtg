@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C18.empyrial-storm-nocast";
+case = "With a commander never cast the spell is not copied and makes one Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Empyrial Storm"];
+covers = ["903.8", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "0af5f9f4-04d6-4701-be1f-65d4a0940737" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { commander = A; owner = A; zone = command; }
+}
+
+actions {
+  A cast $card;
+}

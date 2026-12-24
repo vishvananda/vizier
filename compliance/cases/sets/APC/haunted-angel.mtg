@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.APC.haunted-angel";
+case = "The dying Angel is exiled and the other player alone gets a black 3/3 flying Angel token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Haunted Angel"];
+covers = ["702.9b", "603.6c", "111.3", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "437be0ad-2dd1-42c8-bf62-5af95228b2f8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $arach { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $f1 { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $f2 { owner = A; zone = hand; }
+  
+}
+
+actions {
+  A cast $f1 choosing { variable x = 3; };
+  A cast $murder targeting $card;
+  A cast $f2 choosing { variable x = 1; };
+}

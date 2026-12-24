@@ -1,0 +1,23 @@
+{
+ "key": "grammar/both/life",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/life",
+   "kind": "grammar",
+   "card": "74f4743b-06a9-48e3-9fdf-27a56660ac8e",
+   "name": "Craig Boone, Novac Guard",
+   "case": "set.PIP.craig-boone-novac-guard-pay",
+   "task": "A623",
+   "kit": "K14",
+   "catalog_hash": "74a0267fd2c8fc1a70ebd23ce18aa3fe9329a9ec7ca908db584c17865cef5d82",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "'unless that creature's controller has Craig Boone deal that much damage to them': them is the controller of the creature. The AST gives the damage in the payment to AbilityController, so the controller of Craig Boone takes it: both life totals differ (B must have 18 and A 22, lifelink). The declined payment is right.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=22); observed TypedValue(kind='integer', value=20); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=22); observed TypedValue(kind='integer', value=20); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); ",
+   "check_sha": "d83f6ee155ff3bbd",
+   "mtg_sha": "3bd32b27ee2a1f83",
+   "state": "open"
+  }
+ ]
+}

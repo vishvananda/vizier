@@ -1,0 +1,40 @@
+{
+ "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-PlayLand-object-EntityI",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-PlayLand-object-EntityI",
+   "kind": "engine",
+   "card": "4ce83f8c-b27e-4e5b-b19b-76b66aaa904b",
+   "name": "Nightveil Specter",
+   "case": "set.GTC.nightveil-specter",
+   "task": "A604",
+   "kit": "K14",
+   "catalog_hash": "ef2ba7a4353f56724397262f7d589e3c45bbc4e73e41fb29c5bd3aedd6d60b9c",
+   "boundary": "player",
+   "rule": "305.1",
+   "note": "A may play the land that B exiled with the Specter in A's main phase with a land play left. Native accepts 'A play $land'; the player view refuses it: PlayerView action binding InvalidAction, intent PlayLand. Casting a creature spell from the same exile passes on both boundaries (nightveil-specter-cast).",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(PlayLand { object: EntityId { slot: 6, generation: 2 } })",
+   "check_sha": "c4d848084daa1f79",
+   "mtg_sha": "bc03c618b8b187ab",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-PlayLand-object-EntityI",
+   "kind": "engine",
+   "card": "795bc0b0-4b0a-49d6-ac8e-a52a10a93be8",
+   "name": "Evendo Brushrazer",
+   "case": "set.EOC.evendo-brushrazer-land",
+   "task": "A620",
+   "kit": "K14",
+   "catalog_hash": "5016a2a74825e1f1710b412861a3cff80f8b5116bdea709d0fad8b1a7fe5a175",
+   "boundary": "player",
+   "rule": "305.1",
+   "note": "A may play the Forest that Evendo Brushrazer exiled after sacrificing a land, so A play must work on both boundaries. The native boundary plays it; the player view refuses the PlayLand from exile with 'PlayerView action binding: InvalidAction'.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(PlayLand { object: EntityId { slot: 1, generation: 2 } })",
+   "check_sha": "73f4bf160cd48eab",
+   "mtg_sha": "0faffba2f9634d8e",
+   "state": "open"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMU.cut-down";
+case = "Cut Down destroys a 3/2 creature, whose power and toughness total five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Cut Down"];
+covers = ["701.8a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "1b30210d-10e9-4703-8967-032063bb4f26" as $card { owner = A; zone = hand; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $five { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $six { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $five;
+}

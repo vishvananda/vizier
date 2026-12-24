@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOM.errant-and-giada";
+case = "Errant and Giada lets its controller cast a flash creature and then a flying creature from the top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Errant and Giada"];
+covers = ["601.3", "702.8a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, white: 1 };
+  mana B = {};
+  card oracle "24697554-02fa-48ba-b51d-6bba3f85c293" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $last; card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk; card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper; }
+}
+
+actions {
+  A cast $viper;
+  A cast $hawk;
+}

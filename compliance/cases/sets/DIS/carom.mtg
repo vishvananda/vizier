@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DIS.carom";
+case = "One damage of a Shock is dealt to the other target creature and one stays on the first, and one card is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Carom"];
+covers = ["614.9", "615.1", "115.3", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "05775dea-d7f0-4e0b-af4d-ba8d320dc4c0" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "48cc79b8-f7a5-474b-bd88-7cd6ae673086" as $prot { owner = A; controller = A; zone = battlefield;  }
+  card oracle "0bb1c704-47f1-4d0c-8158-cfcd0b5e4d06" as $other { owner = B; controller = B; zone = battlefield;  }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$prot]; target_group 2 = [$other]; };
+  A pass priority;
+  B cast $shock targeting $prot;
+}

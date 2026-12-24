@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.BRO.defabricate";
+case = "Defabricate counters and exiles an artifact spell and an enchantment spell, counters an activated and a triggered ability, and leaves an uncounterable spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Defabricate"];
+covers = ["701.6a", "700.2a", "101.2", "602.2a", "603.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 5, colorless: 5 };
+  mana B = { white: 3, blue: 1, colorless: 4 };
+  card oracle "60fc5eb0-95d6-49b0-a538-945ef599e484" as $d_artifact { owner = A; zone = hand; }
+  card oracle "60fc5eb0-95d6-49b0-a538-945ef599e484" as $d_enchantment { owner = A; zone = hand; }
+  card oracle "60fc5eb0-95d6-49b0-a538-945ef599e484" as $d_activated { owner = A; zone = hand; }
+  card oracle "60fc5eb0-95d6-49b0-a538-945ef599e484" as $d_triggered { owner = A; zone = hand; }
+  card oracle "60fc5eb0-95d6-49b0-a538-945ef599e484" as $d_safe { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "339f5334-b65a-445a-a016-20e997e0b4bb" as $village { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $ring hold;
+  B pass priority;
+  A cast $d_artifact choosing { mode_group 1 = [mode 1]; target_group 1 = [$ring]; };
+  B cast $anthem hold;
+  B pass priority;
+  A cast $d_enchantment choosing { mode_group 1 = [mode 1]; target_group 1 = [$anthem]; };
+  B activate $seal ability printed 1 targeting $attacker hold;
+  B pass priority;
+  A cast $d_activated choosing { mode_group 1 = [mode 2]; target_group 1 = [$created_ability_1]; };
+  B cast $koala hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $d_triggered choosing { mode_group 1 = [mode 2]; target_group 1 = [$created_ability_1]; };
+  B activate $village ability printed 3;
+  B cast $bauble hold;
+  B pass priority;
+  A cast $d_safe choosing { mode_group 1 = [mode 1]; target_group 1 = [$bauble]; };
+}

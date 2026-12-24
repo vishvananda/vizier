@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.JUD.barbarian-bully-paid";
+case = "The opponent has the Bully deal 4 damage to them, so it gets no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Barbarian Bully"];
+seed = 1;
+covers = ["608.2c", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5a88f616-986d-4e97-9457-26c783489123" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d2 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = false;
+  B choose for $card choice 0 = true;
+}

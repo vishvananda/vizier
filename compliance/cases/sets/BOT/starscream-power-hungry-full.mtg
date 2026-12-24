@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BOT.starscream-power-hungry-full";
+case = "The front face can be cast for its mana cost and stays front face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Starscream, Power Hungry // Starscream, Seeker Leader"];
+covers = ["712.8a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "3e924a35-0e08-4050-b33a-a143d2ab5aea" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TDC.broodcaller-scourge-two";
+case = "Two Dragons that deal damage at once give one trigger with their summed damage, so one card of mana value 6 may enter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Broodcaller Scourge"];
+covers = ["603.2", "603.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "16aa790a-8f7c-401c-9d43-dc9440a6f585" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2392a41a-59d3-4749-be94-4d9df0af9c4c" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_shock { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $a_wurm { owner = A; zone = hand; }
+  card oracle "2bddbd7d-9b6b-4166-88de-368d91c7fe4f" as $b_sentinel { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card, $dragon] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $a_wurm;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.blue-sun-s-twilight";
+case = "With X four only control changes, with X five a token copy is made as well";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Blue Sun's Twilight"];
+covers = ["601.2b", "202.3", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 9 };
+  mana B = {};
+  card oracle "11e637b4-6ce0-4514-98d6-02a2d073f73b" as $card { owner = A; zone = hand; }
+  card oracle "11e637b4-6ce0-4514-98d6-02a2d073f73b" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card choosing { variable x = 4; target_group 1 = [$crab]; };
+  A cast $second choosing { variable x = 5; target_group 1 = [$bear]; };
+}

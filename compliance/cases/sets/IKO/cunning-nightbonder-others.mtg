@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.IKO.cunning-nightbonder-others";
+case = "A spell without flash and a flash spell of the opponent cost full price and can be countered, while an own flash spell costs one less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Cunning Nightbonder"];
+covers = ["601.2f", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2, blue: 2, white: 1 };
+  mana B = { blue: 2, white: 1, colorless: 2 };
+  card oracle "7351317d-62a1-4894-9811-aa950c49eece" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs1 { owner = B; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $bk { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs2 { owner = A; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $k { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear hold;
+  A pass priority;
+  B cast $cs1 targeting $bear;
+  A pass priority;
+  B cast $bk hold;
+  B pass priority;
+  A cast $cs2 targeting $bk;
+  A cast $k;
+}

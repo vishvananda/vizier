@@ -1,0 +1,14 @@
+legal;
+$card.zone = battlefield;
+$card.counter["+1/+1"] = 2;
+$card.counter["charge"] = 1;
+$card.power = 4;
+$card.toughness = 4;
+$b_bear.zone = A.graveyard;
+$c_plain.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$a0.zone = battlefield;
+A.cards_drawn = 1;
+$draw.zone = A.hand;
+$keep.zone = A.library;
+stack.objects = [];

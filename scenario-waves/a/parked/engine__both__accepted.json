@@ -1,0 +1,40 @@
+{
+ "key": "engine/both/accepted",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/accepted",
+   "kind": "engine",
+   "card": "7d615b37-8dc6-4142-bf9a-9815dd99025a",
+   "name": "Sphinx's Decree",
+   "case": "set.RIX.sphinx-s-decree-instant",
+   "task": "A575",
+   "kit": "K14",
+   "catalog_hash": "5178a2afac9b4c0ffa6f5d9576d55f1adb3da31d492feb0877b7ebb40b58b987",
+   "boundary": "both",
+   "rule": "101.2",
+   "note": "After Sphinx's Decree the opponent cannot cast an instant during their next turn (101.2, 611.2a). The engine accepts Shock cast by the opponent in the precombat main phase of that turn.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "9074104addada987",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/accepted",
+   "kind": "engine",
+   "card": "7d615b37-8dc6-4142-bf9a-9815dd99025a",
+   "name": "Sphinx's Decree",
+   "case": "set.RIX.sphinx-s-decree-sorcery",
+   "task": "A575",
+   "kit": "K14",
+   "catalog_hash": "5178a2afac9b4c0ffa6f5d9576d55f1adb3da31d492feb0877b7ebb40b58b987",
+   "boundary": "both",
+   "rule": "101.2",
+   "note": "After Sphinx's Decree the opponent cannot cast a sorcery during their next turn (101.2, 611.2a). The engine accepts Scorching Spear cast by the opponent in the precombat main phase of that turn.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "55245c37017ffdc0",
+   "state": "open"
+  }
+ ]
+}

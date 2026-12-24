@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH2.steel-dromedary-one";
+case = "The trigger moves only one of the two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Steel Dromedary"];
+covers = ["122.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "40fa5656-354f-47f9-ba8d-40291ee5b40e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

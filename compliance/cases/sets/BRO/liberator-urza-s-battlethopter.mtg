@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.BRO.liberator-urza-s-battlethopter";
+case = "In the other turn artifact and colorless spells are cast, and only a spell with more mana spent than its power grows it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Liberator, Urza's Battlethopter"];
+covers = ["702.8a", "702.9b", "601.3", "603.4", "122.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = { blue: 1, colorless: 2, red: 1 };
+  card oracle "798a4a6f-7443-4e8e-afcb-0a694fdfcbb3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $eq { owner = A; zone = hand; }
+  card oracle "02a8b849-e708-427c-92fe-9a41bb0ec7fe" as $teddy { owner = A; zone = hand; }
+  card oracle "047e09c0-cbd9-45ba-9729-bf35ebe24e69" as $drone { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  B pass priority;
+  A cast $eq;
+  B pass priority;
+  A cast $teddy;
+  B pass priority;
+  A cast $drone;
+  B cast $div;
+  B cast $tremor;
+}

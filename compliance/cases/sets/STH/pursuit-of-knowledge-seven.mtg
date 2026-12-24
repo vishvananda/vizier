@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.STH.pursuit-of-knowledge-seven";
+case = "The third study counter comes from a replaced draw, then the counters and the enchantment are spent to draw seven cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Pursuit of Knowledge"];
+covers = ["614.1a", "602.2b", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "7f5124a4-9ffd-475a-8b77-3ff59a9871a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"study": 2}; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l7; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l8; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l9; }
+}
+
+actions {
+  A cast $mists;
+  A choose for $card choice 0 = true;
+  A activate $card ability printed 2;
+}

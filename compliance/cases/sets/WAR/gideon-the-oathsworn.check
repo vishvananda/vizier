@@ -1,0 +1,13 @@
+legal;
+$card.counter["loyalty"] = 7;
+$card.damage = 0;
+$card.power = 5;
+$card.toughness = 5;
+$card.card_types = ["Planeswalker", "Creature"];
+$card.subtypes = ["Gideon", "Soldier"];
+$card.colors = [white];
+$card.counter["+1/+1"] = absent;
+$x.counter["+1/+1"] = 1;
+$y.counter["+1/+1"] = 1;
+$shock.zone = A.graveyard;
+B.life = 9;

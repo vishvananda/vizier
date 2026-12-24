@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FIC.alisaie-leveilleur-turns";
+case = "On the turn of the opponent the second spell of the controller costs two generic less, the second spell of the opponent costs full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Alisaie Leveilleur"];
+covers = ["601.2f", "118.7a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, green: 1 };
+  mana B = { blue: 2, colorless: 4 };
+  card oracle "4bd1d079-314e-4fb5-9b43-c9c83e5528bc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d1 { owner = B; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "2c092ed4-4dbb-41ec-9e07-e59b9676802e" as $r { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4; }
+}
+
+actions {
+  B cast $d1;
+  B cast $d2;
+  B pass priority;
+  A cast $s targeting B;
+  B pass priority;
+  A cast $r targeting $card;
+}

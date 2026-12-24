@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LCI.akal-pakal-first-among-equals-their-turn";
+case = "An artifact that entered under A's control in B's turn triggers Akal at B's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Akal Pakal, First Among Equals"];
+covers = ["513.1a", "603.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "53bfe54e-9b97-4113-97d9-3c5dbc85e7cf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d07eb9f-46f4-466d-acb6-609437c34f13" as $rocket { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  B pass priority;
+  A cast $rocket;
+  A choose for $rocket choice 0 = $card;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = $a2;
+}

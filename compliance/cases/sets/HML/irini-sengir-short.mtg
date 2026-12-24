@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HML.irini-sengir-short";
+case = "A green enchantment spell cannot be cast with only one more mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Irini Sengir"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2727a7ec-1cf7-4cd7-b5d4-955db940ddd9" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $strength { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $strength;
+}

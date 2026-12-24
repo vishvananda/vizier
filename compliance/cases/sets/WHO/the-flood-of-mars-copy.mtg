@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WHO.the-flood-of-mars-copy";
+case = "A targeted creature is a three three copy of The Flood of Mars with a flood counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Flood of Mars"];
+covers = ["707.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "677bd655-b240-4862-912c-29209fb295e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+}

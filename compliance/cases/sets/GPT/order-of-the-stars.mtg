@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GPT.order-of-the-stars";
+case = "Order of the Stars with red chosen takes no damage from a red spell and can be enchanted by a white one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Order of the Stars"];
+covers = ["702.16b", "702.16e", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = { red: 2, colorless: 1 };
+  card oracle "66418c65-a15f-489e-8a2d-6cee1b5d977c" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $strength { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 4;
+  A cast $strength targeting $card;
+  A pass priority;
+  B cast $fault choosing { variable x = 1; };
+}

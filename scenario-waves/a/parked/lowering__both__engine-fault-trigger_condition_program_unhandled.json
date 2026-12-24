@@ -1,0 +1,23 @@
+{
+ "key": "lowering/both/engine-fault-trigger_condition_program_unhandled",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "lowering/both/engine-fault-trigger_condition_program_unhandled",
+   "kind": "lowering",
+   "card": "7f65178e-dd2e-44aa-a68f-f8694e0b250a",
+   "name": "Quest for the Nihil Stone",
+   "case": "set.WWK.quest-for-the-nihil-stone",
+   "task": "A605",
+   "kit": "K14",
+   "catalog_hash": "cc9435721b9f98c1a452566011a628b81dc3351119db6368403b2890bef76e90",
+   "boundary": "both",
+   "rule": "603.4",
+   "note": "Two discards give two quest counters as expected. When B's upkeep begins with B at no cards and two counters, the second ability must check its intervening if ('that player has no cards in hand') and trigger; the engine stops with trigger_condition_program_unhandled.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: trigger_condition_program_unhandled\nplayer-view: expected legal; adapter returned category 4; engine fault: trigger_condition_program_unhandled",
+   "check_sha": "4f46a14189da76a9",
+   "mtg_sha": "14f9deb5e9b6f7f2",
+   "state": "open"
+  }
+ ]
+}

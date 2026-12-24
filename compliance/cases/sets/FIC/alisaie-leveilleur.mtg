@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FIC.alisaie-leveilleur";
+case = "Alisaie fetches the partner, the second spell of the turn costs two less and the first and third cost full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Alisaie Leveilleur"];
+covers = ["702.124j", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "4bd1d079-314e-4fb5-9b43-c9c83e5528bc" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0; card oracle "d16783a4-9980-451b-9af0-33866980bc8d" as $partner; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+  A cast $partner;
+  A choose for $partner choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $partner choice 0 = false;
+  A cast $drake;
+}

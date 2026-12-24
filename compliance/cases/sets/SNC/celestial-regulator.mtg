@@ -1,0 +1,54 @@
+compliance = 5;
+id = "set.SNC.celestial-regulator";
+case = "A creature tapped without a counter creature of the controller untaps again, one tapped with it stays tapped through the untap step, and the Regulator flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Celestial Regulator"];
+covers = ["603.6a", "603.3d", "608.2c", "502.3", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, green: 1, red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "3ee68758-9431-4446-8539-f42f545f3bd0" as $card { owner = A; zone = hand; }
+  card oracle "3ee68758-9431-4446-8539-f42f545f3bd0" as $second { owner = A; zone = hand; }
+  card oracle "d7fcf43a-191f-4f44-aade-0cf89079a0c5" as $worker { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d7fcf43a-191f-4f44-aade-0cf89079a0c5" as $theirworker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "3ee68758-9431-4446-8539-f42f545f3bd0" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $free;
+  A pass priority;
+  B pass priority;
+  A cast $worker;
+  A cast $second;
+  A choose for $second choice 0 = $held;
+  A pass priority;
+  B pass priority;
+  A cast $fault choosing { variable x = 1; };
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $old];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

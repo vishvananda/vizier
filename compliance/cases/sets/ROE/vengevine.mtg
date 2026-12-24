@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ROE.vengevine";
+case = "The second creature spell of the turn returns Vengevine from the graveyard, and it attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Vengevine"];
+covers = ["603.4", "603.2", "702.10b", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "7ed52301-81ea-4e7f-b985-cfab0593cae4" as $card { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1;
+  A cast $shock targeting B;
+  A cast $m2;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}

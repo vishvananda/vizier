@@ -1,0 +1,12 @@
+legal;
+$boat.zone = battlefield;
+$boat.controller = A;
+$bear.zone = battlefield;
+$bear.controller = B;
+$a3.zone = battlefield;
+$a3.controller = A;
+$s1.zone = A.hand;
+$s2.zone = B.hand;
+A.lands_played = 0;
+turn.active_player = A;
+turn.step = upkeep;

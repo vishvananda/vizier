@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DIS.hellhole-rats";
+case = "The chosen player discards a card of their choice and takes damage equal to its mana value from the Rats, which then attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Hellhole Rats"];
+covers = ["702.10b", "603.6a", "701.9b", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7491e0bf-8335-44e4-8e05-b9a737a0f2e7" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = $wurm;
+  A attack [$card] at B;
+}

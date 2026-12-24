@@ -1,0 +1,10 @@
+legal;
+$card.counter["+1/+1"] = 1;
+$card.power = 2;
+$card.tapped = false;
+$card.damage = 1;
+$sprite.zone = B.graveyard;
+$one.zone = battlefield;
+$one.counter["finality"] = 1;
+$two.zone = A.graveyard;
+stack.objects = [];

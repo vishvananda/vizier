@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.P02.angel-of-fury-decline";
+case = "An owner who declines leaves the dead Angel in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Angel of Fury"];
+covers = ["702.9b", "603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 9 };
+  mana B = {};
+  card oracle "07eb70cf-e6af-4924-a00d-bdf2c6ba78e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_island; }
+}
+
+actions {
+  A cast $line choosing { variable x = 5; };
+  A cast $bolt1 targeting $card;
+  A cast $bolt2 targeting $card;
+  A choose for $card choice 0 = false;
+}

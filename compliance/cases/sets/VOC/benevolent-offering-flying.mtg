@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOC.benevolent-offering-flying";
+case = "The Spirit tokens fly and so take no damage from Tremor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Benevolent Offering"];
+covers = ["702.9a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "3db8466c-864f-48ba-b617-f2c863dfdcbd" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 0 = B;
+  A cast $tremor;
+}

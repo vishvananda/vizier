@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BLB.stormsplitter";
+case = "Stormsplitter gets a hasty token copy for a sorcery and none for a creature spell, and the token is exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Stormsplitter"];
+covers = ["702.10b", "603.2", "707.2", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "4a9ae0d9-5ee7-4289-9333-ef0bcc3079ca" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $memnite;
+  A cast $spear targeting B;
+  A attack [$card, $created_token_1] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

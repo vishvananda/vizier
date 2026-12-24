@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.errant-and-giada-flash";
+case = "Errant and Giada is cast in the turn of the opponent and flies over the damage of Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Errant and Giada"];
+covers = ["702.8a", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = { red: 2, colorless: 3 };
+  card oracle "24697554-02fa-48ba-b51d-6bba3f85c293" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B cast $fault choosing { variable x = 3; };
+}

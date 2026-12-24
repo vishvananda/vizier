@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.ECC.impulsivity-encore";
+case = "Impulsivity encore copies attack each opponent, one copy casts a sorcery and exiles it, the other copy's controller declines, and both are sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Impulsivity"];
+covers = ["702.141a", "608.2g", "614.6", "603.7b"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 2, colorless: 7 };
+  mana B = {};
+  mana C = {};
+  card oracle "02b6900b-219f-4832-8f93-6ef27ee76c0c" as $card { owner = A; zone = graveyard; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $created_token_1 choice 0 = ordered [1, 2];
+  A choose for $created_ability_1 choice 0 = $shock;
+  A choose for $created_ability_2 choice 0 = $spear;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $created_token_2 choice 0 = $spear;
+  A choose for $spear choice 0 = C;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $created_token_1 choice 0 = [];
+  A attack [$created_token_1 -> B, $created_token_2 -> C] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

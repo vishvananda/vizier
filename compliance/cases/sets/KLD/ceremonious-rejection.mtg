@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KLD.ceremonious-rejection";
+case = "Ceremonious Rejection counters a colorless creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Ceremonious Rejection"];
+covers = ["701.6a", "105.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "6aa5aa3d-fb46-47e5-bcf1-51a28e0f9974" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $mem hold;
+  B pass priority;
+  A cast $card targeting $mem;
+}

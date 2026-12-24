@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LTR.gandalf-friend-of-the-shire";
+case = "A Ring-bearer other than Gandalf draws one card, Gandalf as Ring-bearer draws none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Gandalf, Friend of the Shire"];
+covers = ["701.54a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "7f7c917b-f940-4f43-bafa-31f50a6d9d6f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "48a62778-7c11-486f-a0e1-020c283a7ef9" as $n1 { owner = A; zone = hand; }
+  card oracle "48a62778-7c11-486f-a0e1-020c283a7ef9" as $n2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $n1;
+  A choose for $n1 choice 0 = $bear;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $n2;
+  A choose for $n2 choice 0 = $card;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

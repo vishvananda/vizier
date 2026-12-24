@@ -1,0 +1,18 @@
+legal;
+B.life = 17;
+A.life = 20;
+$card.zone = A.graveyard;
+$stone.zone = A.graveyard;
+$orni.zone = A.graveyard;
+$junk.zone = A.graveyard;
+$bear.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$sprite.zone = B.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Robot", "Villain"];
+$created_token_2.zone = absent;
+stack.objects = [];

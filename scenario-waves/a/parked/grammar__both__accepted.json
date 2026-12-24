@@ -1,0 +1,23 @@
+{
+ "key": "grammar/both/accepted",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/accepted",
+   "kind": "grammar",
+   "card": "6fa7229d-18b6-43d8-aa57-a56cdb815767",
+   "name": "Dawnbreak Reclaimer",
+   "case": "set.C15.dawnbreak-reclaimer-three-players",
+   "task": "A606",
+   "kit": "K14",
+   "catalog_hash": "e5db733ef107d61a66a59b96a831600efc3bd5914086e1d7326029795b384718",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "The controller chooses a creature card in an opponent's graveyard, so with a creature card only in B's graveyard the opponent C (no creature card) cannot be taken (ruling 2015-11-04). The AST chooses any opponent first (ChooseValue of Player) and then a card of that player, and the engine accepts C.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "aa8cde8783b429a9",
+   "state": "open"
+  }
+ ]
+}

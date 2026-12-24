@@ -1,0 +1,23 @@
+{
+ "key": "grammar/both/library.objects,zone",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/library.objects,zone",
+   "kind": "grammar",
+   "card": "770894c0-01e7-4c1e-bcfb-989eee221dd2",
+   "name": "Blightwing Bandit",
+   "case": "set.WOC.blightwing-bandit-exiles",
+   "task": "A611",
+   "kit": "K14",
+   "catalog_hash": "cdd696f5bc8ad0cef0215bd496bafe1099d5eec640aca65eb5d3e4f8e9783765",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "'That player's library' is the library of the opponent whose turn it is. The AST looks at and exiles the top card of EventSubject, which for this spell-cast trigger is the caster: A's own top card leaves A's library and B's top card stays. Trigger, flying, deathtouch otherwise work.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='top', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='a1'), TypedValue(kind='object', value='a0')), True)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='a1'),), True)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='top', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='a1'), TypedValue(kind='object', value='a0')), True)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='a1'),), True)); ",
+   "check_sha": "c856984a1f1214e7",
+   "mtg_sha": "1e19e7645de278b8",
+   "state": "open"
+  }
+ ]
+}

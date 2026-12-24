@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C13.brooding-saurian";
+case = "At A's end step each player gets back the nontoken creatures they own, while the token that A took from B stays with A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Brooding Saurian"];
+covers = ["513.1a", "603.2", "613.1b", "613.7a", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1, colorless: 1 };
+  card oracle "2fb7f844-edaf-43ef-9121-318baf9ec9ce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "288fdfbb-1236-4732-afd7-e7eaba860007" as $merieke { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $raise;
+  A activate $merieke ability printed 2 targeting $created_token_1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

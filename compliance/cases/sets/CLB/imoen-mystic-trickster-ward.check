@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$card.damage = 2;
+$s1.zone = B.graveyard;
+$s2.zone = B.graveyard;
+$m1.tapped = true;
+$m2.tapped = true;
+$m3.tapped = true;
+$m4.tapped = true;
+A.cards_drawn = 0;
+turn.step = end;
+stack.objects = [];

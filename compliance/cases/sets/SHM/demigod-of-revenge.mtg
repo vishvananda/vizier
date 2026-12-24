@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SHM.demigod-of-revenge";
+case = "Casting Demigod returns both Demigods from the own graveyard, and all three attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Demigod of Revenge"];
+covers = ["603.2", "201.2", "702.10b", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, red: 2 };
+  mana B = {};
+  card oracle "602ce676-380d-4c3c-b97a-9234ccdc2904" as $card { owner = A; zone = hand; }
+  card oracle "602ce676-380d-4c3c-b97a-9234ccdc2904" as $g1 { owner = A; zone = graveyard; }
+  card oracle "602ce676-380d-4c3c-b97a-9234ccdc2904" as $g2 { owner = A; zone = graveyard; }
+  card oracle "602ce676-380d-4c3c-b97a-9234ccdc2904" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $g1, $g2] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.AFR.aberrant-mind-sorcerer-top";
+case = "On a roll of 1-9 the targeted instant card may be put on top of the library, and the controller may also decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 13;
+tags = ["set:AFR", "Aberrant Mind Sorcerer"];
+covers = ["706.3a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 8 };
+  mana B = {};
+  card oracle "753ead8c-f3f8-42fe-931d-79f5ee3ece54" as $card { owner = A; zone = hand; }
+  card oracle "753ead8c-f3f8-42fe-931d-79f5ee3ece54" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $other { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $spell;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = $other;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = false;
+}

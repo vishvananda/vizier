@@ -1,0 +1,15 @@
+legal;
+$b_bear.zone = battlefield;
+$b_bear.controller = A;
+$b_bear.counter["+1/+1"] = 1;
+$b_bear.power = 3;
+$b_bear.toughness = 3;
+$b_bear.subtypes = ["Bear", "Vampire"];
+$b_bear.tapped = false;
+$a_squee.zone = A.graveyard;
+$a_shock.zone = A.graveyard;
+$a_theirs.zone = B.graveyard;
+$card.damage = 1;
+$sprite.zone = B.graveyard;
+B.life = 20;
+stack.objects = [];

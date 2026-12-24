@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.evereth-viceroy-of-plunder-power";
+case = "The death trigger deals damage equal to Evereth's last power, five, although the toughness is two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Evereth, Viceroy of Plunder"];
+covers = ["603.12", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "55b8c81b-f26b-4ae1-94ba-30b19e6a944e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05bbd557-e2c0-4855-8fe6-00527fa39878" as $rig { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rig targeting $card;
+  A cast $murder targeting $card hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment activate $s1; A payment activate $s2; A payment commit;
+  A pass priority; B pass priority;
+}

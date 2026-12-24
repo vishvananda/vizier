@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMR.exquisite-huntmaster-each-opponent";
+case = "The two tokens of encore attack one opponent each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Exquisite Huntmaster"];
+covers = ["702.141a", "508.1d"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "393ef069-ea6b-4969-b878-d942281cc918" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$created_token_1 -> B, $created_token_2 -> C] at B hold;
+}

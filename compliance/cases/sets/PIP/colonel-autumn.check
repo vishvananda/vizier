@@ -1,0 +1,17 @@
+legal;
+$b_bear.zone = A.graveyard;
+$a0.zone = battlefield;
+$card.counter["+1/+1"] = 1;
+$legend.counter["+1/+1"] = 1;
+$c_bear.counter["+1/+1"] = 1;
+$plain.counter["+1/+1"] = absent;
+$a0.counter["+1/+1"] = absent;
+$bkeep.counter["+1/+1"] = absent;
+$blegend.counter["+1/+1"] = absent;
+$bstinger.counter["+1/+1"] = absent;
+$blegend.zone = battlefield;
+$theirs.zone = B.graveyard;
+B.life = 17;
+A.life = 21;
+turn.active_player = B;
+stack.objects = [];

@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.card_types = ["Enchantment", "Creature"];
+$murder.zone = B.graveyard;
+$found.zone = A.hand;
+$binned.zone = A.graveyard;
+$kept.zone = A.library;
+$deep.zone = A.library;
+$spell.zone = battlefield;
+A.mana[0].amount = absent;
+A.cards_drawn = 0;

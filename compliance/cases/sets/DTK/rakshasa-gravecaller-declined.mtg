@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DTK.rakshasa-gravecaller-declined";
+case = "Nothing happens when no creature is exploited";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Rakshasa Gravecaller"];
+covers = ["702.110a", "702.110b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1b57e9f8-68af-4f83-9062-6d715857dcef" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.APC.jaded-response";
+case = "Jaded Response leaves a red spell that shares no color with your creatures and counters a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Jaded Response"];
+covers = ["701.6a", "608.2c", "202.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 1, green: 1, colorless: 1 };
+  card oracle "23917517-7561-45b3-b156-77cd2f340466" as $card { owner = A; zone = hand; }
+  card oracle "23917517-7561-45b3-b156-77cd2f340466" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mybear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $myseal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pyro { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirbear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card targeting $shock;
+  B cast $theirbear hold;
+  B pass priority;
+  A cast $card2 targeting $theirbear;
+}

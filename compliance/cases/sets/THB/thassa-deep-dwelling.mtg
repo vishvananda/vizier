@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.THB.thassa-deep-dwelling";
+case = "At devotion five Thassa is a creature that survives Murder, and at the own end step it blinks another creature which comes back under its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Thassa, Deep-Dwelling"];
+covers = ["700.5", "702.12b", "603.7", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "2396299a-c031-4020-b13e-1f9bf9d64511" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "104a8f76-d178-4a33-bb59-e8767da3d982" as $kraken { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $envoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"+1/+1": 1}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+}

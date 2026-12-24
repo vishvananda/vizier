@@ -1,6 +1,6 @@
 {
  "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
- "cards": 5,
+ "cards": 9,
  "rows": [
   {
    "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
@@ -102,6 +102,74 @@
    "observed": "native: illegal_object_decision\nplayer-view: expected illegal; adapter returned category 4; PlayerView export for player 1 at revision 6: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 5, generation: 1 }), ObjectGroupChoice { source: Some(EntityId { slot: 5, generation: 1 }), kind: CostPayment, minimum: 1, maximum: 1, ordered: false, candidates: [EntityI",
    "check_sha": "5ccf1eaf7169f6fb",
    "mtg_sha": "8fb798245316fabf",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
+   "kind": "engine",
+   "card": "52e1546a-63eb-48d7-acc4-81b912aabc90",
+   "name": "Malfegor",
+   "case": "set.CMD.malfegor",
+   "task": "A610",
+   "kit": "K14",
+   "catalog_hash": "5e818254989b752c4a61571003df3b2b4293becaf593fbe8e35bd871f7d7f68c",
+   "boundary": "player",
+   "rule": "701.21a",
+   "note": "B must choose two creatures for the two cards A discarded and sacrifice them. Native passes; player-view faults while exporting B's pending sacrifice choice (ENGINE FAULT: PlayerView export for player 2, Graph(IncompleteKnowledge)). Same fault with no other card in any hidden zone.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 2 at revision 5: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 14, generation: 1 }), ObjectGroupChoice { source: Some(EntityId { slot: 14, generation: 1 }), kind: LibrarySelection, minimum: 2, maximum: 2, ordered: false, candidates: [",
+   "check_sha": "b9e6447f1a6e7ee0",
+   "mtg_sha": "08456ef7c167417b",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
+   "kind": "engine",
+   "card": "43832745-5d7d-4957-8e30-2072ad012564",
+   "name": "Velomachus Lorehold",
+   "case": "set.TDC.velomachus-lorehold",
+   "task": "A611",
+   "kit": "K14",
+   "catalog_hash": "572623b1ff7114d4e936f69f8b99b832078c796a7a8aafeb58ab1d4711fae0c5",
+   "boundary": "player",
+   "rule": "608.2d",
+   "note": "While the attack trigger resolves A must be able to choose an instant or sorcery among the seven looked-at cards. Native play accepts this and gives the right result, but the PlayerView export fails with ENGINE FAULT Graph(IncompleteKnowledge) 'recipient graph missing continuation for a visible' choice, so the player cannot be shown the question (also in the -instant, -mana-one and -mana-six cases).",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 10: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 12, generation: 1 }), ObjectChoice { candidates: [EntityId { slot: 0, generation: 1 }], chosen: [] }, [])); context: Some(\"recipient graph missing continuation for a visi",
+   "check_sha": "f217650ac4a350e7",
+   "mtg_sha": "6f9a1dcdecd2a7e4",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
+   "kind": "engine",
+   "card": "356edd68-7dd5-4ab6-a738-6cb0eb2d4e56",
+   "name": "The Hunger Tide Rises",
+   "case": "set.MH3.the-hunger-tide-rises",
+   "task": "A617",
+   "kit": "K14",
+   "catalog_hash": "3ff77ac6eab1454931406b51a1d004cfbac3c649f56ac8a9513c8cf3c9bfa334",
+   "boundary": "player",
+   "rule": "701.23a",
+   "note": "Chapter IV: after sacrificing two creatures and answering that the library is searched too, A must be able to choose a creature card with mana value 2 or less, put it onto the battlefield and shuffle. Native plays it; PlayerView export for the searching player fails with Graph(IncompleteKnowledge), recipient graph zones, at the ValueChoice of the either-or search.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 114: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 11, generation: 4 }), ValueChoice { candidates: [Bool(false), Bool(true)] }, [])); context: Some(\"recipient graph zones: IncompleteKnowledge\")",
+   "check_sha": "0e7e2a13f1701b68",
+   "mtg_sha": "7b18cea012ae3886",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
+   "kind": "engine",
+   "card": "67ab82de-1167-42f5-90bd-21c63edcc712",
+   "name": "Iron Man, Titan of Innovation",
+   "case": "set.SLD.iron-man-titan-of-innovation-treasure",
+   "task": "A622",
+   "kit": "K14",
+   "catalog_hash": "8fbea80b6e4c2a2fb37dc314ddd3243535fd78303ad2328bc00347348e80cc9a",
+   "boundary": "player",
+   "rule": "608.2h",
+   "note": "The player sacrifices the Treasure token for the trigger and must then be able to search for an artifact card with mana value 1. Native plays it. With PlayerView the export for the searching player fails with Graph(IncompleteKnowledge) at the library choice after the token was sacrificed. A sacrificed card (Mind Stone) works.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 11: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 13, generation: 1 }), ObjectGroupChoice { source: Some(EntityId { slot: 13, generation: 1 }), kind: LibrarySelection, minimum: 0, maximum: 1, ordered: false, candidates: ",
+   "check_sha": "c53d985ef5a5bc50",
+   "mtg_sha": "52775715b7d484e6",
    "state": "open"
   }
  ]

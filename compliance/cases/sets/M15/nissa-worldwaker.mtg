@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M15.nissa-worldwaker";
+case = "Nissa's first plus one turns a land into a 4/4 Elemental creature with trample that is still a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Nissa, Worldwaker"];
+covers = ["606.4", "205.1b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "468f9b8e-4423-4131-8611-d34b0aa3d96f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $block { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $l;
+  A attack [$l] at B hold;
+  A pass priority; B pass priority;
+  B block [$block -> $l];
+  A pass priority; B pass priority;
+  A assign combat_damage from $l = [$block: 1, B: 3];
+}

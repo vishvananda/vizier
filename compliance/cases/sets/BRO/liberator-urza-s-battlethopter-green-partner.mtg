@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BRO.liberator-urza-s-battlethopter-green-partner";
+case = "A green creature spell gets no flash, an artifact spell does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Liberator, Urza's Battlethopter"];
+covers = ["601.3", "117.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "798a4a6f-7443-4e8e-afcb-0a694fdfcbb3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02a8b849-e708-427c-92fe-9a41bb0ec7fe" as $x { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $x;
+}

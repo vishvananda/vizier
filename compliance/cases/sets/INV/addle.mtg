@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.INV.addle";
+case = "One chosen black card is discarded, and a color that no card has discards nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Addle"];
+covers = ["105.4", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "3745aea4-4455-4859-9772-bcfd14e4067b" as $card { owner = A; zone = hand; }
+  card oracle "3745aea4-4455-4859-9772-bcfd14e4067b" as $card2 { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rat { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = 3;
+  A choose for $card choice 0 = [$murder];
+  A cast $card2 targeting B;
+  A choose for $card2 choice 0 = 1;
+}

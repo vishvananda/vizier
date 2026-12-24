@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FIN.syncopate";
+case = "A paid Syncopate lets the spell resolve, a declined one counters it and exiles it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Syncopate"];
+covers = ["107.3a", "118.12", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = { red: 2, colorless: 5 };
+  card oracle "318f7f70-e374-40ef-8afb-3389c10461d8" as $card { owner = A; zone = hand; }
+  card oracle "318f7f70-e374-40ef-8afb-3389c10461d8" as $second { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $saved { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $lost { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $lost targeting A hold;
+  B cast $saved targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { target_group 1 = [$saved]; variable x = 3; };
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second hold choosing { target_group 1 = [$lost]; variable x = 2; };
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

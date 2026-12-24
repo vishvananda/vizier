@@ -1,0 +1,11 @@
+legal;
+$trader.zone = B.graveyard;
+$bear.zone = B.graveyard;
+B.life = 16;
+battlefield.objects = [$card, $m1, $m2, $created_token_1];
+$created_token_1.name = "Grizzly Bears";
+$created_token_1.subtypes = ["Bear", "Tyranid"];
+$created_token_1.controller = A;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+stack.objects = [];

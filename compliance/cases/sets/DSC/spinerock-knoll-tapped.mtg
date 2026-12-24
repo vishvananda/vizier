@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSC.spinerock-knoll-tapped";
+case = "Spinerock Knoll enters tapped and exiles one of the top four cards face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Spinerock Knoll"];
+covers = ["614.1c", "702.75a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "690c7f8e-fea2-4920-afa7-02ff120701a1" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $below; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fourth; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second_c; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $fourth;
+}

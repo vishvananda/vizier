@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RTR.rakdos-cackler";
+case = "Rakdos Cackler can be cast with the +1/+1 counter or without it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Rakdos Cackler"];
+covers = ["702.98a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  card oracle "763a2d27-52a8-43d9-b649-0f6c0cf87a07" as $card { owner = A; zone = hand; }
+  card oracle "763a2d27-52a8-43d9-b649-0f6c0cf87a07" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $plain;
+  A choose for $plain choice 0 = 0;
+}

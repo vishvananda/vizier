@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.dark-confidant";
+case = "In A's upkeep the top card goes to A's hand and A loses five life, its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Dark Confidant"];
+covers = ["503.1a", "701.20a", "202.3", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2068185c-1b50-47d0-aa3f-bf505d199428" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $a1; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

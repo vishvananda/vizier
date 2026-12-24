@@ -1,0 +1,15 @@
+legal;
+A.life = 14;
+B.life = 30;
+battlefield.objects = [$b1, $b2, $b3, $created_token_1, $created_token_2];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Human"];
+$created_token_1.controller = A;
+$created_token_2.power = 1;
+$created_token_2.subtypes = ["Human"];
+A.cards_drawn = 1;
+$d1.zone = A.hand;
+$d2.zone = A.library;
+$card.zone = A.graveyard;

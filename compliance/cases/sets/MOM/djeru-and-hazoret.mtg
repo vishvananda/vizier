@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MOM.djeru-and-hazoret";
+case = "With one card in hand Djeru and Hazoret attacks at once and stays untapped, exiles the sixth card and casts it for free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Djeru and Hazoret"];
+covers = ["702.10b", "702.20b", "508.1a", "701.20a", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2c0061ab-4123-4b0c-8286-3207e8f9497d" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $eight; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $seven; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $six; card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $shrine; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $c4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 1;
+  B block [];
+  A cast $reach;
+  A cast $six;
+}

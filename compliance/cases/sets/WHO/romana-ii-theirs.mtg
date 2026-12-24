@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WHO.romana-ii-theirs";
+case = "A token of the opponent that entered this turn can be copied, and the copy is yours";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Romana II"];
+covers = ["602.2b", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "3346a585-d35a-4f8b-b9ab-7e453ebd15f4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $raise;
+  A activate $card ability printed 2 targeting $created_token_1;
+}

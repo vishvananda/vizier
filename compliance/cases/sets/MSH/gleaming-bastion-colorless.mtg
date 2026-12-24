@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.gleaming-bastion-colorless";
+case = "Gleaming Bastion taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Gleaming Bastion"];
+covers = ["605.1a", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7785ffd4-f169-475d-9558-ce4877b3378a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ZNR.drana-the-last-bloodchief";
+case = "The defending player chooses a nonlegendary creature card for Drana's controller to return with a counter as a Vampire, and Drana flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Drana, the Last Bloodchief"];
+covers = ["603.2", "608.2d", "122.1", "613.1d", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3ae3b901-4d36-40e2-b861-26209fa1e823" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "481fb71a-11b9-462e-a4da-ca35ffd1bd22" as $a_squee { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_shock { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bear { owner = A; zone = graveyard; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $a_theirs { owner = B; zone = graveyard; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = 1;
+  B block [$sprite -> $card];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SPM.maximum-carnage-home";
+case = "Its own creature of the caster must attack after the first chapter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Maximum Carnage"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { red: 5 };
+  mana B = {};
+  card oracle "7351fca5-8672-4ba3-a015-bd4b6b289efc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A cast $card;
+  A pass priority; B pass priority;
+  A attack [] at B;
+}

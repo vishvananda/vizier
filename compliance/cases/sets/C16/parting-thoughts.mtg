@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C16.parting-thoughts";
+case = "Parting Thoughts destroys a creature with two +1/+1 counters and one charge counter, and its caster draws three cards and loses three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Parting Thoughts"];
+covers = ["701.8a", "122.1", "121.1", "119.3", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "57fd34d3-3e30-4467-bace-3f4dc2a85c80" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+}
+
+actions {
+  A cast $card targeting $victim;
+}

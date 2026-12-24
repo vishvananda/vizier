@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MMQ.remote-farm-enters";
+case = "Remote Farm enters the battlefield tapped with two depletion counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Remote Farm"];
+covers = ["614.1c", "614.12", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2c38f4c7-1b3f-42b4-a175-edab7acd6cc6" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+}

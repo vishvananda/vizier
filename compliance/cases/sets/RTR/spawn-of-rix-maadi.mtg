@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RTR.spawn-of-rix-maadi";
+case = "Spawn of Rix Maadi can be cast with the +1/+1 counter or without it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Spawn of Rix Maadi"];
+covers = ["702.98a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "39d4373b-35b4-4ceb-b4d5-9ca474365eb0" as $card { owner = A; zone = hand; }
+  card oracle "39d4373b-35b4-4ceb-b4d5-9ca474365eb0" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $plain;
+  A choose for $plain choice 0 = 0;
+}

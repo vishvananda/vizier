@@ -1,0 +1,18 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$bear.tapped = true;
+$created_token_1.subtypes = ["Saproling"];
+$created_token_1.colors = [green];
+$created_token_1.power = 1;
+$created_token_1.controller = A;
+$created_token_2.subtypes = ["Saproling"];
+$created_token_2.colors = [green];
+$created_token_2.power = 1;
+$created_token_2.controller = A;
+$created_token_3.subtypes = ["Saproling"];
+$created_token_3.colors = [green];
+$created_token_3.power = 1;
+$created_token_3.controller = A;
+battlefield.objects = [$card, $bear, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];

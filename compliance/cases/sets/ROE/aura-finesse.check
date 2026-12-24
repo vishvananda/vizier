@@ -1,0 +1,11 @@
+legal;
+$other.power = 3;
+$other.toughness = 4;
+$mine.power = 2;
+$mine.toughness = 2;
+$aura.controller = A;
+$aura.zone = battlefield;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$second.zone = A.library;
+$card.zone = A.graveyard;

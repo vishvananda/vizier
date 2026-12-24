@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.card_types = ["Enchantment", "Creature"];
+$murder.zone = B.graveyard;
+$welcome.counter["+1/+1"] = 1;
+$bears.counter["+1/+1"] = 1;
+$lions.counter["+1/+1"] = absent;
+$card.counter["+1/+1"] = absent;
+A.life = 23;
+B.life = 18;
+stack.objects = [];

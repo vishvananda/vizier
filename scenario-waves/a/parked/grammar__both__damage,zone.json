@@ -1,0 +1,23 @@
+{
+ "key": "grammar/both/damage,zone",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/damage,zone",
+   "kind": "grammar",
+   "card": "6562f141-7f57-4218-b873-f2fc0211e124",
+   "name": "Kindle the Carnage",
+   "case": "set.DIS.kindle-the-carnage-single",
+   "task": "A574",
+   "kit": "K14",
+   "catalog_hash": "1b044fb328ee7a1f32d533d443ab422df4ce02fd2cd14c43474c34676efefade",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "'Discard a card at random' is mandatory, but the AST makes it an optional payment (PayCost optional: True). The script declines only the repeat; the engine takes that answer for the discard, so nothing is discarded and no damage is dealt.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='h2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='mywall', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='theirwall', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='thopter', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='h2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='mywall', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='theirwall', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='thopter', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "ba186112f3fc742f",
+   "mtg_sha": "d4f71c630f6e09ea",
+   "state": "open"
+  }
+ ]
+}

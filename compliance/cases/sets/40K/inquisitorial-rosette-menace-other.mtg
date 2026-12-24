@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.40K.inquisitorial-rosette-menace-other";
+case = "One creature cannot block the unequipped attacker, which has menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Inquisitorial Rosette"];
+covers = ["702.111b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "4a3a25ae-61f5-4bcd-ae3d-4b31feaa83d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $w { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $w2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $host;
+  A attack [$host, $other] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$w -> $other];
+}

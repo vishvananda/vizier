@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TMT.mutagen-man-living-ooze-nontoken-legal";
+case = "The nontoken artifact activates for its full cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Mutagen Man, Living Ooze"];
+covers = ["601.2f", "118.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "472d9a18-19a0-46c0-a4bf-328ebec7ce41" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1402c116-194e-49ca-a8c1-09ca659c220c" as $stuffed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $stuffed ability printed 1;
+}

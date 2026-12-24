@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.CLB.imoen-mystic-trickster";
+case = "After A completes a dungeon and takes the initiative Imoen draws two cards at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Imoen, Mystic Trickster"];
+covers = ["603.4", "701.49d", "726.2", "704.5t", "513.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, white: 2, colorless: 8 };
+  mana B = {};
+  card oracle "280e05c5-7ab4-45bf-aa15-e594cec49ef3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f24c0b7-1d39-48b6-969f-ee97fdf99305" as $beast1 { owner = A; zone = hand; }
+  card oracle "7f24c0b7-1d39-48b6-969f-ee97fdf99305" as $beast2 { owner = A; zone = hand; }
+  card oracle "0e3f9345-d986-4d60-a343-45598ab59aff" as $nadaar { owner = A; zone = hand; }
+  card oracle "51f091a7-9b0b-4362-8e9c-c174752f369b" as $plume { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l8; }
+}
+
+actions {
+  A cast $beast1;
+  A choose for $beast1 choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+  A cast $beast2;
+  A choose for $beast2 choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = [$junk];
+  A choose for $created_ability_1 choice 0 = [$memnite];
+  A choose for $created_ability_1 choice 0 = [$bear];
+  A choose for $created_ability_1 choice 0 = [$land];
+  A cast $nadaar;
+  A choose for $nadaar choice 0 = 0;
+  A pass priority; B pass priority;
+  A cast $plume;
+  A choose for $plume choice 0 = dungeon "Undercity";
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = [];
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WOE.disdainful-stroke-six";
+case = "Disdainful Stroke counters a spell with a mana value greater than four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Disdainful Stroke"];
+covers = ["202.3", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { green: 2, colorless: 4 };
+  card oracle "11e02134-7b1a-46a4-a89e-7539dd1efada" as $card { owner = A; zone = hand; }
+  card oracle "c377c3e0-2b91-43c6-9f49-5dd6fbf94308" as $four { owner = B; zone = hand; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $three { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $wurm hold;
+  B pass priority;
+  A cast $card targeting $wurm;
+}

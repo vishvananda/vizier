@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECC.belonging";
+case = "Belonging entering creates three colorless 1/1 changeling Shapeshifters that Goblin King pumps as Goblins";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Belonging"];
+covers = ["603.6a", "111.1", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "0ec88e35-191b-411b-9eb0-2dfef7ae4174" as $card { owner = A; zone = hand; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $king { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

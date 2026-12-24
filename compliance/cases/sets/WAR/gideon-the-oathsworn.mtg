@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WAR.gideon-the-oathsworn";
+case = "Gideon's plus two makes him a creature that takes no damage, and attacking with two other creatures puts one counter on each of those two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Gideon, the Oathsworn"];
+covers = ["606.4", "508.3d", "615.1", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "19a81aa7-823b-43fa-abc2-b2700a122bc1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $shock targeting $card;
+  A attack [$x, $y, $card] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+}

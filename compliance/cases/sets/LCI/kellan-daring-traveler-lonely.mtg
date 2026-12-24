@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCI.kellan-daring-traveler-lonely";
+case = "Journey On creates one Map when no opponent controls an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Kellan, Daring Traveler // Journey On"];
+covers = ["715.3d", "111.10", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7af69a44-e958-42e5-9d65-75e53a601e96" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A cast $card;
+}

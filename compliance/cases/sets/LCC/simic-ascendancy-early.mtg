@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LCC.simic-ascendancy-early";
+case = "Twenty growth counters do not win the game before the upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Simic Ascendancy"];
+covers = ["603.2b", "104.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 3, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "57c1a98e-c4fb-4144-9e3e-d0fe6789ba26" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"growth": 17}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54bfd255-cce6-4c67-8a18-2bc01400f4b6" as $both { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $both choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+  A activate $card ability printed 1 targeting $mine;
+}

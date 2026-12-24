@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AKH.gideon-s-resolve";
+case = "The enters trigger finds the named Gideon in the library and shuffles, and only own creatures get one and one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Gideon's Resolve"];
+covers = ["603.6a", "701.23a", "701.24a", "613.4c"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "71c5718f-580d-4993-8492-81b7a557d10c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "51eae7ff-fed9-4afe-8053-7690379449dd" as $a_other; card oracle "4cbce730-7b70-41bd-b463-bfec46afe3b0" as $b_gid; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c_land; }
+}
+
+actions {
+A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+}

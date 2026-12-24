@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOW.boarded-window-three";
+case = "A 4 power attacker deals only three damage, so the Window stays at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Boarded Window"];
+covers = ["613.4c", "603.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3e159175-78e5-40df-8fe9-e694938e7222" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $serra { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$serra] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

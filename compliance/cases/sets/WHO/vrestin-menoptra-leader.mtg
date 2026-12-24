@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.WHO.vrestin-menoptra-leader";
+case = "Vrestin with X 2 enters with two counters and two flying Insects, and an attack puts one counter on each attacking Insect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Vrestin, Menoptra Leader"];
+covers = ["107.3m", "614.1c", "702.9b", "508.1m", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1db6a042-303e-4b76-bb6c-63df846fd6c9" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $created_token_1, $bear] at B hold;
+  A pass priority; B pass priority;
+  B block [$s1 -> $card, $s2 -> $created_token_1];
+}

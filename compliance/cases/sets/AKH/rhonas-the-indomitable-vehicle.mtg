@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AKH.rhonas-the-indomitable-vehicle";
+case = "A Vehicle that is no creature does not let Rhonas attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Rhonas the Indomitable"];
+covers = ["508.1c", "208.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5d2acd3e-4782-42e3-bcd5-80f8b439cc28" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

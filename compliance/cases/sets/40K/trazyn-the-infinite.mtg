@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.40K.trazyn-the-infinite";
+case = "Trazyn taps to use the ability of an artifact card in its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Trazyn the Infinite"];
+covers = ["613.1f", "602.1", "113.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1ef3b48a-55ef-422e-ac7f-e1c1057eec2c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

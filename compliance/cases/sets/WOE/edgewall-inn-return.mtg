@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WOE.edgewall-inn-return";
+case = "The sacrificed Inn returns a card with an Adventure from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Edgewall Inn"];
+covers = ["602.2b", "601.2c", "715.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "4dfd33e8-7e30-493b-8564-f7df5f0257aa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10c0f814-e302-49ff-aded-1b8d8424fd60" as $knight { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 4 targeting $knight;
+}

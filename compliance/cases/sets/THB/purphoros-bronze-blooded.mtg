@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.THB.purphoros-bronze-blooded";
+case = "With devotion five Purphoros is an indestructible creature; a red creature card and an artifact creature card enter, attack with haste and are sacrificed at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Purphoros, Bronze-Blooded"];
+covers = ["700.5", "702.12b", "702.10b", "603.7", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "6728b9d0-d3ab-4ba3-af13-63cb83e0ed99" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $mino { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c63a9a3d-13df-4a94-a8e1-18071c351a8d" as $prowler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bdeep;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $btop;
+  }
+}
+
+actions {
+  A activate $card ability printed 4;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $dwarf;
+  A activate $card ability printed 4;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $mem;
+  A pass priority;
+  B cast $murder targeting $card;
+  A attack [$dwarf, $mem] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

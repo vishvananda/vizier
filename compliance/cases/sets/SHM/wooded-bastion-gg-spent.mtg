@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SHM.wooded-bastion-gg-spent";
+case = "Wooded Bastion pays one white mana for its hybrid cost and adds green and green, which is spent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Wooded Bastion"];
+covers = ["605.1a", "107.4e", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "61b85077-64aa-4bcc-890d-2d88da9543c0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 1]; };
+  A cast $spell;
+}

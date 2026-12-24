@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.clive-s-hideaway-mana";
+case = "The Hideaway taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Clive's Hideaway"];
+covers = ["605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "283f743f-6e79-49de-b7ed-08e6ffb64cc6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLB.halsin-emerald-archdruid";
+case = "A Soldier token and a Treasure token become green Bear creatures with base 4/4 and keep their other colors and types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Halsin, Emerald Archdruid"];
+covers = ["602.2b", "611.2a", "613.4b", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "01ab3603-6c2f-4d65-9bb2-da95efdbe622" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $inn;
+  A cast $raise;
+  A choose for $inn choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $card ability printed 1 targeting $created_token_2;
+  A activate $card ability printed 1 targeting $created_token_1;
+}

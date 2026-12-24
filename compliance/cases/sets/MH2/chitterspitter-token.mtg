@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH2.chitterspitter-token";
+case = "Paying green and tapping creates a one one green Squirrel token, which gets plus two plus two from two acorn counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Chitterspitter"];
+covers = ["602.2b", "111.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4a338863-d599-46e7-9c30-e11b898ae1b0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"acorn": 2}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

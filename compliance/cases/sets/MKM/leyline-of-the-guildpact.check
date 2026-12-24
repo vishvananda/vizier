@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.colors = [white, blue, black, red, green];
+$mem.colors = [white, blue, black, red, green];
+$theirs.colors = [green];
+$mine.colors = [];
+$mine.subtypes = ["Mountain", "Plains", "Island", "Swamp", "Forest"];
+$theirland.subtypes = ["Forest"];
+$mine.tapped = true;
+$salve.zone = A.graveyard;
+A.life = 23;

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.take-for-a-ride";
+case = "A steals a tapped creature, untaps it, attacks with it, and it goes back at the end of the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Take for a Ride"];
+covers = ["613.1b", "702.10b", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4f815ca4-0197-48c7-bfa2-5eb937c615e6" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb1; }
+}
+
+actions {
+  A cast $card targeting $wurm;
+  A attack [$wurm] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

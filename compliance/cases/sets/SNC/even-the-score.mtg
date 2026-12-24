@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SNC.even-the-score";
+case = "Even the Score costs three blue less after an opponent drew four cards and draws X cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Even the Score"];
+covers = ["601.2f", "118.7", "107.3a", "121.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 3 };
+  mana B = { red: 4 };
+  card oracle "25f5cca6-a414-46d9-82e3-ce2fa21b14ca" as $card { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $s1 { owner = B; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $s2 { owner = B; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $s3 { owner = B; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $s4 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  B activate $s1 ability printed 2;
+  B activate $s2 ability printed 2;
+  B activate $s3 ability printed 2;
+  B activate $s4 ability printed 2;
+  B pass priority;
+  A cast $card choosing { variable x = 3; };
+}

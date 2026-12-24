@@ -1,6 +1,6 @@
 {
  "key": "engine/both/engine-fault-invalid_resolution_effect",
- "cards": 1,
+ "cards": 2,
  "rows": [
   {
    "key": "engine/both/engine-fault-invalid_resolution_effect",
@@ -17,6 +17,40 @@
    "observed": "native: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect",
    "check_sha": "9b1741eadb755dd0",
    "mtg_sha": "60f6cbaca491cb7d",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-invalid_resolution_effect",
+   "kind": "engine",
+   "card": "2c49d24a-98a4-43c2-bb59-1ef13d4214c2",
+   "name": "Untimely Malfunction",
+   "case": "set.DSK.untimely-malfunction-retarget",
+   "task": "A570",
+   "kit": "K14",
+   "catalog_hash": "81b5d6a5fa6259109a08632fed3d6f29994be4c64800ceae2d1d6f56cd455cfc",
+   "boundary": "both",
+   "rule": "115.7a",
+   "note": "Mode 2 on a Shock with one target must give it a new target as Untimely Malfunction resolves. Instead the engine stops with invalid_resolution_effect.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect",
+   "check_sha": "be40346678bf0a2c",
+   "mtg_sha": "99122114b54912ea",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/engine-fault-invalid_resolution_effect",
+   "kind": "engine",
+   "card": "2c49d24a-98a4-43c2-bb59-1ef13d4214c2",
+   "name": "Untimely Malfunction",
+   "case": "set.DSK.untimely-malfunction-ability",
+   "task": "A570",
+   "kit": "K14",
+   "catalog_hash": "81b5d6a5fa6259109a08632fed3d6f29994be4c64800ceae2d1d6f56cd455cfc",
+   "boundary": "both",
+   "rule": "115.7a",
+   "note": "Mode 2 on a Seal of Fire ability with one target must give it a new target. Instead the engine stops with invalid_resolution_effect.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect",
+   "check_sha": "e130aade6d4baa8c",
+   "mtg_sha": "0eb0aaf009b1543f",
    "state": "open"
   }
  ]

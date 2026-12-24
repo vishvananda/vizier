@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMR.soul-of-eternity-sacrificed";
+case = "The encore token attacks with haste and is sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Soul of Eternity"];
+covers = ["702.141a", "603.7b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 13; }
+  player B { life = 25; }
+  mana A = { white: 2, colorless: 7 };
+  mana B = {};
+  card oracle "4d211447-9f18-4d23-8f19-cdf6ad3c68ba" as $onboard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d211447-9f18-4d23-8f19-cdf6ad3c68ba" as $card { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$created_token_1] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

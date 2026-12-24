@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CLB.gut-true-soul-zealot-one-blocker";
+case = "The Skeleton token has menace, so a single creature cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Gut, True Soul Zealot"];
+covers = ["702.111b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "60e7130a-d321-4e50-93a4-999013c76054" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4f7d2774-2aec-4992-b35b-e03265e517af" as $brute { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$brute];
+  A pass priority; B pass priority;
+  B block [$b1 -> $created_token_1];
+}

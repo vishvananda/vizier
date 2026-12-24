@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH3.disciple-of-freyalise-land";
+case = "Garden of Freyalise enters untapped for 3 life and taps for green, or enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Disciple of Freyalise // Garden of Freyalise"];
+covers = ["712.11b", "614.1c", "119.4", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2699005b-a471-429f-a9d8-fbf2077ee2fd" as $paid { owner = A; zone = hand; }
+  card oracle "2699005b-a471-429f-a9d8-fbf2077ee2fd" as $declined { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A play $paid face back;
+  A choose for $paid choice 0 = 2;
+  A play $declined face back;
+  A choose for $declined choice 0 = 1;
+  A cast $spell;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SLD.break-down";
+case = "Break Down destroys an artifact and then an enchantment, each time making a Junk token, and a Junk token exiles the top card, which can be cast that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Break Down"];
+covers = ["701.8a", "111.10", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "73094bde-5466-41a4-88f9-a98e67f5ed2e" as $first { owner = A; zone = hand; }
+  card oracle "73094bde-5466-41a4-88f9-a98e67f5ed2e" as $second { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $topcard; }
+}
+
+actions {
+  A cast $first targeting $ring;
+  A cast $second targeting $seal;
+  A activate $created_token_1 ability printed 1;
+  A cast $topcard;
+}

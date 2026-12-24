@@ -1,0 +1,12 @@
+legal;
+A.life = 17;
+A.cards_drawn = 1;
+$a3.zone = A.hand;
+$a2.zone = A.library;
+$mine.zone = A.graveyard;
+$theirs.zone = battlefield;
+$saved.zone = B.graveyard;
+$lost.zone = B.graveyard;
+B.mana[0].amount = absent;
+A.mana[0].amount = absent;
+stack.objects = [];

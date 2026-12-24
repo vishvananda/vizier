@@ -1,0 +1,17 @@
+legal;
+B.life = 14;
+$card.zone = A.graveyard;
+$mem.zone = battlefield;
+$mem.counter["+1/+1"] = absent;
+$bear.counter["+1/+1"] = absent;
+$foe.counter["+1/+1"] = absent;
+battlefield.objects = [$foe, $bear, $mem, $mount, $p1, $p2, $p3, $p4, $p5, $created_token_1, $created_token_2, $created_token_3, $created_token_4];
+$created_token_1.counter["+1/+1"] = 2;
+$created_token_4.counter["+1/+1"] = 2;
+$created_token_1.power = 3;
+$created_token_1.toughness = 4;
+$created_token_4.power = 3;
+$created_token_4.toughness = 4;
+$created_token_4.colors = [white];
+$created_token_4.subtypes = ["Moogle"];
+turn.number = 8;

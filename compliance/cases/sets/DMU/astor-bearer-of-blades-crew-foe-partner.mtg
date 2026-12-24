@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMU.astor-bearer-of-blades-crew-foe-partner";
+case = "Only permanents of Astor's controller get the crew ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Astor, Bearer of Blades"];
+covers = ["613.1f", "602.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "196962f0-6aff-4198-9e0c-eaf42aeaf147" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $veh { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $veh ability printed 2 choosing { sacrifice = $bear; };
+}

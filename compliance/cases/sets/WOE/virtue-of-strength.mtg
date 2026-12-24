@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WOE.virtue-of-strength";
+case = "A basic land you tap makes three mana, a nonbasic land and the opponent's basic land make one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Virtue of Strength // Garenbrig Growth"];
+covers = ["106.12", "605.1a", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "31af78dd-e962-4d9a-b696-f3048be03486" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $basic ability printed 1;
+  A activate $dual ability printed 2;
+  A pass priority;
+  B activate $theirs ability printed 1;
+}

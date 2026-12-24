@@ -1,0 +1,16 @@
+legal;
+$created_token_1.name = "Merfolk of the Pearl Trident";
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+A.life = 21;
+B.life = 20;
+$top.zone = B.hand;
+$under.zone = B.library;
+B.cards_drawn = 1;
+A.cards_drawn = 0;
+$sleeper.tapped = true;
+$sleeper.counter["stun"] = 1;
+$theirs.tapped = false;
+$first.zone = A.graveyard;
+$second.zone = A.graveyard;

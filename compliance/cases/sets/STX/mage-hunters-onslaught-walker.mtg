@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STX.mage-hunters-onslaught-walker";
+case = "The Onslaught destroys a planeswalker, and one blocker then costs its controller exactly one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Mage Hunters' Onslaught"];
+covers = ["701.8a", "603.7", "509.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "22195e0e-a426-48d6-b100-480c7e2bd5cc" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $att1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blk1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $walker;
+  A attack [$att1] at B hold;
+  A pass priority; B pass priority;
+  B block [$blk1 -> $att1];
+}

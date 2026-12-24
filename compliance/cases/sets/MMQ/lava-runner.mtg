@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MMQ.lava-runner";
+case = "A spell of its controller and an ability of the opponent that target Lava Runner each make their own controller sacrifice a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Lava Runner"];
+covers = ["702.10b", "603.2", "701.21a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1, green: 1 };
+  mana B = {};
+  card oracle "48a77c0c-a179-47f2-83b2-da80ba5448f9" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $aland { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $a_sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bland1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bland2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $growth targeting $card;
+  A choose for $card choice 0 = [$aland];
+  A pass priority;
+  B activate $a_sorc ability printed 1 targeting $card;
+  B choose for $card choice 0 = [1];
+  A attack [$card] at B;
+}

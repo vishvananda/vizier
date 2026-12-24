@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.FIN.yuna-hope-of-spira";
+case = "On the own turn Yuna and enchantment creatures have trample, lifelink and ward, not on the turn of the opponent, and an enchantment returns at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Yuna, Hope of Spira"];
+covers = ["611.3a", "702.19b", "702.15b", "702.21a", "513.1a", "122.1h"];
+
+state {
+turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3dee768a-612c-4960-bad2-2fe5b83a70c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "48cc79b8-f7a5-474b-bd88-7cd6ae673086" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $gy { owner = A; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+A attack [$card, $ally, $plain] at B hold;
+  A pass priority;
+  B cast $s1 targeting $ally hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A pass priority; B pass priority;
+  B block [$b1 -> $card, $b2 -> $ally, $guard -> $plain];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$b1: 2, B: 1];
+  A assign combat_damage from $ally = [$b2: 2, B: 2];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $gy;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $s2 targeting $card hold;
+  B payment activate $m1;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH1.geomancer-s-gambit";
+case = "The land is destroyed, its controller fetches a basic land untapped and shuffles, and the caster draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Geomancer's Gambit"];
+covers = ["701.8a", "701.23a", "701.24a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "33bb4aff-6476-4787-b3fe-028b1b1bd1bc" as $card { owner = A; zone = hand; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $land { owner = B; controller = B; zone = battlefield;  }
+  zone B.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bm; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $card targeting $land;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = 1;
+}

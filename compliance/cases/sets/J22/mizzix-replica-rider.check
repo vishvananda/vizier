@@ -1,0 +1,14 @@
+legal;
+turn.phase = ending;
+$card.zone = battlefield;
+$card.damage = 1;
+$sword.zone = battlefield;
+$think.zone = exile;
+$flame.zone = exile;
+$bear.damage = 1;
+A.life = 22;
+B.life = 17;
+A.cards_drawn = 1;
+battlefield.objects = [$card, $sword, $bear];
+$sprite.zone = B.graveyard;
+stack.objects = [];

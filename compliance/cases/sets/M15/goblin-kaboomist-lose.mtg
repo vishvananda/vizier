@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M15.goblin-kaboomist-lose";
+case = "On a lost flip in A's upkeep the Land Mine is created and the Kaboomist dies from its own 2 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Goblin Kaboomist"];
+seed = 1;
+covers = ["503.1a", "705.2", "111.1", "120.3e", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5209e1da-aeed-45b3-9640-c2db121d6612" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

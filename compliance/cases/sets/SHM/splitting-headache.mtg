@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SHM.splitting-headache";
+case = "Splitting Headache takes the card that the caster chooses from a revealed hand, and then two cards that the target player chooses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Splitting Headache"];
+covers = ["700.2a", "608.2c", "701.9a", "701.9b", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "3a5937de-5957-47a9-9bd4-0dc7f8b833ef" as $pick { owner = A; zone = hand; }
+  card oracle "3a5937de-5957-47a9-9bd4-0dc7f8b833ef" as $two { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h_one { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h_two { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $h_three { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $pick choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A choose for $pick choice 0 = $land;
+  A cast $two choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B choose for $two choice 0 = $h_one;
+  B choose for $two choice 0 = $h_two;
+}

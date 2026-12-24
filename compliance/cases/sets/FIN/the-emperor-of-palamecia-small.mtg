@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FIN.the-emperor-of-palamecia-small";
+case = "A three-mana noncreature spell, a four-mana creature spell and the opponent's four-mana spell add nothing; your four-mana spell adds one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "The Emperor of Palamecia // The Lord Master of Hell"];
+covers = ["603.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 1, colorless: 7, green: 1, red: 2 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "042c01ec-9f1f-432b-bea9-d64d822cd91e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $draw { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $big { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h1 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h2 { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $f1 { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $f2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+}
+
+actions {
+  A cast $h1 targeting $card;
+  A cast $h2 targeting $card;
+  A cast $draw;
+  A cast $big;
+  A cast $f1 choosing { variable x = 2; };
+  A pass priority;
+  B cast $f2 choosing { variable x = 2; };
+}

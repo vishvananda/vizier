@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.IKO.genesis-ultimatum";
+case = "Genesis Ultimatum puts the chosen permanent cards of the top five onto the battlefield, the rest into the hand, and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Genesis Ultimatum"];
+covers = ["608.2c", "110.4", "608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 3, red: 2 };
+  mana B = {};
+  card oracle "06f42f49-32f0-413b-8437-b8efa4d647c2" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$forest, $memnite, $anthem];
+}

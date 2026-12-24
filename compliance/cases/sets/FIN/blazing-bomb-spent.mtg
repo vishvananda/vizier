@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FIN.blazing-bomb-spent";
+case = "A spell with mana value 1 and a flashback cost of four mana gives a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Blazing Bomb"];
+covers = ["601.2h", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "088acd15-029b-4091-960a-d5060a364ca9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f01c3d9-e0fc-4cdf-b4db-daeb8bb24bc3" as $flame { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $flame targeting B;
+}

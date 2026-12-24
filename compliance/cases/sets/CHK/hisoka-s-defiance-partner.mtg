@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CHK.hisoka-s-defiance-partner";
+case = "The same Hisoka's Defiance may target a Spirit spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Hisoka's Defiance"];
+covers = ["205.3", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "2ac6f1c7-f4c5-4d45-9644-da49d8fe4758" as $card { owner = A; zone = hand; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $spirit { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $plain { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spirit hold;
+  B pass priority;
+  A cast $card targeting $spirit;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RTR.bloodfray-giant-cast";
+case = "One Bloodfray Giant is unleashed with a counter and the other one enters without it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Bloodfray Giant"];
+covers = ["702.98a", "614.1c", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 4 };
+  mana B = {};
+  card oracle "5f83fd2f-c4cb-4bcf-a4db-0238df251740" as $card { owner = A; zone = hand; }
+  card oracle "5f83fd2f-c4cb-4bcf-a4db-0238df251740" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $plain;
+  A choose for $plain choice 0 = 0;
+}

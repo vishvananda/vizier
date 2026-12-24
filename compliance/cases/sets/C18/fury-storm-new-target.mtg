@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.C18.fury-storm-new-target";
+case = "Fury Storm: the copy of the cast trigger takes the other Shock as its new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Fury Storm"];
+covers = ["707.10c", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 4, colorless: 2 };
+  mana B = {};
+  card oracle "371fa9e3-5432-4f2f-89d4-55061b0b4e57" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { owner = A; zone = command; commander = A; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $cmd;
+  A cast $shock targeting B hold;
+  A cast $shock2 targeting $crab hold;
+  A cast $card targeting $shock hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $shock2;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/controller,library.identity_epoch,tapped,zone",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/controller,library.identity_epoch,tapped,zone",
+   "kind": "engine",
+   "card": "6edd2a36-3d65-4bf9-bd82-b6d03a7e8fea",
+   "name": "White Orchid Phantom",
+   "case": "set.SOC.white-orchid-phantom",
+   "task": "A611",
+   "kit": "K14",
+   "catalog_hash": "09d415107fbdc1c8646647e8b215641c6ea7de8f2df71cf24fb101f13034a5e5",
+   "boundary": "both",
+   "rule": "608.2h",
+   "note": "After the trigger destroys B's nonbasic land, 'its controller' (last known information) may search for a basic land, put it onto the battlefield tapped and shuffle. The engine destroys the land, asks nothing and does not shuffle; adding the answer lines gives 'no pending object choice'.",
+   "observed": "native: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_IDENTITY_EPOCH: 'ZONE_FACT_KIND_IDENTITY_EPOCH'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='z_basic', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='z_basic', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=True); observed TypedValue(kind='boolean', value=False); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='z_basic', key=None); \nplayer-view: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_IDENTITY_EPOCH: 'ZONE_FACT_KIND_IDENTITY_EPOCH'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='z_basic', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='z_basic', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=True); observed TypedValue(kind='boolean', value=False); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_CONTROLLER: 'OBJECT_FACT_KIND_CONTROLLER'>, subject='z_basic', key=None); ",
+   "check_sha": "bda5974075201dae",
+   "mtg_sha": "7e5959c78b3b5c22",
+   "state": "open"
+  }
+ ]
+}

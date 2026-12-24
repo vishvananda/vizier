@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.dusk-mangler-unpaid";
+case = "With no creature and no other card the Mangler is cast only if A has life to pay, A at 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Dusk Mangler"];
+covers = ["119.4", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  player A { life = 3; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+  card oracle "74de3356-9779-40f9-9881-fe795a1d5bbd" as $m1 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A cast $m1;
+}

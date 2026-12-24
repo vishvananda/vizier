@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.M3C.jyoti-moag-ancient";
+case = "One Dryad for the first commander cast and two for the second, and at combat only own land creatures get Jyoti power three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Jyoti, Moag Ancient"];
+covers = ["903.8", "603.2", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 2, colorless: 6 };
+  mana B = { black: 3 };
+  card oracle "67f0cef6-8ef4-4c39-b306-2b580036894e" as $card { owner = A; zone = command; commander = A; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $theirland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $murder targeting $card;
+  A choose for $card choice 0 = [$card];
+  A cast $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

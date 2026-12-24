@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.GPT.stitch-in-time";
+case = "Winning the flip gives the caster an extra turn after this one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Stitch in Time"];
+seed = 2;
+covers = ["705.1", "705.2", "500.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bk;
+  }
+  card oracle "59b2a90e-542f-4fb0-b290-ac79dc2892a4" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

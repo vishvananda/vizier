@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MKM.leyline-of-the-guildpact";
+case = "Leyline of the Guildpact begins on the battlefield, makes your nonland permanents all colors and lets your Mountain pay a white cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Leyline of the Guildpact"];
+covers = ["103.6a", "105.2", "305.6", "305.7"];
+
+state {
+  turn { number = 1; active = A; phase = beginning; step = untap; upcoming = [B, A]; }
+  priority { available = false; }
+  mana A = {};
+  mana B = {};
+  card oracle "6b2e6a51-b9e6-4848-b7d7-98f02f2b897f" as $card { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A keep opening_hand;
+  B keep opening_hand;
+  A choose for $card choice 0 = ordered [1];
+  A pass priority; B pass priority;
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}

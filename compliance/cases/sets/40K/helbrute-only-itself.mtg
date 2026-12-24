@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.40K.helbrute-only-itself";
+case = "Helbrute cannot exile itself to pay for its own cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Helbrute"];
+covers = ["601.2a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4b216b4d-f9cb-4ce2-af70-c91eef3db083" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { exile = $card; };
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.SNC.widespread-thieving";
+case = "A multicolored spell makes a Treasure, and paying one mana of each color lets the controller play the hidden Wurm for free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Widespread Thieving"];
+covers = ["702.75a", "603.2", "118.12", "111.10a", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2, green: 1, white: 1 };
+  mana B = {};
+  card oracle "2c2e4b19-ac88-426a-9f1b-ac305cd512e8" as $card { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $u { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $under2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $hid; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c5; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $hid;
+  A cast $wolf hold;
+  A pass priority; B pass priority;
+  A payment activate $w; A payment activate $u; A payment activate $b; A payment activate $r; A payment activate $g; A payment commit;
+  A choose for $card choice 0 = $hid;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

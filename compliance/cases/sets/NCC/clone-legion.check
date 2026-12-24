@@ -1,0 +1,15 @@
+legal;
+$created_token_1.name = "Fortress Crab";
+$created_token_2.name = "Fortress Crab";
+$created_token_3.zone = absent;
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 6;
+$created_token_2.power = 1;
+$created_token_2.toughness = 6;
+$created_token_1.counter["+1/+1"] = absent;
+$created_token_2.counter["+1/+1"] = absent;
+$c1.controller = B;
+$card.zone = A.graveyard;
+battlefield.objects = [$c1, $c2, $crypt, $mine, $created_token_1, $created_token_2];

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C19.pristine-angel-white-legal";
+case = "The tapped Angel can be targeted by a white pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Pristine Angel"];
+covers = ["702.16b", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 1 };
+  card oracle "275f70e9-a5b8-4eeb-935d-8f4cffc3293b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "31585036-cdc3-47f5-9fc7-913212826f2a" as $src { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $src targeting $card;
+}

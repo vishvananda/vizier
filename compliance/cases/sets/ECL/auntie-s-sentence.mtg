@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ECL.auntie-s-sentence";
+case = "Auntie's Sentence takes a nonland permanent card past an instant and a land card, and gives one creature minus two minus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Auntie's Sentence"];
+covers = ["700.2a", "608.2c", "701.9a", "110.4a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "406e6db7-6e31-44b9-a793-57ee10688f71" as $take { owner = A; zone = hand; }
+  card oracle "406e6db7-6e31-44b9-a793-57ee10688f71" as $shrink { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $hit { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $spared { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_shock { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_land { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $c_ring { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $take choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A choose for $take choice 0 = 1;
+  A cast $shrink choosing { mode_group 1 = [mode 2]; target_group 1 = [$hit]; };
+}
