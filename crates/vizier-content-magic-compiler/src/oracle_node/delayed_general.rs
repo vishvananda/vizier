@@ -430,6 +430,15 @@ pub(super) fn lower(
     Ok(())
 }
 
+/// Whether each capture of a body is one that the body writes before it reads
+/// it, so the creator has no value to give. A coin flip records its result so.
+fn own_captures_only(program: &Program) -> bool {
+    program
+        .captures
+        .iter()
+        .all(|capture| capture.tag == vizier_rules::DIE_RESULT_CAPTURE)
+}
+
 /// Whether the only decisions of a delayed body are the calls of its coins
 /// (rule 705.2), and the body can be rebuilt at each of them.
 fn asks_only_coin_calls(program: &Program) -> bool {
@@ -527,14 +536,14 @@ impl Inputs {
                 return None;
             }
         }
-        (program.captures.is_empty() && definitions == tokens && objects == 2)
+        (own_captures_only(program) && definitions == tokens && objects == 2)
             .then_some(Self::Source)
     }
 
     /// `None` when a parameter has no binding at the boundary. A player
     /// parameter is bound to the controller, so no other player fits.
     fn of(program: &Program, controller: Option<Register>, tokens: usize) -> Option<Self> {
-        if !program.captures.is_empty() {
+        if !own_captures_only(program) {
             return None;
         }
         let mut objects = 0_usize;
