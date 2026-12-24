@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.acts34.an_entering_creature_makes_each_player_keep_one_nonland_of_each_kind";
+case = "An entering creature makes each player keep one nonland permanent of each kind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["101.4", "603.6a", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  card oracle "2e4865c5-a590-4820-81ec-926014ddb8c4" as $gearhulk { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $gearhulk;
+  A choose for $gearhulk choice 0 = [$gearhulk];
+  A choose for $gearhulk choice 0 = [$gearhulk];
+  B choose for $gearhulk choice 0 = [$thopter];
+  B choose for $gearhulk choice 0 = [$thopter];
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.acts34.each_player_keeps_one_permanent_of_each_kind";
+case = "Each player keeps one permanent of each kind and sacrifices the rest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["101.4", "608.2c", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "b0479ca4-e925-4aa7-a4fa-f7e01f899ac5" as $cataclysm { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $cataclysm;
+  A choose for $cataclysm choice 0 = [$thopter];
+  A choose for $cataclysm choice 0 = [$thopter];
+  A choose for $cataclysm choice 0 = [$anthem];
+  A choose for $cataclysm choice 0 = [$forest];
+  B choose for $cataclysm choice 0 = [$second];
+  B choose for $cataclysm choice 0 = [$other];
+}

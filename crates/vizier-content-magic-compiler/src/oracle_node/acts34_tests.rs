@@ -234,3 +234,17 @@ fn the_controller_may_pay_beside_the_player_who_was_hit() {
         compile("Creature", text).expect(text);
     }
 }
+
+#[test]
+fn each_player_keeps_one_permanent_of_each_kind() {
+    for text in [
+        "Each player chooses from among the permanents they control an artifact, a creature, an enchantment, and a land, then sacrifices the rest.",
+        "Each player chooses from the lands they control a land of each basic land type, then sacrifices the rest.",
+    ] {
+        compile("Sorcery", text).expect(text);
+    }
+    // Each creature of a party fills one role only.
+    let party =
+        "Each player chooses a party from among creatures they control, then sacrifices the rest.";
+    compile("Sorcery", party).expect_err(party);
+}

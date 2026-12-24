@@ -13,6 +13,7 @@
 
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::mtg_types::SubType;
 use oracle_ir_grammar::model::visit::{Visitor, Walk as _};
 use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, ChoosingPlayers, GATHERED_OBJECTS_CAPTURE,
@@ -358,6 +359,9 @@ fn lower_choice(
             NodeCapability::Engine("second joint choice"),
         ));
     }
+    if let Some(kinds) = one_of_each(body, binding) {
+        return lower_one_of_each(lowering, scope, domain, binding, body, &kinds);
+    }
     if !body.constraints.is_empty() {
         return Err(lowering.refuse(
             "Operation",
@@ -406,6 +410,183 @@ fn lower_choice(
         }
     }
     Ok(())
+}
+
+/// "An artifact, a creature, an enchantment, and a land": the permanents of
+/// one choice for each kind, when the loop only chooses. One permanent can be
+/// the choice for each kind that it has. A party is not such a choice, because
+/// each of its creatures fills one role only.
+fn one_of_each(body: &Choice<'_>, binding: u32) -> Option<Vec<ir::ObjectSet>> {
+    let [ir::SelectionConstraint::OneForEach(kinds)] = body.constraints else {
+        return None;
+    };
+    // "Lands they control" can name the player around the zone as well.
+    let (zone, controlled) = match body.objects {
+        ir::ObjectSet::Matching { objects, filter } => (objects.as_ref(), Some(filter)),
+        other => (other, None),
+    };
+    let ir::ObjectSet::Zone {
+        scope: zone @ ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: kind @ ir::ObjectKind::Permanent,
+        filter,
+    } = zone
+    else {
+        return None;
+    };
+    let own = controlled.unwrap_or(filter);
+    let by_kind = kinds.iter().all(|part| {
+        matches!(
+            part,
+            ir::ObjectFilter::CardType(_)
+                | ir::ObjectFilter::Subtype(
+                    SubType::Plains
+                        | SubType::Island
+                        | SubType::Swamp
+                        | SubType::Mountain
+                        | SubType::Forest
+                )
+        )
+    });
+    let every = matches!(body.count, ir::Count::AsManyAsCan(ir::Expr::Constant(count))
+        if usize::try_from(*count).is_ok_and(|count| count == kinds.len()));
+    if !(by_kind && every && !body.may && body.actions.is_empty())
+        || !controlled_by_visit(own, binding)
+    {
+        return None;
+    }
+    // The candidates of the choice, then those of each kind.
+    let among = |part: Option<&ir::ObjectFilter>| ir::ObjectSet::Zone {
+        scope: zone.clone(),
+        kind: kind.clone(),
+        filter: ir::ObjectFilter::AllOf(
+            std::iter::once(filter)
+                .chain(controlled)
+                .chain(part)
+                .cloned()
+                .gather(),
+        ),
+    };
+    Some(
+        std::iter::once(None)
+            .chain(kinds.iter().map(Some))
+            .map(among)
+            .gather(),
+    )
+}
+
+/// Whether the filter keeps only permanents of the player of the visit.
+fn controlled_by_visit(filter: &ir::ObjectFilter, binding: u32) -> bool {
+    let own = |part: &ir::ObjectFilter| {
+        matches!(part, ir::ObjectFilter::ControlledBy(
+            ir::PlayerSet::One(ir::PlayerRef::Bound(player))) if player.0 == binding)
+    };
+    match filter {
+        ir::ObjectFilter::AllOf(parts) => parts.iter().any(own),
+        other => own(other),
+    }
+}
+
+/// In turn order each player chooses one permanent of each kind (rule 101.4).
+/// The chosen permanents of all players form one selection, and the other
+/// candidates form its unchosen part.
+///
+/// Work: for each player, one scan of the battlefield for each kind, of which
+/// there are at most six, and one pass over each result.
+fn lower_one_of_each(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    binding: u32,
+    body: &Choice<'_>,
+    kinds: &[ir::ObjectSet],
+) -> Lowered<()> {
+    let choosers = choosing_players(domain).expect("the caller knows these players");
+    let sets = [GATHERED_OBJECTS_CAPTURE, GATHERED_OBJECTS_CAPTURE]
+        .map(|first| receipt::gathered_set(scope, first, ValueType::ObjectSet));
+    let [Some(chosen), Some(candidates)] = sets else {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            domain,
+            NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+        ));
+    };
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, domain)
+    })?;
+    players::each_player_with_order(
+        scope,
+        visited,
+        players::Timing::TurnOrder,
+        None,
+        |scope, item| {
+            scope.loop_player = Some((binding, item));
+            let mut visit = || {
+                let (every, kinds) = kinds.split_first().expect("the candidates come first");
+                let all = set_of(lowering, scope, every)?;
+                scope.emitter.push(Operation::Capture {
+                    capture_tag: candidates,
+                    value: all,
+                });
+                for kind in kinds {
+                    let of_kind = set_of(lowering, scope, kind)?;
+                    let one = super::choose::select(scope, item, of_kind, 1, true);
+                    scope.emitter.push(Operation::Capture {
+                        capture_tag: chosen,
+                        value: one,
+                    });
+                }
+                Ok(())
+            };
+            let lowered = visit();
+            scope.loop_player = None;
+            lowered
+        },
+    )?;
+    let chosen = receipt::load(scope, chosen, ValueType::ObjectSet);
+    let candidates = receipt::load(scope, candidates, ValueType::ObjectSet);
+    let unchosen = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::SelectMatching {
+        out: unchosen,
+        objects: candidates,
+        predicate: vizier_rules::ObjectPredicate::Not(Box::new(
+            vizier_rules::ObjectPredicate::InSet { input: 0 },
+        )),
+        inputs: vec![chosen],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    scope
+        .selections
+        .insert(body.result.0, (chosen, MAXIMUM_BOUNDED_ITEMS));
+    scope.joint_choices.insert(
+        body.result.0,
+        JointChoice {
+            unchosen: Some(unchosen),
+            permanents: None,
+            hands: false,
+            single: false,
+            choosers,
+        },
+    );
+    Ok(())
+}
+
+fn set_of(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    printed: &ir::ObjectSet,
+) -> Lowered<Register> {
+    let lowered = lowering.field("objects", |lowering| {
+        objects::lower_objects(lowering, scope, printed)
+    })?;
+    let objects::Objects::Set(set, _) = lowered else {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            printed,
+            NodeCapability::Engine("a choice among objects that are no set"),
+        ));
+    };
+    Ok(set)
 }
 
 /// Whether the body already has its one choice by several players.
