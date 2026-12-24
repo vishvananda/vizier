@@ -316,6 +316,8 @@ pub(super) enum ObservedPermanent {
     /// body holds one of them, so its first reference settles which
     /// (rule 603.2c).
     DealingPair,
+    /// The permanent that was tapped for mana (rule 106.12a).
+    ManaSource,
     /// The damaged permanent in a body whose event subject is the dealer.
     DamagedCounterpart,
     /// The permanent of the event of the ability that created this reflexive
@@ -333,6 +335,7 @@ impl ObservedPermanent {
             Self::Arrival
             | Self::Host
             | Self::Tapped
+            | Self::ManaSource
             | Self::DealingHost
             | Self::CombatDealer
             | Self::DamagedPermanent
@@ -463,6 +466,13 @@ impl ObservedPermanent {
         if trigger.captures.is_some() {
             return None;
         }
+        if spec.event == TriggerEventKind::AbilityActivated
+            && spec.additional_events.is_empty()
+            && spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
+            && spec.activation_cost_filter == crate::TriggerActivationCostFilter::TapsSource
+        {
+            return Some(Self::ManaSource);
+        }
         // The hit stores the dealer for a body that takes only it and the
         // damage of the hit.
         if spec.event == TriggerEventKind::Damage
@@ -583,6 +593,8 @@ impl ObservedPermanent {
             Self::StepHost => vec![crate::TriggerCapture::StepAttachedObject],
             Self::Arrival => vec![crate::TriggerCapture::ZoneChangeSuccessor],
             Self::Departure => vec![crate::TriggerCapture::ZoneChangePredecessor],
+            // The observer keeps the player who tapped before it.
+            Self::ManaSource => vec![crate::TriggerCapture::ActivatedObject],
             // These object roles and any damage amount are implicit event inputs.
             Self::Host
             | Self::Tapped

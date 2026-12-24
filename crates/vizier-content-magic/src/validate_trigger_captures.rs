@@ -106,6 +106,14 @@ pub(super) fn valid(ability: &AbilityDefinition, catalog: &DefinitionCatalog) ->
                             .iter()
                             .map(|parameter| parameter.value_type)
                             .eq([ValueType::Player, ValueType::Object])
+                            // A program that names the tapped permanent by
+                            // role takes no stored value by its position.
+                            || (trigger.captures.as_slice() == [crate::TriggerCapture::ActivatedObject]
+                                && trigger.activation_cost_filter
+                                    == crate::TriggerActivationCostFilter::TapsSource
+                                && trigger.activation_kind_filter
+                                    == crate::TriggerActivationKindFilter::Mana
+                                && crate::event_parameter(program, crate::EventRole::Object).is_some())
                             || (trigger.captures.as_slice() == [crate::TriggerCapture::ActivatedObject]
                                 && trigger.activation_cost_filter
                                     == crate::TriggerActivationCostFilter::TapsSource

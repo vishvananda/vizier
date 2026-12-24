@@ -143,6 +143,23 @@ struct ActivationObservation {
     caused_by: EventSeq,
 }
 
+/// The permanent as it is, or as it last existed when the same cost removed
+/// it (rule 608.2h).
+fn tapped_reference(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+) -> Result<ObjectReference, EngineFault> {
+    Ok(if query.object(object).is_some() {
+        ObjectReference::Live(object)
+    } else {
+        ObjectReference::LastKnown(
+            query
+                .latest_last_known(object)
+                .ok_or(EngineFault::Characteristics)?,
+        )
+    })
+}
+
 fn is_permanent(query: RulesQuery<'_>, reference: &ObjectReference) -> bool {
     query
         .reference_object(reference)
@@ -155,6 +172,7 @@ fn collect_observation(
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
     let matches = matching_sources(query, observation)?;
+    let tapped = tapped_reference(query, observation.object)?;
     let first = output.len();
     output.extend(
         matches
@@ -172,13 +190,15 @@ fn collect_observation(
                     }) {
                     vec![
                         TypedValue::Player(matched.captured_player),
-                        TypedValue::Object(ObjectReference::Live(if copy_stack {
-                            observation
-                                .stack_object
-                                .expect("a nonmana activation creates a stack object")
+                        TypedValue::Object(if copy_stack {
+                            ObjectReference::Live(
+                                observation
+                                    .stack_object
+                                    .expect("a nonmana activation creates a stack object"),
+                            )
                         } else {
-                            observation.object
-                        })),
+                            tapped.clone()
+                        }),
                     ]
                 } else {
                     vec![TypedValue::Player(matched.captured_player)]
@@ -894,22 +914,12 @@ fn matches_activation(
     });
     let filter_matches = match filter.as_deref() {
         None => true,
-        // The tapped permanent as it is, or as it last existed when the same
-        // cost removed it (rule 608.2h).
         Some(TargetPredicate::ObjectMatching {
             domain: TargetObjectDomain::Permanent,
             predicate,
             inputs,
         }) => {
-            let observed = if query.object(observation.object).is_some() {
-                ObjectReference::Live(observation.object)
-            } else {
-                ObjectReference::LastKnown(
-                    query
-                        .latest_last_known(observation.object)
-                        .ok_or(EngineFault::Characteristics)?,
-                )
-            };
+            let observed = tapped_reference(query, observation.object)?;
             let watcher = ObjectReference::Live(source);
             let substitutions =
                 super::text_words::ability_substitutions(query, &watcher, ability.id);

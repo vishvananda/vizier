@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events34.sacrificed_mana_artifact_leaves_nothing_to_gain";
+case = "The artifact is sacrificed for the mana, so no control changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34-cause"];
+covers = ["106.12a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 6, blue: 6, black: 2, red: 2, green: 2, colorless: 6 };
+  card oracle "20a6d576-a5b2-43b4-8be9-75be001e567d" as $nabber { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5" as $petal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  A pass priority;
+  B activate $petal ability printed 1 producing black;
+  B pass priority;
+  A pass priority;
+}

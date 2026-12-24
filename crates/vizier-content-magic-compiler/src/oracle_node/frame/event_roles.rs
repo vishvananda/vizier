@@ -155,7 +155,7 @@ pub(super) fn finish(
     // A watched tap stores the tapping player, and a hit its recipient.
     // Neither need be "you". A body with targets binds "you" by its own rule.
     let stored_player = match bound.observed {
-        Some(ObservedPermanent::Tapped) => true,
+        Some(ObservedPermanent::Tapped | ObservedPermanent::ManaSource) => true,
         Some(ObservedPermanent::Host | ObservedPermanent::DealingHost) => body.targets.is_empty(),
         Some(
             ObservedPermanent::Arrival
@@ -346,6 +346,10 @@ fn bind(
             || (inputs.counted_amount && inputs.amount.is_some())
             || card_beside_player
             || beside_dealer
+            // The observer of a tap for mana stores the player before the
+            // permanent, so a body that reads the permanent names it.
+            || (inputs.observed == Some(ObservedPermanent::ManaSource)
+                && inputs.object.is_some())
             || classified
                 .iter()
                 .any(|(_, input)| *input == Input::SourceObject));
