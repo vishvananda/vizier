@@ -186,6 +186,15 @@ impl<'a> DefinitionClosurePlanner<'a> {
     }
 }
 
+/// Calls `visit` with each program that the ability owns.
+pub fn ability_programs(value: &crate::AbilityDefinition, mut visit: impl FnMut(ProgramId)) {
+    ability::ability(value, &mut |row| {
+        if let DefinitionRow::Program(id) = row {
+            visit(id);
+        }
+    });
+}
+
 fn tempts(program: &vizier_rules::Program) -> bool {
     program
         .required_capabilities

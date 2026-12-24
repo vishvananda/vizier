@@ -3,10 +3,11 @@
 //! the source object, so a new object of the same card starts again and the
 //! record stays with a source that left the battlefield.
 //!
-//! Recorded as a resolution starts, for a pack with a program that reads it.
+//! Recorded as a resolution starts, for an ability with a program that reads
+//! it. Any other record would only tell apart positions that play the same.
 //! An ability that does nothing because every target is illegal does not
-//! resolve (608.2b). Work: the records of the players, one for each ability
-//! and source that resolved this turn.
+//! resolve (608.2b). Work: the programs of the ability and the records of the
+//! players, one for each such ability and source that resolved this turn.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::AbilityDefId;
@@ -67,6 +68,13 @@ pub(super) fn record(
     let ObjectRole::StackAbility(ability) = &stack.role else {
         return Ok(None);
     };
+    let definition = pack
+        .catalog()
+        .ability(ability.definition)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    if !vizier_content_magic::counts_own_resolutions(pack.catalog(), definition) {
+        return Ok(None);
+    }
     let address = FlowAddress {
         game: *game,
         flow: *flow,

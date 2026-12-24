@@ -3,6 +3,7 @@ use super::ability_resolutions::record;
 use super::{MINUS_ONE_MINUS_ONE_COUNTER, MagicEngine};
 use crate::state::{MagicEventKind, ZoneKind};
 use crate::{CardPack, PuzzleCard, PuzzleSetup};
+use vizier_content_magic::counts_own_resolutions;
 use vizier_core::{CheckedI64, MatchId, PlayerId};
 
 const CARDS: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000006400","name":"Generic Resolution Counter","layout":"normal","type_line":"Creature","power":"2","toughness":"2","oracle_text":"Whenever another creature you control enters, you gain 1 life. If this is the second time this ability has resolved this turn, draw a card.","keywords":[]}"#;
@@ -50,4 +51,23 @@ fn a_thousand_unrelated_events_record_no_resolution() {
             None
         );
     }
+}
+
+/// Two orders of abilities that count nothing reach one position, so only an
+/// ability with a reader of its own count is recorded.
+#[test]
+fn only_an_ability_that_counts_its_resolutions_is_recorded() {
+    const PLAIN: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000006401","name":"Generic Plain Watcher","layout":"normal","type_line":"Creature","power":"2","toughness":"2","oracle_text":"Whenever another creature you control enters, you gain 1 life.","keywords":[]}"#;
+    let pack = CardPack::from_json_lines(&format!("{CARDS}\n{PLAIN}")).unwrap();
+    assert!(pack.tracks_ability_resolutions());
+    let counts = |name: &str| {
+        let card = pack.id_for_name(name).unwrap();
+        let catalog = pack.catalog();
+        let face = catalog.face(catalog.card(card).unwrap().faces[0]).unwrap();
+        face.abilities
+            .iter()
+            .any(|id| counts_own_resolutions(catalog, catalog.ability(*id).unwrap()))
+    };
+    assert!(counts("Generic Resolution Counter"));
+    assert!(!counts("Generic Plain Watcher"));
 }

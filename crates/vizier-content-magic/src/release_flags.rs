@@ -38,6 +38,30 @@ pub fn any_operation(operations: &[Operation], predicate: &impl Fn(&Operation) -
     })
 }
 
+fn reads_own_resolutions(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::Query {
+            kind: QueryKind::AbilityResolutionsThisTurn,
+            ..
+        }
+    )
+}
+
+/// Whether a program of the ability reads how often the ability has resolved
+/// this turn. A program that the catalog does not hold counts as a reader.
+/// The work is linear in the programs of the ability.
+#[must_use]
+pub fn counts_own_resolutions(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    let mut reads = false;
+    crate::catalog_closure::ability_programs(ability, |id| {
+        reads |= catalog
+            .program(id)
+            .is_none_or(|program| any_operation(&program.operations, &reads_own_resolutions));
+    });
+    reads
+}
+
 /// Whether the operation selects objects by the sources of the mana that
 /// paid for them.
 fn asks_mana_sources(operation: &Operation) -> bool {
@@ -315,15 +339,7 @@ impl ReleaseFlags {
         );
         self.set(
             ABILITY_RESOLUTIONS,
-            any_operation(operations, &|operation| {
-                matches!(
-                    operation,
-                    Operation::Query {
-                        kind: QueryKind::AbilityResolutionsThisTurn,
-                        ..
-                    }
-                )
-            }),
+            any_operation(operations, &reads_own_resolutions),
         );
     }
 

@@ -114,7 +114,9 @@ mod catalog_indexes;
 mod catalog_table;
 mod program_table;
 mod release_flags;
-pub use release_flags::{ReleaseFlags, any_operation, changes_control, observes_departure};
+pub use release_flags::{
+    ReleaseFlags, any_operation, changes_control, counts_own_resolutions, observes_departure,
+};
 pub mod token_lifecycle_program;
 pub use catalog_table::{CatalogTable, CatalogTableError, Indices as CatalogTableIndices};
 pub use program_table::ProgramTable;
