@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.filters34.only_chooser_leaves";
+case = "The game ends when the only other player leaves while asked to choose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "concession", "foundation:5"];
+covers = ["104.2a", "104.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "45645a97-f41d-47fb-b943-293ffc18fc82" as $er { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$er] at B;
+  B concede;
+}

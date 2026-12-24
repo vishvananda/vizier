@@ -125,6 +125,22 @@ fn rebuildable_committed_choice(engine: &MagicEngine, opening: bool) -> bool {
     let Some(cursor) = engine.in_flight.as_ref() else {
         return false;
     };
+    // A trigger is on the stack before its targets are chosen, so a choice
+    // that holds no target yet loses nothing when it is asked again, of the
+    // controller or of the player who takes the place of one who left.
+    if matches!(cursor.subject, InFlightSubject::ResolutionAbility(_))
+        && engine.is_pending_trigger_target(cursor.subject)
+        && matches!(
+            &cursor.stage,
+            super::in_flight::InFlightStage::Targets { choices, .. }
+            | super::in_flight::InFlightStage::PlayerChoice {
+                purpose: super::in_flight::PlayerChoicePurpose::TargetChooser(choices),
+                ..
+            } if choices.target_groups.is_empty()
+        )
+    {
+        return true;
+    }
     let rebuildable = match cursor.subject {
         InFlightSubject::OpeningHand => opening,
         InFlightSubject::TriggerPlacement(_) => true,
@@ -135,13 +151,6 @@ fn rebuildable_committed_choice(engine: &MagicEngine, opening: bool) -> bool {
             super::in_flight::InFlightStage::ObjectChoice { .. }
                 | super::in_flight::InFlightStage::PlayerChoice { .. }
         ),
-        InFlightSubject::ResolutionAbility(_) => {
-            engine.is_pending_trigger_target(cursor.subject)
-                && matches!(
-                    cursor.stage,
-                    super::in_flight::InFlightStage::Targets { .. }
-                )
-        }
         _ => false,
     };
     // These choices derive from committed player/trigger state. Rebuild them

@@ -452,10 +452,28 @@ impl MagicEngine {
             | TargetChooser::EventObjectController
             | TargetChooser::DefendingPlayer => {
                 let named = super::super::target_chooser::named(self, subject, ability, chooser);
-                if named.is_none() || named == self.controller(subject.object()) {
-                    (TargetChooser::AbilityController, None)
-                } else {
-                    (TargetChooser::OpponentChosenByAbilityController, named)
+                let controller = self.controller(subject.object());
+                match named {
+                    // Rule 800.4g: the controller chooses another player for
+                    // one who left, and another opponent for an opponent.
+                    Some(named) if !self.rules_query().player_is_playing(named) => {
+                        if controller.is_some_and(|controller| {
+                            crate::game::query::players_are_opponents(
+                                &self.state,
+                                controller,
+                                named,
+                            )
+                        }) {
+                            (TargetChooser::OpponentChosenByAbilityController, None)
+                        } else {
+                            (TargetChooser::AbilityController, None)
+                        }
+                    }
+                    Some(named) if Some(named) != controller => (
+                        TargetChooser::OpponentChosenByAbilityController,
+                        Some(named),
+                    ),
+                    Some(_) | None => (TargetChooser::AbilityController, None),
                 }
             }
         }

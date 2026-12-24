@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.filters34.chosen_opponent_leaves";
+case = "The controller turns to the other opponent when the chosen one leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "concession", "foundation:5"];
+covers = ["104.3a", "800.4a", "800.4g"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "d4a61685-7149-4d14-bc17-85b060945687" as $tk { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $tk;
+  A choose for $tk choice 0 = C;
+  C concede;
+  B choose for $tk choice 0 = $two;
+  A pass priority;
+  B pass priority;
+}
