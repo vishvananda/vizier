@@ -182,9 +182,11 @@ fn history<'a>(
 ) -> Option<Vec<Fact<'a>>> {
     match window {
         ir::HistoryWindow::ThisGame => {
-            return matches!(measure, ir::HistoryMeasure::Occurrences)
+            let commander = matches!(measure, ir::HistoryMeasure::Occurrences)
                 .then(|| commander_casts(event))
-                .flatten()
+                .flatten();
+            return commander
+                .or_else(|| this_game(event, measure))
                 .map(|fact| vec![fact]);
         }
         ir::HistoryWindow::ThisTurn => {}
@@ -316,6 +318,30 @@ fn last_turn<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Opti
     }
     matches!(measure, ir::HistoryMeasure::Occurrences)
         .then_some((PlayerFact::LifeLossEventsLastTurn, players))
+}
+
+/// The totals of the whole game: every spell cast and the life gained. A
+/// total counts no filtered spell and no separate gain.
+fn this_game<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Option<Fact<'a>> {
+    if let ir::EventSpec::Spell {
+        event: ir::SpellEvent::Cast,
+        players,
+        spells: ir::ObjectFilter::Any,
+    } = event
+    {
+        return matches!(measure, ir::HistoryMeasure::Occurrences)
+            .then_some((PlayerFact::SpellsCastThisGame, players));
+    }
+    let ir::EventSpec::Player {
+        event: ir::PlayerEvent::GainsLife,
+        players,
+        objects: None,
+    } = event
+    else {
+        return None;
+    };
+    matches!(measure, ir::HistoryMeasure::TotalAmount)
+        .then_some((PlayerFact::LifeGainedThisGame, players))
 }
 
 /// "Each time you've cast your commander from the command zone this game".

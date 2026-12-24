@@ -250,6 +250,7 @@ fn observe_into(
         }
         super::crime_history::observe(state, pack, rules, event, &mut facts)?;
         super::starting_player::observe(state, event, &mut facts);
+        super::player_facts::game_totals(state, pack, event, &mut facts)?;
     }
     super::void_history::observe(state, pack, rules, event, &mut facts)?;
     super::filtered_history::observe(state, pack, rules, event, &mut facts)?;

@@ -675,6 +675,10 @@ tagged_kinds! {
         LoyaltyActivations = 64,
         /// Times this player searched their library this turn (rule 701.23).
         LibrarySearches = 65,
+        /// Spells this player has cast in this game (rule 601.2i).
+        SpellsCastThisGame = 66,
+        /// Life this player has gained in this game (rule 119.3).
+        LifeGainedThisGame = 67,
     }
 }
 

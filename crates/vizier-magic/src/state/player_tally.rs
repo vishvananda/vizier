@@ -50,6 +50,12 @@ pub enum PlayerTally {
     LoyaltyActivated,
     /// One search of the player's own library (rule 701.23).
     LibrarySearched,
+    /// Every spell the player has cast in this game (rule 601.2i). The one
+    /// fact of the game holds the number so far.
+    SpellsCastInGame,
+    /// The life the player has gained in this game (rule 119.3). The one
+    /// fact of the game holds the total so far.
+    LifeGainedInGame,
 }
 
 impl PlayerTally {
@@ -76,6 +82,36 @@ impl PlayerTally {
             Self::PlusCountersOnYourCreatures => 63,
             Self::LoyaltyActivated => 64,
             Self::LibrarySearched => 65,
+            Self::SpellsCastInGame => 66,
+            Self::LifeGainedInGame => 67,
+        }
+    }
+
+    /// Whether the fact is a total of the whole game. Such a fact is kept
+    /// until the game ends, one for each player and tally.
+    #[must_use]
+    pub const fn is_game_total(self) -> bool {
+        match self {
+            Self::SpellsCastInGame | Self::LifeGainedInGame => true,
+            Self::LifeLost
+            | Self::CardDiscarded
+            | Self::Descended
+            | Self::Scried
+            | Self::Surveilled
+            | Self::LifeLostLastTurn
+            | Self::CrimeCommitted
+            | Self::ManaSpentOnSpells
+            | Self::CombatDamaged
+            | Self::NoncombatDamaged
+            | Self::Started
+            | Self::CombatPhaseBegun
+            | Self::EndStepBegun
+            | Self::CountersOnCreatures
+            | Self::PlusCountersOnCreatures
+            | Self::PlusCountersOnYourPermanents
+            | Self::PlusCountersOnYourCreatures
+            | Self::LoyaltyActivated
+            | Self::LibrarySearched => false,
         }
     }
 
@@ -101,6 +137,8 @@ impl PlayerTally {
             63 => Some(Self::PlusCountersOnYourCreatures),
             64 => Some(Self::LoyaltyActivated),
             65 => Some(Self::LibrarySearched),
+            66 => Some(Self::SpellsCastInGame),
+            67 => Some(Self::LifeGainedInGame),
             _ => None,
         }
     }

@@ -249,3 +249,19 @@ fn a_first_time_observer_describes_its_permanents() {
         "Whenever one or more +1/+1 counters are put on another permanent you control, if it's the first time +1/+1 counters have been put on that permanent this turn, put a +1/+1 counter on this creature.",
     );
 }
+
+/// Rules 119.3 and 601.2i: every spell cast and the life gained are counted
+/// for the whole game. Attacks of one creature have no such total.
+#[test]
+fn a_total_of_the_whole_game_lowers() {
+    admitted(
+        "Instant",
+        "If this spell is the first spell you've cast this game, you may cast it without paying its mana cost.",
+    );
+    admitted(
+        "Sorcery",
+        "Create a 2/2 colorless Wizard Soldier creature token named Cadet. For every 3 life you gained this game, create an additional one of those tokens.",
+    );
+    let text = "This creature gets +2/+2 for each time this creature attacked this game.";
+    assert!(compile("Creature \u{2014} Bear", text).is_err(), "{text}");
+}

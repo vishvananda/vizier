@@ -96,6 +96,7 @@ pub enum HistoryObservationError {
     NonpositiveLifeGain,
     NonpositiveTally,
     DrawOrdinalExhausted,
+    TallyExhausted,
     UnchangedTurn,
     UnchangedIncarnation,
 }
@@ -108,7 +109,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
     /// cloning `self.facts`. Returns `Ok(Some(added))` when every observation
     /// only appends facts (possibly empty after deduplication), or `Ok(None)`
     /// when any observation prunes or replaces existing facts (such as
-    /// `TurnBegan`).
+    /// `TurnBegan` or a total of the game).
     ///
     /// # Errors
     /// Rejects the same invalid primitive evidence and draw-ordinal overflow as
@@ -117,12 +118,16 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
         &self,
         observations: &[HistoryObservation<R, T, F>],
     ) -> Result<Option<AppendedFacts<R, T, F>>, HistoryObservationError> {
-        if observations.iter().any(|observation| {
-            matches!(
-                observation.kind,
-                HistoryObservationKind::TurnBegan { .. } | HistoryObservationKind::Departed { .. }
-            )
-        }) {
+        if observations
+            .iter()
+            .any(|observation| match &observation.kind {
+                HistoryObservationKind::TurnBegan { .. }
+                | HistoryObservationKind::Departed { .. } => true,
+                // A new total of the game replaces the one before it.
+                HistoryObservationKind::Tallied { tally, .. } => tally.is_game_total(),
+                _ => false,
+            })
+        {
             return Ok(None);
         }
         let mut added = Vec::with_capacity(observations.len());
@@ -371,10 +376,21 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 if *amount <= GameInt::ZERO {
                     return Err(HistoryObservationError::NonpositiveTally);
                 }
+                // A total of the game is the one so far and this part.
+                let so_far = self
+                    .facts
+                    .iter()
+                    .filter(|fact| tally.is_game_total() && fact.flow == observation.flow)
+                    .find_map(|fact| fact.kind.tally_amount(*player, *tally))
+                    .unwrap_or(GameInt::ZERO);
+                let amount = so_far
+                    .get()
+                    .checked_add(amount.get())
+                    .ok_or(HistoryObservationError::TallyExhausted)?;
                 HistoryFactKind::Tallied {
                     player: *player,
                     tally: *tally,
-                    amount: *amount,
+                    amount: GameInt::new(amount),
                 }
             }
             HistoryObservationKind::Moved { object, change } => HistoryFactKind::Moved {

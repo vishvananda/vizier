@@ -436,14 +436,40 @@ impl<R: Eq, T: Eq, F: Eq> HistoryFact<R, T, F> {
     }
 }
 
+impl<R> HistoryFactKind<R> {
+    /// The amount, if this is the tally `tally` of `player`.
+    pub(crate) fn tally_amount(&self, player: PlayerId, tally: PlayerTally) -> Option<GameInt> {
+        if let Self::Tallied {
+            player: kept,
+            tally: recorded,
+            amount,
+        } = self
+            && *kept == player
+            && *recorded == tally
+        {
+            Some(*amount)
+        } else {
+            None
+        }
+    }
+}
+
 impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
     /// This history with `fact` recorded: a fact of the game is kept once,
-    /// and a player's turn ending replaces the one before.
+    /// and a player's turn ending or total of the game replaces the one
+    /// before.
     pub fn record(&mut self, fact: HistoryFact<R, T, F>) {
         if let HistoryFactKind::TurnEnded { player } = fact.kind {
             Arc::make_mut(&mut self.facts).retain(|kept| {
                 kept.flow != fact.flow
                     || !matches!(kept.kind, HistoryFactKind::TurnEnded { player: ended } if ended == player)
+            });
+        } else if let HistoryFactKind::Tallied { player, tally, .. } = fact.kind
+            && tally.is_game_total()
+        {
+            // The newest total replaces the one before it.
+            Arc::make_mut(&mut self.facts).retain(|kept| {
+                kept.flow != fact.flow || kept.kind.tally_amount(player, tally).is_none()
             });
         } else if self.facts.iter().any(|kept| fact.repeats(kept)) {
             return;

@@ -5,7 +5,7 @@
 
 use vizier_rules::{
     ActionKind, CapturedRuleKind, HistoryEvent, ObjectPredicate, ObjectStateFact, Operation,
-    QueryKind, RestrictionKind, SpellFrequency, StandingSpan,
+    PlayerFact, QueryKind, RestrictionKind, SpellFrequency, StandingSpan,
 };
 
 use crate::{
@@ -108,6 +108,10 @@ pub fn changes_control(operation: &StaticOperation) -> bool {
 /// In `player_actions`: an ability watches an act of one object on another.
 /// No `PlayerAction` has tag 0.
 const OBJECT_ACTS: u32 = 1 << 0;
+
+/// In `player_actions`: a program reads a total of the whole game. No
+/// `PlayerAction` has a tag above 29.
+const GAME_TOTALS: u32 = 1 << 30;
 
 /// In `player_actions`: an ability asks what happened to one object this turn.
 const OBJECT_HAPPENINGS: u32 = 1 << 31;
@@ -327,6 +331,11 @@ impl ReleaseFlags {
                 )
             }),
         );
+        if reads_player_fact(operations, PlayerFact::SpellsCastThisGame)
+            || reads_player_fact(operations, PlayerFact::LifeGainedThisGame)
+        {
+            self.player_actions |= GAME_TOTALS;
+        }
         self.set(MOVES, any_operation(operations, &reads_moves));
         self.set(
             CASTING_MANA_RECORDS,
@@ -435,11 +444,10 @@ impl ReleaseFlags {
         player_actions: u32,
         minimum_spell_limit: Option<u16>,
     ) -> Option<Self> {
-        let known_actions = (0..=u8::MAX)
-            .filter_map(PlayerAction::from_tag)
-            .fold(OBJECT_ACTS | OBJECT_HAPPENINGS, |mask, action| {
-                mask | (1 << action.tag())
-            });
+        let known_actions = (0..=u8::MAX).filter_map(PlayerAction::from_tag).fold(
+            OBJECT_ACTS | OBJECT_HAPPENINGS | GAME_TOTALS,
+            |mask, action| mask | (1 << action.tag()),
+        );
         (player_actions & !known_actions == 0).then_some(Self {
             bits,
             player_actions,
@@ -585,6 +593,12 @@ impl ReleaseFlags {
         self.has(PLAYER_ACTS)
     }
 
+    /// Whether a program reads a total of the whole game.
+    #[must_use]
+    pub const fn reads_game_totals(self) -> bool {
+        self.player_actions & GAME_TOTALS != 0
+    }
+
     #[must_use]
     pub const fn watches_land_plays(self) -> bool {
         self.has(LAND_PLAYS)
@@ -592,7 +606,7 @@ impl ReleaseFlags {
 
     #[must_use]
     pub const fn watches_any_player_action(self) -> bool {
-        self.player_actions & !(OBJECT_ACTS | OBJECT_HAPPENINGS) != 0
+        self.player_actions & !(OBJECT_ACTS | OBJECT_HAPPENINGS | GAME_TOTALS) != 0
     }
 
     #[must_use]
@@ -657,6 +671,19 @@ impl ReleaseFlags {
     pub const fn minimum_spell_limit(self) -> Option<u16> {
         self.minimum_spell_limit
     }
+}
+
+/// Whether a program asks a player for `fact`: a query whose selector is the
+/// number of the fact. Work: one pass over the program for each constant with
+/// that number.
+fn reads_player_fact(operations: &[Operation], fact: PlayerFact) -> bool {
+    any_operation(operations, &|constant| {
+        matches!(constant, Operation::ConstInt { out, value }
+            if *value == i64::from(fact.tag())
+                && any_operation(operations, &|query| matches!(query,
+                    Operation::Query { kind: QueryKind::PlayerFact, inputs, .. }
+                        if inputs.get(1) == Some(out))))
+    })
 }
 
 /// Whether an operation counts moves, asks about the first spell of a turn, or

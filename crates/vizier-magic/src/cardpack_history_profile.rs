@@ -80,6 +80,11 @@ impl CardPack {
         self.flags.tracks_ability_resolutions()
     }
 
+    /// Whether a program reads a total of the whole game.
+    pub(crate) fn reads_game_totals(&self) -> bool {
+        self.flags.reads_game_totals()
+    }
+
     /// Whether a program reads what a player did this turn.
     pub(crate) fn tracks_player_acts(&self) -> bool {
         self.flags.tracks_player_acts()

@@ -25,6 +25,12 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
     query.player(player)?;
     let (tally, amounts) = match fact {
         PlayerFact::CommanderCasts => return commander_casts(query, player),
+        PlayerFact::SpellsCastThisGame => {
+            return Some(game_total(query, player, PlayerTally::SpellsCastInGame));
+        }
+        PlayerFact::LifeGainedThisGame => {
+            return Some(game_total(query, player, PlayerTally::LifeGainedInGame));
+        }
         PlayerFact::LandsPlayed => {
             let usage = &query.player(player)?.turn_usage;
             return Some(if usage.turn == query.active_flow().turn.turn {
@@ -149,6 +155,57 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
             Some(total)
         }
     })
+}
+
+/// A total of the whole game, which its one fact holds.
+fn game_total(query: RulesQuery<'_>, player: PlayerId, tally: PlayerTally) -> i64 {
+    super::turn_history::this_game(query)
+        .find_map(|kind| kind.tally_amount(player, tally))
+        .map_or(0, GameInt::get)
+}
+
+/// The casts and life gains of this event that a total of the game counts.
+/// A total is kept only for a pack with a program that reads one.
+pub(super) fn game_totals(
+    state: &MagicState,
+    pack: &crate::CardPack,
+    event: &MagicEventKind,
+    facts: &mut Observations,
+) -> Result<(), EngineFault> {
+    if !pack.reads_game_totals() {
+        return Ok(());
+    }
+    if let MagicEventKind::TurnUsageChanged {
+        game,
+        player,
+        before,
+        after,
+    } = event
+        && after.spells_cast > before.spells_cast
+    {
+        let cast = (
+            *player,
+            PlayerTally::SpellsCastInGame,
+            GameInt::new(after.spells_cast.get() - before.spells_cast.get()),
+        );
+        push(state, *game, cast, facts);
+    }
+    if let MagicEventKind::LifeChanged {
+        game,
+        player,
+        before,
+        after,
+    } = event
+        && after > before
+    {
+        let gained = after
+            .get()
+            .checked_sub(before.get())
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        let gained = (*player, PlayerTally::LifeGainedInGame, GameInt::new(gained));
+        push(state, *game, gained, facts);
+    }
+    Ok(())
 }
 
 /// How often this part of the turn has begun. A state that starts inside one

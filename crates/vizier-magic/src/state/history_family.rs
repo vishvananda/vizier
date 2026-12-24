@@ -105,12 +105,14 @@ impl<R> HistoryFactKind<R> {
             Self::PermanentLeft { .. } => RulesHistoryFamily::PermanentLeft,
             Self::Drew { .. } => RulesHistoryFamily::Drew,
             Self::TappedForAbility { .. } => RulesHistoryFamily::TappedForAbility,
-            // Both are facts of the game about the order of its turns.
+            // Facts of the game: the order of its turns and the totals of
+            // its players.
             Self::TurnEnded { .. }
             | Self::Tallied {
                 tally: super::PlayerTally::Started,
                 ..
             } => RulesHistoryFamily::TurnEnded,
+            Self::Tallied { tally, .. } if tally.is_game_total() => RulesHistoryFamily::TurnEnded,
             Self::Discarded { .. } => RulesHistoryFamily::Discarded,
             Self::NonlandPermanentEntered { .. } => RulesHistoryFamily::NonlandPermanentEntered,
             Self::PermanentAcquired { .. } => RulesHistoryFamily::PermanentAcquired,

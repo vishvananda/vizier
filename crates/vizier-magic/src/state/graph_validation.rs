@@ -548,6 +548,14 @@ fn validate_rules_history(
             super::validate::validate_object_reference(state, game_id, reference)
                 .map_err(|_| StateValidationError::InvalidRulesHistory)?;
         }
+        if let HistoryFactKind::Tallied { player, tally, .. } = fact.kind
+            && tally.is_game_total()
+            && history.facts[..index].iter().any(|kept| {
+                kept.flow == fact.flow && kept.kind.tally_amount(player, tally).is_some()
+            })
+        {
+            return Err(StateValidationError::InvalidRulesHistory);
+        }
         if (fact.span == HistorySpan::Game
             || matches!(fact.kind, HistoryFactKind::PermanentAcquired { .. }))
             && history.facts[..index].iter().any(|kept| {
