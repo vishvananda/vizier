@@ -66,6 +66,15 @@ fn observes_deaths(trigger: &NodeTrigger) -> bool {
         && trigger.captures.as_deref() == Some(&[crate::TriggerCapture::ZoneChangePredecessor])
 }
 
+/// Whether the body alone takes event inputs: no intervening "if", or one
+/// that reads the fixed record of a cast.
+fn body_binds_alone(spec: &crate::TriggerSpec) -> bool {
+    matches!(
+        spec.intervening_condition,
+        None | Some(crate::TriggerConditionSpec::CastFact(_))
+    )
+}
+
 /// [`trigger_frame`], with the player of the event named by role where
 /// `by_role` is set and every observer supplies it.
 pub(super) fn frame_by_role(
@@ -297,7 +306,7 @@ pub(super) fn frame_by_role(
         // A condition program reads the event's object by its role, so it
         // takes nothing from the body. A condition that the event's observer
         // holds as a typed test has its own inputs.
-        observed_permanent: if trigger.spec.intervening_condition.is_none() {
+        observed_permanent: if body_binds_alone(&trigger.spec) {
             super::super::event_subject::ObservedPermanent::available(trigger, announcement)
         } else {
             None
