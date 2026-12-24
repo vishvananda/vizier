@@ -89,3 +89,22 @@ fn a_power_after_a_return_to_the_battlefield_stays_refused() {
         "{audits:?}"
     );
 }
+
+/// An exile of the resolving spell that no later instruction can observe
+/// happens as the resolution ends (rule 608.2n). A return to a hand can be
+/// observed, so it stays refused before the end.
+#[test]
+fn a_spell_can_exile_itself_before_its_last_instruction() {
+    for text in [
+        "Return all cards from your graveyard to your hand. Exile Node Probe. You have no maximum hand size for the rest of the game.",
+        "Exile Node Probe. Each player discards their hand, then returns up to three cards from their graveyard to their hand.",
+    ] {
+        assert_node("Sorcery", text);
+    }
+    let text = "Node Probe deals 2 damage to any target. Return Node Probe to its owner's hand, then discard a card at random.";
+    let audits = super::tests::audit("Instant", text);
+    assert!(
+        format!("{audits:?}").contains("move of a resolving spell before the end"),
+        "{audits:?}"
+    );
+}

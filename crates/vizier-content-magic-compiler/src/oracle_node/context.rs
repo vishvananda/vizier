@@ -232,6 +232,9 @@ pub struct Lowering<'a> {
     pub(super) payment_in_program: bool,
     /// An instruction of an enclosing list follows the current one.
     pub(super) follows: bool,
+    /// The current instruction is followed only by instructions that cannot
+    /// tell where a resolving spell is.
+    pub(super) exit_unobserved: bool,
     /// The body being lowered follows the prevention of damage from one
     /// source, so "that source" is a value of the prevention.
     pub(super) replaced_source: bool,

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.acts34.a_spell_that_exiles_itself_first_cannot_be_returned";
+case = "Ill-Gotten Gains is in exile while each player returns cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:acts34-a-spell-that-exiles-itself-first-cannot-be-returned", "choice"];
+covers = ["608.2c", "608.2n", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4 };
+  mana B = {};
+  card oracle "c88eff74-def5-42ea-873c-b3b479f6fe18" as $i { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ab { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bg { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $i hold;
+  A pass priority; B pass priority;
+  A choose for $i choice 0 = [$ab, $af];
+  checkpoint;
+  B choose for $i choice 0 = [$bg];
+}

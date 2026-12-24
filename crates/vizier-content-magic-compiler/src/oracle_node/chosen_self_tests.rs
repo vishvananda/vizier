@@ -58,6 +58,11 @@ fn a_final_move_of_the_spell_names_its_destination() {
             "Draw two cards. Shuffle Node Probe into its owner's library.",
             ResolvingSpellExit::LibraryShuffle,
         ),
+        // No later instruction can tell that the spell has not left yet.
+        (
+            "Exile Node Probe. Draw two cards.",
+            ResolvingSpellExit::Exile { time_counters: 0 },
+        ),
     ] {
         let program = program("Sorcery", text);
         assert_eq!(resolving_spell_exit(&program), Ok(Some(expected)), "{text}");
@@ -78,8 +83,6 @@ fn other_self_moves_stay_refused() {
     for text in [
         // Suspend and the printed upkeep ability read time counters only.
         "Exile Node Probe with two scream counters on it.",
-        // The spell would leave the stack before its last instruction.
-        "Exile Node Probe. Draw two cards.",
         "Node Probe deals 2 damage to any target. Return Node Probe to its owner's hand, then discard a card at random.",
         // No program exit returns a card to a hand.
         "You gain 5 life. Return Node Probe to its owner's hand.",

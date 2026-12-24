@@ -1034,6 +1034,8 @@ pub(super) fn lower_sequence(
                 continue;
             }
             lowering.follows = outer_follows || position + 1 < instructions.len();
+            lowering.exit_unobserved =
+                !outer_follows && super::spell_self::exit_unobserved(instructions, position);
             check_sequence_position(lowering, scope, sequence, instructions, position)?;
             let outer_final = scope.final_step;
             scope.final_step = scope.extent == Extent::Whole && position + 1 == instructions.len();

@@ -13,8 +13,32 @@ use super::context::{Lowered, Lowering, NodeCapability};
 use super::operation::apply;
 use super::vocabulary;
 
-/// Lower the last instruction of a spell that moves that spell. A move before
-/// the last instruction, in a mode, in a branch or with a condition is refused.
+/// Whether no instruction after `position` names the exile zone or the spell.
+/// An exile of the spell can then happen as its resolution ends. Only a move
+/// of the spell asks, so the work is linear in the instructions after it.
+pub(super) fn exit_unobserved(instructions: &[ir::Instruction], position: usize) -> bool {
+    let moves_source = matches!(
+        instructions.get(position),
+        Some(ir::Instruction::Effect {
+            operation: ir::Operation::Move {
+                objects: ir::ObjectSet::One(ir::ObjectRef::Source),
+                destination: ir::MovementDestination::Exile { .. },
+                ..
+            },
+            ..
+        })
+    );
+    moves_source
+        && instructions.get(position + 1..).is_some_and(|rest| {
+            serde_json::to_string(rest).is_ok_and(|rest| {
+                !rest.contains("Exile") && !rest.contains(r#""One","args":{"kind":"Source"}"#)
+            })
+        })
+}
+
+/// Lower an instruction of a spell that moves that spell: the last one, or an
+/// exile that the later instructions cannot observe (rule 608.2c). Another
+/// move before the end, in a mode, in a branch or with a condition is refused.
 /// `None` leaves every other reference to the source with the object bindings.
 pub(super) fn move_source(
     lowering: &mut Lowering,
@@ -42,7 +66,10 @@ pub(super) fn move_source(
             branch_exit(lowering, scope, destination)
         }));
     }
-    if scope.spell_mode || !scope.final_step || !qualifiers.is_empty() {
+    // The finisher reads an exit only among the operations of the program.
+    let waits =
+        lowering.exit_unobserved && scope.emitter.depth() == 0 && scope.loop_player.is_none();
+    if scope.spell_mode || !(scope.final_step || waits) || !qualifiers.is_empty() {
         // The object bindings hold the spell only where it is its own
         // implicit target. Elsewhere the finisher of the spell would have to
         // learn which instruction ran, which no exit action records.
